@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[width=151mm,height=233mm,top=31mm,headheight=15pt,headsep=15pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,graphicx,fancyhdr,microtype}
+  \usepackage[english]{babel}
+\usepackage{xcolor,hyperref}
+\definecolor{navy}{RGB}{26,55,87}
+\newcommand{\shorttitle}{The Kim--Park inequalities for rooted forests}
+\newcommand{\repo}{https://github.com/isaack31/kim-park-lean}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,
+  pdfauthor={isaack31},pdftitle={\shorttitle},pdfsubject={Kim and Park, Conjecture 4.2 (arXiv 2612.15972v1)}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\shorttitle}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.6pt plus .6pt}
+\setlength{\emergencystretch}{1.4em}
+\linespread{1.10}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\coef}[1]{[z^{#1}]}
+\newcommand{\ratio}{\rho_m(n)}
+\newcommand{\qmin}{\frac{123\,998}{61\,403}}
+\newcommand{\high}{\frac{1417}{500}}
+\newcommand{\file}[2]{\href{\repo/blob/v1.0.0/#1}{\texttt{#2}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries
+  The Kim--Park inequalities for locally\\[3pt] coloured rooted forests\par}
+  \vspace{12pt}
+  {\large \href{\repo}{isaack31}}\par
+  \vspace{2pt}
+  {\small 12 December 2026\quad$\cdot$\quad
+   Preprint v1.0.0}
+\end{center}
+\begin{abstract}
+We prove Conjecture 4.2 of Kim and Park. Among all palettes of at least three colours and all orders $n\ge12$, the ratio of the number of rooted trees of order $n$ to the number of rooted forests of order $n-1$ has minimum $123\,998/61\,403$. Only the three-colour case at $n=12$ attains this value. The proof uses a distinguished colour group at the root, coefficientwise estimates and an exact finite calculation. We formalize the results for classes modulo rooted isomorphism and local recolouring in Lean~4.
+\end{abstract}
+
+\section{The main result}
+Consider unlabelled rooted forests with edges coloured from a palette of $m$ colours. At each vertex, we may apply a permutation of the palette to all edges from that vertex to its children. The permutation may vary from vertex to vertex. Up to these operations and colour-preserving rooted isomorphism, let $f_n^{(m)}$ and $t_n^{(m)}$ count forests and trees on $n$ vertices. Include the empty forest, so $f_0^{(m)}=1$.
+
+Kim and Park relate these classes to toric isomorphism classes of certain Fano generalized Bott manifolds \cite[Corollary 5.6]{kp}. They conjecture that $\ratio=t_n^{(m)}/f_{n-1}^{(m)}$ is below $3$ for $n\ge1$ and above $2$ for $n\ge12$, uniformly in $m\ge3$ \cite[Conjecture 4.2]{kp}.
+
+\begin{theorem}\label{main}
+Let $m\ge3$. Then $\ratio<1417/500$ for every $n\ge1$. For $n\ge12$,
+\[
+  \ratio\ \ge\ \qmin,\qquad
+  \ratio=\qmin\ \Longleftrightarrow\ (m,n)=(3,12).
+\]
+In every other case with $n\ge12$, we have $\ratio>101/50$.
+\end{theorem}
+
+The threshold is sharp. For three colours, $t_{11}=34\,395$ falls five short of $2f_{10}=34\,400$. The next ratio is the minimum in Theorem~\ref{main}. We make no optimality claim for the upper bound.
+
+
+\paragraph{Outline.}
+A marked colour group separates trees from disconnected forests and leaves a third family of markings. The extra markings sharpen the upper estimate. For the lower estimate, we use forests with two added isolated vertices to bring in the derivative of the square of the forest series. A coefficient comparison proves the conjectured lower bound for $n\ge65$ and the stronger separation for $n\ge91$. Four counting models suffice for the remaining orders.
+
+\medskip
+{\small\noindent\textit{MSC 2020.} 05A20, 05A15, 05C30.\quad
+Lean~4 sources and AI disclosure in Section~8.\par}
+\newpage
+\section{Two multiset constructions}
+Fix $m\ge3$ and suppress superscripts. We use ordinary generating series with rational coefficients and compare series coefficient by coefficient. Write
+\[
+ F=\sum_{n\ge0}f_nz^n,\qquad x=F-1,\qquad
+ T=\sum_{n\ge1}t_nz^n,\qquad D=F'.
+\]
+Let $B_j$ count multisets of $j$ forests, allowing empty forests. Equivalently, it counts multisets of at most $j$ nonempty forests. In particular $B_0=1$, $B_1=F$. Put $B=B_m$ and $P=B_{m-1}$. Padding by empty forests gives $F\le P\le B$.
+
+Delete the root of a tree and group the resulting components by the colour of the deleted edge. Each group is a forest. Permuting colours at the root forgets precisely the order of the $m$ groups. Attaching the groups to a new root in any order inverts this operation on classes. A forest, in turn, is a multiset of trees. Thus
+\begin{equation}\label{multi}
+ T=zB,\qquad F=\exp\!\left(\sum_{k\ge1}\frac{T(z^k)}k\right),\qquad
+ \sum_{j\ge0}B_ju^j=\exp\!\left(\sum_{k\ge1}\frac{u^kF(z^k)}k\right).
+\end{equation}
+Indeed, a forest of size $d$ contributes the factor $(1-uz^d)^{-1}$ for its multiplicity in a group multiset. Taking logarithms of the product gives the last identity. The same argument for trees gives the middle one \cite[Ch.~I]{fs}.
+
+\subsection*{Separating the derivative terms}
+Isolate the terms with $k\ge2$ in the derivatives of \eqref{multi}. Define
+\[
+ Q=\sum_{k=2}^m z^{k-1}F'(z^k)B_{m-k},\qquad
+ R=\sum_{k\ge2}z^{k-1}T'(z^k),\qquad
+ H=zFP,\quad A=F(B+zQ+R).
+\]
+Taking the coefficient of $u^m$ after differentiation in $z$ gives $B'=PD+Q$. Also $D=F(T'+R)$. Substituting $T'=B+zB'$ yields the two identities used throughout the proof,
+\begin{equation}\label{balance}
+ B'=PD+Q,\qquad D=HD+A.
+\end{equation}
+We shall compare $P$ with the series of all multisets of nonempty forests in this same model. By the same product formula this series is $\exp(V)$, where
+\[
+ S=\sum_{k\ge2}\frac{x(z^k)}k,\qquad V=x+S,\qquad J=S'.
+\]
+In particular $P\le\exp(V)$. Here only the number of forests in the outer multiset is unrestricted. The palette inside each forest still has size $m$.
+\newpage
+\section{A marked group at the root}
+The factorization $H=zFP$ counts trees with one distinguished root group, possibly empty. Marking either of two identical groups gives the same object. Fix total orders on tree and forest classes refining size, to settle all ties.
+
+\begin{lemma}\label{mark}
+$H\ge x+z^2x$.
+\end{lemma}
+\begin{proof}
+For a one-component forest, mark the smallest group of the tree. Forgetting the mark recovers the input.
+
+For a disconnected forest, adapt the construction in \cite[Theorem 3.1]{kp}. Choose a smallest component $U$. Add all other components to a smallest root group of $U$, and mark the enlarged group. Each added component has size at least $|U|$, greater than the size of every original group. Consequently the marked group is the unique largest one, separating the two images.
+
+For the inverse, take the largest size $s$ among unmarked groups. This is the original maximum, since only a smallest group was changed. The components of the marked group with more than $s$ vertices are exactly the additions. Detaching them recovers the forest. Together these two injections account for $x$.
+
+For the remaining $z^2x$, take a nonempty forest $W$ and form a root with groups $W$, a marked singleton, and $m-2$ empty groups. If $|W|>1$ the mark is intermediate in size. If $|W|=1$ the maximum is tied and there is still an empty group. Neither image above contains this object. Removing the marked group and the empty groups recovers $W$.
+\end{proof}
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{marking.pdf}\\[-1pt]
+\begin{tabular*}{.94\linewidth}{@{}*{3}{@{\extracolsep{\fill}}c}@{}}
+\makebox[.29\linewidth]{\small $\{0^*,1,4\}$}&
+\makebox[.29\linewidth]{\small $\{0,1^*,4\}$}&
+\makebox[.29\linewidth]{\small $\{0,1,4^*\}$}
+\end{tabular*}
+\end{center}
+\noindent\small
+\textbf{Figure 1.} Three markings of the same six-vertex tree. Each box is a group and the shaded box carries the mark. The left marking comes from a tree, the middle one from the additional construction, and the right one from a forest with components of sizes two and four.
+\normalsize
+
+\paragraph{The first extra marking.}
+At order three, the only way to have two nonempty groups is to put one leaf in each. The two leaves give identical groups, so there is just one way to mark a nonempty one. There is also an empty group because $m\ge3$. Thus this extra marking cannot be the smallest group, and it cannot be the unique largest. This is precisely where a palette of two colours would fail.
+
+\newpage
+\section{Repetitions and unordered pairs}
+For $n\ge2$ we have $f_n\ge2f_{n-1}$. From a nonempty forest of order $n-1$, either add an isolated vertex or attach a common root using just one colour. Each construction is reversible, and only the latter gives a tree. Directly, $f_1=1$, $f_2=2$ and $f_3=5$. Indeed, at order three there are a rooted path with the root at one end, two rooted stars according as the two edges have equal or distinct colours, and two disconnected forests.
+
+\begin{lemma}\label{cycles}
+$R\le J\le x$, \quad $Q\le xB$ \quad and \quad
+$V+\tfrac38 z^2x\le H+\tfrac12 z^2$.
+\end{lemma}
+\begin{proof}
+For $n\ge2$, put $h=\lfloor n/2\rfloor$. By the doubling bound,
+\[
+ \coef n S=\frac1n\sum_{\substack{d\mid n\\d<n}}d f_d
+ \le\frac12\sum_{d=1}^h f_d\le f_h .
+\]
+For $n\ge5$, $h\le n-3$, hence $f_h\le f_{n-2}/2$. At $n=2,3,4$ the coefficients of $S$ are $1/2,1/3,5/4$. Thus $S\le z^2/2+(5/8)z^2x$. Apply Lemma~\ref{mark} to $V=x+S$.
+
+Also $\coef{n-1}J\le h\sum_{d=1}^h f_d\le2h f_h$. For $h\ge4$, this is at most $2^{h-1}f_h\le f_{n-1}$. For $1\le n\le7$, the respective coefficients of $J$ are $0,1,1,5,1,20,1$, bounded by those of $x$ by the initial counts and doubling. Finally $T\le x$ implies $R\le J$, and $B_{m-k}\le B$ implies $Q\le BJ$.
+\end{proof}
+
+The next estimate serves both sides of the theorem. The first bound controls $H$ by a quadratic in $x$. The second retains an entire shifted copy of $F$, which will supply the positive term in \eqref{derlow}.
+
+\begin{lemma}\label{pairs}
+$H\le FT\le x+x^2/2\le P$ \quad and \quad $P-1-H\ge z^2F$.
+\end{lemma}
+\begin{proof}
+Count unordered pairs of nonempty forests in $P$, and pairs of trees in $x-T$. The diagonal terms correct for equal entries. In the second count also add two isolated vertices to any nonempty forest. The resulting forest has at least three components, and removing two singletons recovers the input even if it already had singletons. Hence
+\begin{equation}\label{paircounts}
+ P\ge 1+x+\frac{x^2+x(z^2)}2,\qquad
+ x-T\ge\frac{T^2+T(z^2)}2+z^2x.
+\end{equation}
+As $x-T\ge0$, its square has nonnegative coefficients. Consequently
+\[
+ H\le FT=T+xT\le T+(x^2+T^2)/2\le x+x^2/2\le P .
+\]
+Keeping the extra term of \eqref{paircounts} and using $\coef1 T=\coef1 x=1$, we obtain
+\begin{align*}
+ P-1-H&\ge (x-T)-T^2/2+(x-T)^2/2+x(z^2)/2\\
+ &\ge \bigl(T(z^2)+x(z^2)\bigr)/2+z^2x\ge z^2F .\qedhere
+\end{align*}
+\end{proof}
+\newpage
+\section{An upper bound at every order}
+The central estimate is $VD\le(25/24)D-Q$. The subtraction of $Q$ is essential because the derivative of $B$ contains precisely this correction. We first bound the cost of shifting coefficients by two places.
+
+\begin{lemma}\label{shift}
+$6z^2D\le D$ \quad and \quad $z^2A\le A-Q$.
+\end{lemma}
+\begin{proof}
+For $n\ge4$, take a tree whose nonempty root groups are one nonempty forest and zero, one or two additional singleton groups. The number of nonempty groups distinguishes the three families. Deleting the prescribed number of singletons recovers the forest. This gives at least $f_{n-1}+f_{n-2}+f_{n-3}$ trees.
+
+There are $f_{n-1}$ forests containing an isolated vertex. Another $f_{n-2}-f_{n-3}$ have no isolated vertex but contain the unique tree of order two as a component. Indeed, removing one such component leaves an arbitrary forest of order $n-2$ with no isolated vertex. Both families are disconnected. Summing gives
+\[
+ f_n\ge 2f_{n-1}+2f_{n-2}\ge6f_{n-2}.
+\]
+This proves $6z^2D\le D$ since $6 f_1\le 3 f_3$ covers the first nonzero term on the left. Also $z^2F\le F$. By Lemma~\ref{pairs}, $z^2FB=zFT\le zP\le T\le F\le B$. Since $Q\le xB$ by Lemma~\ref{cycles},
+\[
+ z^2 A\le B+F(zQ+R)\le A-Q .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of the upper bound]
+By \eqref{balance} and Lemma~\ref{mark}, $xD\le HD=D-A\le D$. Lemma~\ref{pairs} gives $2HD\le(2x+x^2)D\le3xD$. Applying Lemmas~\ref{cycles} and~\ref{shift}, we obtain
+\begin{align*}
+ VD&\le D-A+\tfrac12 z^2D-\tfrac38 z^2xD\\
+ &\le D-A+\tfrac14z^2(D+A)\le\tfrac{25}{24}D-Q .
+\end{align*}
+In the middle step we used $3xD\ge2(D-A)$. In the last step, $z^2D/4\le D/24$ while $z^2A/4\le A-Q$.
+
+Set $r=25/24$. Induction gives $V^kD\le r^kD$ for all $k\ge0$. Keep the stronger estimate at $k=1$ when summing. Since $V(0)=0$, only finitely many terms contribute to each coefficient. Thus
+\[
+ B'=PD+Q\le \exp(V)D+Q\le e^rD.
+\]
+For the last numerical comparison we bound the tail by a geometric series.
+\[
+ e^r\le\sum_{k=0}^6\frac{r^k}{k!}+\frac43\frac{r^7}{7!}=\frac{9\,826\,483\,109\,819}{3\,467\,372\,396\,544}<\high .
+\]
+The successive ratios from rank seven on are at most $1/4$. Comparing coefficients gives the claim since $f_j>0$, $t_{j+1}=\coef j B$ and $B(0)=F(0)=1$.
+\end{proof}
+
+\newpage
+\section{A uniform lower estimate}
+Set $C=F^2$, $c_j=\coef j C$ and $b_j=\coef j B=t_{j+1}$. Our reason for retaining the term $z^2x$ in \eqref{paircounts} is that it yields a derivative of $C$. Indeed, \eqref{balance} and Lemma~\ref{pairs} give
+\begin{equation}\label{derlow}
+ B'-2D=(P-1-H)D-A+Q\ge z^2FD-A=\tfrac12 z^2 C'-A .
+\end{equation}
+
+\begin{lemma}\label{error}
+$C'\le4D-2C$ \quad and \quad $A\le5C$.
+\end{lemma}
+\begin{proof}
+Since $H\ge x$ and $A\ge FB\ge C$, we have $FD+C\le2D$ by \eqref{balance}. Thus $C'=2FD\le4D-2C$. Also $(F^3)'=3F^2D\le6FD=3C'$. Comparing constant terms as well yields $C\le4F$ and $F^3\le3C$.
+
+The upper bound gives $B\le3F-2$, keeping the exact constant term. Since $R\le F$ and $zQ\le FT\le(C-1)/2$,
+\[
+ A\le4C-2F+(F^3-F)/2\le(11C-5F)/2\le5C.\qedhere
+\]
+\end{proof}
+
+For $j\ge3$, the coefficient of degree $j-1$ in \eqref{derlow} now gives
+\begin{equation}\label{jlow}
+ j(b_j-2f_j)\ge \frac{j-2}2 c_{j-2}-5c_{j-1}.
+\end{equation}
+Take $a=3$ or $1417/500$. Then $T'\le a(zF)'$, hence $D\le aF(zF)'+C$. In $\coef i F(zF)'$ the two complementary weights add to $i+2$, so this coefficient is $(i+2)c_i/2$. By Lemma~\ref{error},
+\begin{equation}\label{control}
+ (i+1)f_{i+1}\le\left(\frac{a(i+2)}2+1\right)c_i,\qquad
+ (i+1)c_{i+1}\le(2a(i+2)+2)c_i .
+\end{equation}
+Using the second bound at $i=j-2$ in \eqref{jlow} gives
+\begin{equation}\label{key}
+ j(b_j-2f_j)\ge\left(\frac{(j-2)(j-1)}{4aj+4}-5\right)c_{j-1}.
+\end{equation}
+For $a=3$ the bracket has the sign of $j^2-63j-18$, positive for $j\ge64$. This proves the conjectured lower bound for $n\ge65$. For $a=1417/500$ the bracket exceeds $(a(j+1)/2+1)/50$ for $j\ge90$. Indeed, on clearing denominators the difference has the sign of the following expression, with $y=j-90$,
+\begin{align*}
+ &12\,500\,000(j-2)(j-1)-(251\,000+1417(j+1))(2834j+1000)\\
+ &\qquad=8\,484\,222y^2+772\,893\,182y+610\,771\,180>0 .
+\end{align*}
+Now \eqref{control} at $i=j-1$ implies $j(b_j-2f_j)>jf_j/50$. Thus $\ratio>101/50$ for $n\ge91$.
+\newpage
+\section{The finite range and the equality case}
+It remains to consider $12\le n\le90$, or $11\le j=n-1\le89$. An unlimited palette means that there is no bound on the number of nonempty groups at \emph{any} vertex. Write $f_j^{(\infty)}$ for the corresponding forest count. It is finite since no forest of order $j$ needs more than $j$ groups per vertex.
+
+By the recursive description in Section~2, dropping empty groups gives a canonical form. Increasing $m$ preserves all existing forms, so $t_n^{(m)}$ and $f_n^{(m)}$ are separately nondecreasing. We do not need monotonicity of their ratio. For $m\ge5$,
+\[
+ 50t_n^{(m)}-101f_{n-1}^{(m)}\ge 50t_n^{(5)}-101f_{n-1}^{(\infty)} .
+\]
+
+\subsection*{Exact recurrences}
+For each finite palette used below, let $b_{q,j}=\coef j B_q$, where $q$ is a group count. Start with $f_0=b_{q,0}=1$ and $B_0=1$. Differentiating \eqref{multi} gives, for $j\ge1$,
+\begin{align}
+ t_j&=b_{m,j-1},\qquad
+ j f_j=\sum_{i=1}^{j} i\,t_i\sum_{k=1}^{\lfloor j/i\rfloor} f_{j-ki}, \label{forests}\\
+ j b_{q,j}&=\sum_{k=1}^q \sum_{i=1}^{\lfloor j/k\rfloor}
+               i\,f_i\, b_{q-k,j-ki}\qquad (1\le q\le m). \label{groups}
+\end{align}
+Compute $f_j$ before the $b_{q,j}$. In the unlimited model write $u_j=f_j^{(\infty)}$ and $v_j=t_{j+1}^{(\infty)}$. Use \eqref{forests} with $t_i=v_{i-1}$, $f_i=u_i$, and replace \eqref{groups} by $jv_j=\sum_{i=1}^j i\,u_i\sum_{k=1}^{\lfloor j/i\rfloor}v_{j-ki}$, with $u_0=v_0=1$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Quantity & Orders $n$ & Minimum & Attained at \\
+\midrule
+$50t_n^{(3)}-101f_{n-1}^{(3)}$ & $13\le n\le90$ & $185\,068$ & $n=13$\\
+$50t_n^{(4)}-101f_{n-1}^{(4)}$ & $12\le n\le90$ & $163\,498$ & $n=12$\\
+$50t_n^{(5)}-101f_{n-1}^{(\infty)}$ & $12\le n\le90$ & $166\,394$ & $n=12$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent\small \textbf{Table 1.} Smallest margins in the finite calculation, excluding the pair $(3,12)$. In the final row the numerator uses five colours while the denominator is bounded using the unrestricted model.
+\normalsize
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{main}]
+The three rows are strictly positive. Together with Section~6, they give $\ratio>101/50$ for $m\ge3$ and $n\ge12$ except at $(3,12)$. For that pair the same calculation gives
+\[
+ t_{12}^{(3)}=123\,998,\quad f_{11}^{(3)}=61\,403,\quad
+ 50t_{12}^{(3)}-101f_{11}^{(3)}=-1\,803.
+\]
+ As $2<123\,998/61\,403<101/50$, this is the unique minimum. Section~5 supplies the upper bound.
+\end{proof}
+
+\newpage
+\section{Formal verification and reproducibility}
+The Lean~4 development is available with source code and exact data in the \href{\repo/releases/tag/v1.0.0}{versioned repository}. The statements in \file{Conjectures/KPComplete.lean}{KPComplete.lean} concern the cardinalities of the actual quotients. The only hypotheses of the main inequalities are the stated restrictions on $m$ and $n$.
+
+\paragraph{From representatives to classes.}
+A node carries one list of children per colour. The relations \texttt{TreeIso} and \texttt{ForestIso} allow reordering of components and a fresh permutation at each node. Normalization recursively replaces the colour-indexed family of forests and each list of trees by multisets. It preserves vertex count, is surjective, and identifies two representatives exactly when they are equivalent. The maps \texttt{treeEquiv} and \texttt{forestEquiv} then transfer the counts to the quotients.
+
+\paragraph{Arithmetic certificate.}
+Five rows of $90$ integers are supplied as witnesses. Each row is packed in base $2^{400}$, with the constant term first. The kernel checks the truncated identities and coefficient bounds. For example, two input rows with entries below $2^{184}$ give a bound of $90\cdot89^2\cdot2^{368}<2^{400}$ in the weighted convolution, so no carry can corrupt the next coefficient. Decoding and uniqueness of the recurrences identify the certified rows. Lean checks the strict inequalities needed for the three ranges and the exceptional counts. The numerical minima of the margins in Section~7 are reported by a separate Python calculation.
+
+\paragraph{Reproduction.}
+With Lean and Mathlib 4.24.0, run \file{verify.sh}{./verify.sh} as described in the repository. For each audited theorem the checker rejects any axiom other than \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Python check compares \eqref{groups} with $qB_q=\sum_{k=1}^q F(z^k)B_{q-k}$ and recomputes the forest counts by divisor sums.
+
+The theorem \texttt{KimPark.conjecture\_4\_2} gives both original inequalities. The sharper results are \texttt{minimum\_ratio}, \texttt{ratio\_gap} and \texttt{ratio\_upper} in the same namespace.
+
+\paragraph{Provenance.}
+The repository owner directed OpenAI Codex agents in developing the proof, Lean code and manuscript. A separate agent reviewed the argument. This preprint has not undergone independent human peer review.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{fs}
+P. Flajolet and R. Sedgewick.
+\emph{Analytic Combinatorics}. Cambridge University Press, 2009.
+\href{https://doi.org/10.1017/CBO9780511801655}{doi:10.1017/CBO9780511801655}.
+\bibitem{kp}
+E. Kim and S. Park.
+\emph{Inequalities and asymptotics for locally colored rooted forests and forest-type Fano generalized Bott manifolds}.
+\href{https://arxiv.org/abs/2612.15972v1}{arXiv:2612.15972v1} [math.CO], 2026,
+\href{https://arxiv.org/pdf/2612.15972v1\#page=16}{p.~16}.
+\end{thebibliography}
+\end{document}
