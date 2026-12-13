@@ -91,7 +91,7 @@ theorem moment_determinant (x p d : Ω → ℝ) {k : ℝ} (hk : 0 < k)
 
 
 /-- The determinant remains separated from zero after the two contour errors. -/
-private theorem product_error {k x y a b : ℝ} (hk : k ≤ 1) (hx : |x| ≤ 1)
+theorem product_error {k x y a b : ℝ} (hk : k ≤ 1) (hx : |x| ≤ 1)
     (hy : |y| ≤ 1) (ha : |a-x| ≤ k/1000) (hb : |b-y| ≤ k/1000) :
     |a*b-x*y| ≤ 0.0025*k := by
   have ha' : |a| ≤ 1.5 := by linarith [abs_sub_abs_le_abs_sub a x]

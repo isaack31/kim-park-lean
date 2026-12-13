@@ -4,7 +4,7 @@ Run the commands below from the root of the repository
 (https://github.com/isaack31/kim-park-lean) or from the `anc` directory
 of the paper's source archive.
 
-## Theorem 1 in Lean
+## Theorem 1 and the optimal increment bounds in Lean
 
 Use Git, Python 3.10 or later and elan. The project pins Lean and Mathlib
 to 4.24.0. Only the independent arithmetic check below needs C++ and GMP.
@@ -29,9 +29,16 @@ the limiting ratio and the two strict error bounds. The finite limit
 lies below the unrestricted one. The unrestricted limit is the supremum
 over the finite models and has the stated decimal enclosure.
 
-* `Growth.lean` gives the separate increment and strict monotonicity
-  statements for the original quotient counts. The unrestricted counts
-  are the stabilized diagonal of those counts.
+The stronger theorem `KimPark.Increment.sharp_growth` in `Growth.lean`
+gives the exact minimum 25/42 and maximum 480/133 of the increment
+multiplied by the square of the order. The only equality cases are
+(4, 5) and (4, 6), respectively, with the palette size listed first.
+`unrestricted_sharp_growth` proves both inequalities strictly on the
+stabilized diagonal. The paper's original increment bounds follow
+immediately. See the [proof of the stronger theorem](https://github.com/isaack31/kim-park-lean/blob/main/monotonicity/SharpIncrements.md).
+
+* `Growth.lean` states the bounds and strict monotonicity in terms of
+  the original quotient counts.
 * `GrowthFinite.lean` covers 2 through 2200 inclusive. Fifteen individual
   palettes and one mixed comparison give 35,184 pairs of inequalities.
   The last comparison uses coefficients through index 2200 and the ratio
@@ -42,7 +49,8 @@ over the finite models and has the stated decimal enclosure.
   `Conjectures/KPRecurrences.lean` proves uniqueness. For growth the
   coefficients have at most 4544 bits and the blocks have 9152 bits.
   `Tree*.lean` justifies evaluating the sums by splitting the rows in
-  halves. `GrowthBridge.lean` transfers the comparisons to the quotients.
+  halves. `GrowthBridge.lean` transfers the comparisons to the quotients
+  and evaluates the two exceptional increments exactly.
 * `GrowthTail.lean` gives the increment, the coefficient lower bound and
   convergence estimate together from order 2200. `GrowthCut.lean` uses
   the common branch data from `Conjectures/KPReconstruct.lean`.
@@ -50,6 +58,11 @@ over the finite models and has the stated decimal enclosure.
   two moments directly on the cut. `GrowthAverage.lean` and `GrowthDet.lean`
   integrate the quadratic inequality from `Increment.lean`. `GrowthTrace.lean`
   controls the contour errors in both consecutive coefficients.
+* `GrowthBand.lean` and `GrowthBox.lean` use one additional sample in
+  each of the nine critical point boxes. The generated module `GBands`
+  checks the samples. `GrowthLip.lean` narrows the jump bounds and
+  `GrowthCovariance.lean` estimates the determinant in both directions.
+  `GrowthTransfer.lean` gives the strict bounds from order 2200 onwards.
 * `GrowthApproach.lean` identifies the finite limit and the true radius
   of convergence. `GrowthLimit.lean` bounds the remaining gap by
   telescoping and identifies the supremum of the unrestricted ratios.
@@ -76,8 +89,10 @@ c++ -O3 -std=c++17 monotonicity/check_increments.cpp -lgmpxx -lgmp -o check_incr
 
 With a nonstandard GMP installation, add the include and library paths
 using `-I` and `-L`. The program checks divisibility before every integer
-division in the recurrences. It clears positive denominators to test both
-strict inequalities for each order from 2 through 2200.
+division in the recurrences. It clears positive denominators to test the
+optimal bounds for each order from 2 through 2200. It requires equality
+at the specified endpoint in each exceptional case and strict inequalities
+everywhere else.
 
 Expect sixteen success lines. The first uses counts for 18 colours and
 unrestricted counts together to cover every palette of size at least 18.

@@ -10,15 +10,17 @@ abbrev bits := growth.bits
 abbrev coeff := growth.coeff
 
 /-- The numerators and denominators come from the lower and upper
-models at the previous and current indices. Both tests are integral. -/
-def step (n fp bp gp ap fq bq gq aq : ℕ) : Bool :=
-  decide (0 < fp ∧ 0 < fq ∧
-    100 * n^2 * (ap * gq) + gq * fp < 100 * n^2 * (bq * fp) ∧
-    n^2 * (aq * gp) < n^2 * (bp * fq) + 20 * (fq * gp))
+models at the previous and current indices. The two extremizers are evaluated
+separately from the narrow certificate. All other tests are strict. -/
+def step (m n fp bp gp ap fq bq gq aq : ℕ) : Bool :=
+  decide ((m = 4 ∧ (n = 5 ∨ n = 6)) ∨
+    (0 < fp ∧ 0 < fq ∧
+     42 * n^2 * (ap * gq) + 25 * (gq * fp) < 42 * n^2 * (bq * fp) ∧
+     133 * n^2 * (aq * gp) < 133 * n^2 * (bp * fq) + 480 * (fq * gp)))
 
-def increases (f b u c : ℕ) : Prop :=
+def increases (m f b u c : ℕ) : Prop :=
   ∀ n : ℕ, 2 ≤ n → n ≤ N →
-    step n (coeff f (n-1)) (coeff b (n-1)) (coeff u (n-1)) (coeff c (n-1))
+    step m n (coeff f (n-1)) (coeff b (n-1)) (coeff u (n-1)) (coeff c (n-1))
       (coeff f n) (coeff b n) (coeff u n) (coeff c n) = true
 
 end KPGrowthWide

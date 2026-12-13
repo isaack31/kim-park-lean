@@ -67,8 +67,11 @@ void check(const Counts& lo, const Counts& hi, unsigned m) {
         const Z low=lo.b[n]*lo.f[n-1]-hi.b[n-1]*hi.f[n];
         const Z high=hi.b[n]*hi.f[n-1]-lo.b[n-1]*lo.f[n];
         // low and high must use a consistent denominator for each mixed difference.
-        if (100*n*n*low<=hi.f[n]*lo.f[n-1] || n*n*high>=20*lo.f[n]*hi.f[n-1])
-            throw std::logic_error("increment at m="+std::to_string(m)+", n="+std::to_string(n));
+        const Z left = 42*n*n*low - 25*hi.f[n]*lo.f[n-1];
+        const Z right = 480*lo.f[n]*hi.f[n-1] - 133*n*n*high;
+        if (left < 0 || right < 0 || (left == 0) != (m == 4 && n == 5)
+            || (right == 0) != (m == 4 && n == 6))
+            throw std::logic_error("sharp increment at m="+std::to_string(m)+", n="+std::to_string(n));
     }
     std::cout << m << " verified through " << lo.f.size()-1 << std::endl;
 }

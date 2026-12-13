@@ -1,4 +1,4 @@
-"""Rebuild Theorem 1 and audit the transitive axioms of its Lean proofs.
+"""Rebuild Theorem 1 and the sharp increment bounds, then audit their axioms.
 
 Run with Python 3.10+ and Lean 4.24.0. Lean generates the candidate
 coefficients. The C++ check is independent of this proof.
@@ -10,14 +10,16 @@ from pathlib import Path
 import subprocess
 import sys
 
-from witness import mixed, witness
+from witness import mixed, profiles, witness
 
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
+sys.path.insert(0, str(ROOT))
 SUP = ROOT / 'tmp/sup'
 OUT = ROOT / 'tmp/growth'
 ANALYTIC = ('Increment', 'GrowthBase', 'GrowthBeta', 'GrowthAverage', 'GrowthDet',
-            'GrowthCut', 'GrowthTrace', 'GrowthTail')
+            'GrowthCut', 'GrowthTrace', 'GrowthTail', 'GrowthBand', 'GrowthBox',
+            'GrowthLip', 'GrowthCovariance')
 FINITE = ('KPGrowthWide', 'GrowthBridge', 'Tree', 'TreeInc', 'TreeLam', 'TreeCert')
 
 
@@ -58,6 +60,8 @@ def main():
         rows = [pool.submit(verify, m) for m in order]
         for name in ANALYTIC:
             check(name)
+        check('GBands', profiles())
+        check('GrowthTransfer')
         for row in rows:
             row.result()
     check('GMix', mixed())

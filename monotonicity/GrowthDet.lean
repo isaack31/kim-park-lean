@@ -94,7 +94,7 @@ theorem moments (hn : 2200 ≤ n) :
   have cy : Reg Y := cw.mul (u_cont.pow 2)
   have cq := e.cf.mul u_cont
   have cz := e.cg.mul u_cont
-  obtain ⟨hx,hy,hyl⟩ := beta_bounds hn
+  obtain ⟨_,hx,hy,hyl⟩ := beta_bounds hn
   have mx : av W X ≤ 1.5/(n:ℝ) := (div_le_iff₀ hw).mpr hx
   have Xup : av W X ≤ 0.001 := by
     refine le_trans mx ?_

@@ -17,8 +17,9 @@ structure FiniteTests (m : ℕ) (a b c d : ℝ) : Prop extends BoxTests m a b c 
     AtRow m (b*1.018) d T → Scales m (b*1.018) d T grow →
     (∀ i, L.p i ≤ T.p i) → EndpointBounds B T c L 0.25
 
-theorem FiniteTests.corners {m : ℕ} {a b c d : ℝ} (h : FiniteTests m a b c d) :
-    ∃ r η, CornerData m r η := by
+theorem FiniteTests.located {m : ℕ} {a b c d : ℝ} (h : FiniteTests m a b c d) :
+    ∃ r ∈ Icc a b, ∃ η ∈ Icc c d, ∃ u v,
+      AtRow m r η u ∧ AtRow m (r*1.018) η v ∧ Corners u v η := by
   obtain ⟨r,hr,η,hη,f,g⟩ := h.toBoxTests.critical
   have p := h.positive.trans_le hr.1
   have q := hr.2.trans h.small
@@ -30,7 +31,7 @@ theorem FiniteTests.corners {m : ℕ} {a b c d : ℝ} (h : FiniteTests m a b c d
   obtain ⟨u,urow,z⟩ := vrow.inner p
   obtain ⟨B,brow,base⟩ := l.inner h.positive
   have e := urow.gen.values p q
-  refine ⟨r,η,p,by linarith,h.low.trans hη.1,hη.2.trans h.high,u,v,vrow.outer,?_,z,
+  refine ⟨r,hr,η,hη,u,v,urow,vrow,?_,z,
     sub_eq_zero.mp (e.1.symm.trans f),sub_eq_zero.mp (e.2.symm.trans g)⟩
   have cmp := h.estimates B L T brow l t ext (fun i => (vlow i).trans (vhi i))
   have ulow (i : Idx) : B.p i ≤ u.p i := by
@@ -75,5 +76,10 @@ theorem FiniteTests.corners {m : ℕ} {a b c d : ℝ} (h : FiniteTests m a b c d
       (fun i => by dsimp only; unfold firstTwo; split <;> simp [u.nonneg i])
     exact ⟨x,hx,q.trans (hasSum_le (fun i =>
       mul_le_mul_of_nonneg_right (ulow i) (by unfold firstTwo; split <;> norm_num)) f hx)⟩
+
+theorem FiniteTests.corners {m : ℕ} {a b c d : ℝ} (h : FiniteTests m a b c d) :
+    ∃ r η, CornerData m r η := by
+  obtain ⟨r,_,η,hη,u,v,base,outer,corners⟩ := h.located
+  exact ⟨r,η,base.pos,base.small,h.low.trans hη.1,hη.2.trans h.high,u,v,outer.outer,corners⟩
 
 end KimPark.Sharp

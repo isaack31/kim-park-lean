@@ -84,7 +84,7 @@ private theorem beta_error {n : ℕ} (hn : 2200 ≤ n) :
 private theorem beta_algebra {n W X Y e d : ℝ} (hn : 2200 ≤ n) (hw : 0 < W)
     (he : 0 ≤ e) (hd : 0 ≤ d) (hle : d ≤ e) (hsmall : n * e ≤ 0.0001 * W)
     (hx : 1.5 * W - (n+1)*X = e) (hy : 2.5 * X - (n+2)*Y = d) :
-    X ≤ 1.5/n*W ∧ Y ≤ 3.75/n^2*W ∧ 3.74/n^2*W ≤ Y := by
+    1.499/n*W ≤ X ∧ X ≤ 1.5/n*W ∧ Y ≤ 3.75/n^2*W ∧ 3.74/n^2*W ≤ Y := by
   have pn : 0 < n := by linarith
   have es : e ≤ 0.0001 * W := by nlinarith
   have ds : n*d ≤ 0.0001 * W :=
@@ -102,13 +102,13 @@ private theorem beta_algebra {n W X Y e d : ℝ} (hn : 2200 ≤ n) (hw : 0 < W)
     linarith [mul_nonneg pn.le hd]
   have yl : 3.74 * W ≤ n^2 * Y := by
     linarith [mul_le_mul_of_nonneg_right hn py]
-  refine ⟨?_,?_,?_⟩ <;> field_simp <;> linarith
+  refine ⟨?_,?_,?_,?_⟩ <;> field_simp <;> linarith
 
 theorem beta_bounds {n : ℕ} (hn : 2200 ≤ n) :
     let W := area (weight n)
     let X := area (fun x => weight n x * u x)
     let Y := area (fun x => weight n x * (u x)^2)
-    X ≤ (1.5/(n:ℝ))*W ∧ Y ≤ (3.75/(n:ℝ)^2)*W ∧
+    (1.499/(n:ℝ))*W ≤ X ∧ X ≤ (1.5/(n:ℝ))*W ∧ Y ≤ (3.75/(n:ℝ)^2)*W ∧
       (3.74/(n:ℝ)^2)*W ≤ Y := by
   have h : (2200:ℝ) ≤ n := by exact_mod_cast hn
   have p : 0 < (n:ℝ) := by linarith

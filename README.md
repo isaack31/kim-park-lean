@@ -4,17 +4,19 @@
 
 We prove [Conjecture 4.2 of Eunmi Kim and Seonjeong Park](https://arxiv.org/pdf/2612.15972v1#page=16) and determine both optimal constants. The [original paper](output/pdf/kim-park.pdf) and [version 1.0.1](https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.1) give the first set of bounds.
 
-## Strict increase from order two
+## Optimal bounds on consecutive increments
 
 Write $q_m(n)=t_n^{(m)}/f_{n-1}^{(m)}$ for the tree count divided by the forest count one order below. For every palette of at least three colours, including the unrestricted model, $q_m(1)=q_m(2)=1$ and
 
 $$
-\frac{1}{100} < n^2\bigl(q_m(n+1)-q_m(n)\bigr) < 20 \qquad (n\ge 2).
+\frac{25}{42} \le n^2\bigl(q_m(n+1)-q_m(n)\bigr) \le \frac{480}{133} \qquad (n\ge 2).
 $$
+
+**The minimum occurs only at $(m,n)=(4,5)$ and the maximum only at $(4,6)$.** Both inequalities are strict in the unrestricted model. The [Lean theorem](monotonicity/Growth.lean#L13) and [proof of the optimal bounds](monotonicity/SharpIncrements.md) strengthen the increment estimates $1/100$ and $20$ in the PDF.
 
 The [complete Lean proof of Theorem 1](monotonicity/GrowthComplete.lean) starts from the original quotient counts. It also identifies the limit $C_m=1/(r_m F_m(r_m))$, proves $1/(100n)<C_m-q_m(n)<20/(n-1)$ for $n\ge 2$ and shows $C_m<C_\infty$ for every finite $m\ge 3$.
 
-**Run `python3 monotonicity/check.py` to verify Theorem 1.** This includes the sharp upper bound, the [finite comparisons](monotonicity/GrowthFinite.lean) and the [analytic estimates](monotonicity/GrowthTail.lean). Lean checks 35,184 pairs of inequalities through order 2200 and proves the tail from 2200 onwards. The [C++ calculation](monotonicity/check_increments.cpp) provides an independent check of the same finite range. See the [reproduction instructions](monotonicity/README.md) for the dependencies and the axiom audit.
+**Run `python3 monotonicity/check.py` to verify Theorem 1 and the optimal increments.** Lean checks [35,184 pairs of inequalities](monotonicity/GrowthFinite.lean) through order 2200 and proves the [strict bounds](monotonicity/GrowthTransfer.lean) from 2200 onwards. The [C++ calculation](monotonicity/check_increments.cpp) provides an independent check of the same finite range. See the [reproduction instructions](monotonicity/README.md) for the dependencies and the axiom audit.
 
 Run `python3 monotonicity/package.py` at the repository root to build `tmp/kim-park-arxiv.zip` with the LaTeX source, the Lean proofs and the arithmetic checks. The [article metadata](monotonicity/arxiv.txt) is separate.
 

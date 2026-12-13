@@ -1,4 +1,4 @@
-import GrowthTail
+import GrowthTransfer
 import GrowthFinite
 import Lean.Util.CollectAxioms
 
@@ -10,12 +10,20 @@ namespace KimPark.Increment
 open Set KimPark.Sharp
 
 /-- The overlap at order 2200 uses the same indexing in both proofs. -/
+theorem sharp_growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) :
+    let D := (n:ℝ)^2 * ((ratio m (n+1):ℝ) - (ratio m n:ℝ))
+    25/42 ≤ D ∧ D ≤ 480/133 ∧
+    (D = 25/42 ↔ m = 4 ∧ n = 5) ∧ (D = 480/133 ↔ m = 4 ∧ n = 6) := by
+  apply classify
+  rcases le_total n 2200 with hi|lo
+  · exact finite_cases m n hm hn hi
+  · exact Or.inr (analytic_strict m n hm lo)
+
 theorem growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) :
     1/100 < (n:ℝ)^2 * ((ratio m (n+1):ℝ) - (ratio m n:ℝ)) ∧
       (n:ℝ)^2 * ((ratio m (n+1):ℝ) - (ratio m n:ℝ)) < 20 := by
-  rcases le_total n 2200 with hi|lo
-  · exact finite_growth m n hm hn hi
-  · exact analytic_growth m n hm lo
+  obtain ⟨hl,hu,_⟩ := sharp_growth m n hm hn
+  exact ⟨lt_of_lt_of_le (by norm_num) hl,lt_of_le_of_lt hu (by norm_num)⟩
 
 /-- The first comparison is an equality, so the starting order is best possible. -/
 theorem initial (m : ℕ) (hm : 3 ≤ m) : ratio m 1 = 1 ∧ ratio m 2 = 1 := by
@@ -52,12 +60,24 @@ private lemma stabilize {m n : ℕ} (hn : 1 ≤ n) (hm : n-1 ≤ m) :
   obtain ⟨a,b⟩ := diagonal m j hm
   simp only [realRatio,unrestrictedRatio,Nat.add_sub_cancel,a,b]
 
+/-- At each order a palette larger than four realizes both diagonal ratios.
+Neither extremum persists in the unrestricted model. -/
+theorem unrestricted_sharp_growth (n : ℕ) (hn : 2 ≤ n) :
+    25/42 < (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) ∧
+      (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) < 480/133 := by
+  have h := sharp_growth (n+3) n (by omega) hn
+  dsimp only at h
+  rw [stabilize (m := n+3) (n := n+1) (by omega) (by omega),
+    stabilize (m := n+3) (n := n) (by omega) (by omega)] at h
+  obtain ⟨hl,hu,el,eu⟩ := h
+  exact ⟨hl.lt_of_ne (fun e => by have := el.mp e.symm; omega),
+    hu.lt_of_ne (fun e => by have := eu.mp e; omega)⟩
+
 theorem unrestricted_growth (n : ℕ) (hn : 2 ≤ n) :
     1/100 < (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) ∧
       (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) < 20 := by
-  have h := growth (n+1) n (by omega) hn
-  rwa [stabilize (m := n+1) (n := n+1) (by omega) (by omega),
-    stabilize (m := n+1) (n := n) (by omega) (by omega)] at h
+  obtain ⟨l,u⟩ := unrestricted_sharp_growth n hn
+  exact ⟨lt_trans (by norm_num) l,lt_trans u (by norm_num)⟩
 
 theorem unrestricted_strict_growth : StrictMonoOn unrestrictedRatio (Ici 2) :=
   strict_of_growth unrestricted_growth
@@ -72,7 +92,8 @@ end KimPark.Increment
 
 open Lean in
 run_cmd do
-  for name in [``KimPark.Increment.finite_growth, ``KimPark.Increment.analytic_growth,
+  for name in [``KimPark.Increment.sharp_growth, ``KimPark.Increment.unrestricted_sharp_growth,
+               ``KimPark.Increment.analytic_strict, ``KimPark.Increment.finite_growth, ``KimPark.Increment.analytic_growth,
                ``KimPark.Increment.growth, ``KimPark.Increment.initial,
                ``KimPark.Increment.strict_growth, ``KimPark.Increment.unrestricted_initial,
                ``KimPark.Increment.unrestricted_growth,
@@ -83,6 +104,8 @@ run_cmd do
         throwError "Unexpected axiom {ax} in {name}"
     logInfo m!"{name} : {used}"
 
+#print axioms KimPark.Increment.sharp_growth
+#print axioms KimPark.Increment.unrestricted_sharp_growth
 #print axioms KimPark.Increment.growth
 #print axioms KimPark.Increment.strict_growth
 #print axioms KimPark.Increment.unrestricted_growth
