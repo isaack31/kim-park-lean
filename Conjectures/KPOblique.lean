@@ -13,15 +13,15 @@ lemma oblique {θ b : ℝ} (p : 0 ≤ θ) (q : θ ≤ 0.7) (h : 0 ≤ b) (i : Id
   let v := (i.2:ℝ)*b
   have v0 : 0 ≤ v := by unfold v; positivity
   have cp := one_sub_sq_div_two_le_cos (x := θ)
-  have cp' : 1-0.35*θ ≤ cos θ := by nlinarith
+  have cp' : 1-0.35*θ ≤ cos θ := by linarith only [cp,mul_le_mul_of_nonneg_left q p]
   have sp := sin_nonneg_of_nonneg_of_le_pi p (by linarith [pi_gt_three])
   have s₁ : 0.9*θ ≤ sin θ := by
-    nlinarith [sine_lower p,mul_le_mul_of_nonneg_right (show θ^2 ≤ 0.49 by nlinarith) p]
+    linarith only [p,sine_lower p,mul_le_mul_of_nonneg_right (pow_le_pow_left₀ p q 2) p]
   have r₁ : 0.9*θ-θ*v^2/2 ≤ sin θ * cos v := by
-    nlinarith [mul_le_mul_of_nonneg_left (one_sub_sq_div_two_le_cos (x := v)) sp,
+    linarith only [s₁,mul_le_mul_of_nonneg_left (one_sub_sq_div_two_le_cos (x := v)) sp,
       mul_le_mul_of_nonneg_right (sin_le p) (sq_nonneg v)]
   have r₂ : (1-0.35*θ)*v - v^3/6 ≤ cos θ * sin v := by
-    nlinarith [mul_le_mul_of_nonneg_left (sine_lower v0) (show 0 ≤ cos θ by linarith),
+    linarith only [mul_le_mul_of_nonneg_left (sine_lower v0) (show 0 ≤ cos θ by linarith),
       mul_le_mul_of_nonneg_right cp' v0,
       mul_le_mul_of_nonneg_right (cos_le_one θ) (show 0 ≤ v^3 by positivity)]
   rw [show phase i θ b = θ+v+i.1*θ by unfold phase v; ring]
@@ -42,15 +42,16 @@ lemma turn (e : y.re = a) (p : 0 ≤ θ) (q : θ < 0.7) (b : 0 ≤ y.im)
     (t.m2.mul_right ((1-0.35*θ)*y.im))).sub (t.m4.mul_right (y.im^3/6))).sub (hw.mul_right θ)
   refine lt_of_lt_of_le ?_ (hasSum_le ?_ S (t.dImag e))
   · have u : 0.9*t.d₁-t.d₃*y.im^2/2-w > 0 := by
-      nlinarith [mul_le_mul_of_nonneg_right hi (sq_nonneg y.im),
+      linarith only [p1,bw,mul_le_mul_of_nonneg_right hi (sq_nonneg y.im),
         mul_le_mul_of_nonneg_right b2 p1.le]
     have v : (1-0.35*θ)*t.d₂-t.d₄*y.im^2/6 > 0 := by
-      nlinarith [mul_le_mul_of_nonneg_right hi' (sq_nonneg y.im),
+      linarith only [p2,mul_le_mul_of_nonneg_right q.le p2.le,
+        mul_le_mul_of_nonneg_right hi' (sq_nonneg y.im),
         mul_le_mul_of_nonneg_right b2 p2.le]
     rcases p.eq_or_lt with he|hp
     · have r : 0 < y.im := by linarith
-      nlinarith [mul_pos r v,mul_nonneg p u.le]
-    · nlinarith [mul_pos hp u,mul_nonneg b v.le]
+      linarith only [mul_pos r v,mul_nonneg p u.le]
+    · linarith only [mul_pos hp u,mul_nonneg b v.le]
   · intro i
     have z := t.nonneg i
     linear_combination (t.p i * (i.2:ℝ)) * oblique p q.le b i
@@ -63,7 +64,9 @@ lemma wallIm (e : y.re = a) (p : 0 ≤ θ) (q : θ ≤ 0.5) (b : 0 ≤ y.im)
     (t.m1.mul_right ((1-0.35*θ)*y.im))).sub (t.m3.mul_right (y.im^3/6))).sub (hw.mul_right θ)
   refine le_trans ?_ (hasSum_le ?_ S (t.imagPart e))
   · have h : 0 ≤ 0.9*t.M-t.d₂*y.im^2/2-0.35*y.im*t.d₁-w := by
-      nlinarith [mul_le_mul_of_nonneg_right h₂ (sq_nonneg y.im),show y.im ≤ 0.135 by nlinarith]
+      have r : y.im ≤ 0.135 := le_of_sq_le_sq (b2.trans (by norm_num)) (by norm_num)
+      linarith only [l,bw,b2,r,mul_le_mul_of_nonneg_right h₂ (sq_nonneg y.im),
+        mul_le_mul_of_nonneg_left h₁ b]
     linarith [mul_nonneg p h]
   · intro i
     have z := t.nonneg i
@@ -76,7 +79,7 @@ lemma wallRe (e : y.re = a) (p : 0 ≤ θ) (q : θ ≤ 0.5) (b : 0 ≤ y.im)
   refine le_trans ?_ (hasSum_le ?_ ((hl.mul_right (y.im^2/2)).sub (t.m4.mul_right (y.im^4/24)))
     (t.mass.sub (t.realPart e)))
   · have hh : 0.93*t.d₂/2 ≤ l/2-t.d₄*y.im^2/24 := by
-      nlinarith [mul_le_mul_of_nonneg_right h (sq_nonneg y.im),mul_le_mul_of_nonneg_right b2 d.le]
+      linarith only [bl,d,mul_le_mul_of_nonneg_right h (sq_nonneg y.im),mul_le_mul_of_nonneg_right b2 d.le]
     linarith [mul_le_mul_of_nonneg_left hh (sq_nonneg y.im)]
   · intro i
     have z := t.nonneg i

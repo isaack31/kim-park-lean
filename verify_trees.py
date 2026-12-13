@@ -5,8 +5,10 @@ Arrays are indexed by forest order.
 """
 
 from fractions import Fraction
+import json
 from pathlib import Path
-import re
+import subprocess
+import sys
 
 N = 89
 
@@ -82,23 +84,23 @@ def checked_series(m):
 
 def check_witnesses(values):
     """Compare every untrusted input digit to both independent recurrences."""
-    lean = (Path(__file__).parent / "Conjectures" / "KPFinite.lean").read_text()
-    if f"def N : Nat := {N}\n" not in lean:
-        raise ArithmeticError("Inconsistent certificate length")
-    rows = dict(re.findall(r"def (\w+) : Nat := kpDigits!\[([\d,\s]+)\]", lean))
     expected = {"fInf": values[None][0], "bInf": values[None][1],
                 **{f"f{m}": values[m][0] for m in (3, 4, 5)}}
-    if set(expected) != set(rows):
-        raise ArithmeticError("Inconsistent set of certificates")
-    for name, row in expected.items():
-        if [int(digit) for digit in rows[name].split(",")] != row:
-            raise ArithmeticError(f"Incorrect Lean coefficient in {name}")
-    print(f"{len(rows) * (N+1)} coefficients supplied to Lean verified.")
+    code = """import Conjectures.KPFinite
+open KPFinite
+#eval IO.println <| [""" + ",".join(expected) + """].map fun x => (List.range (N+1)).map (coeff x)
+"""
+    digits = subprocess.check_output(["lake", "env", "lean", "--stdin"], input=code,
+                                     text=True, cwd=Path(__file__).parent)
+    if json.loads(digits) != list(expected.values()):
+        raise ArithmeticError("Lean and Python coefficients disagree")
+    print(f"{len(expected) * (N+1)} coefficients extracted from Lean verified.")
 
 
 def check():
     values = {m: checked_series(m) for m in (None, 3, 4, 5)}
-    check_witnesses(values)
+    if "--lean" in sys.argv:
+        check_witnesses(values)
     f_inf = values[None][0]
     f3, b3 = values[3]
     if (b3[10], 2*f3[10], b3[11], f3[11]) != (34395, 34400, 123998, 61403):

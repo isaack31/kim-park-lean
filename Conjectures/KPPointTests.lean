@@ -35,24 +35,18 @@ structure PointTests (m : ℕ) (a b c d : ℝ) : Prop where
 
 theorem PointTests.tests {m : ℕ} {a b c d : ℝ} (h : PointTests m a b c d) :
     FiniteTests m a b c d := by
-  have p := h.positive.trans h.order
-  have s := h.order.le.trans h.small
-  have q : b*1.018*grow ≤ 0.25 := by unfold grow; linarith [h.small]
-  refine ⟨h.positive,h.order,h.small,h.low,h.heights,h.high,?_,?_,?_,?_,?_,?_⟩
-  · have u := exp_le_exp.mpr (show d ≤ 0.65 by linarith [h.high])
-    rw [show -0.65-d = -(0.65+d) by ring,exp_neg,exp_add]
-    apply (le_inv_comm₀ (by norm_num) (by positivity)).mpr
-    exact (mul_le_mul exp_small (u.trans exp_small) (exp_pos _).le (by norm_num)).trans
-      (by norm_num)
+  refine ⟨⟨h.positive,h.order,h.small,h.low,h.heights,h.high,?_,?_,?_,?_⟩,?_,?_⟩
   · rw [(values ..).1]; linarith [h.left]
   · rw [(values ..).1,(values ..).2,min_eq_right (sub_nonpos.mpr h.lower_side.le)]
     exact h.tangent
   · rw [(values ..).2]; linarith [h.lower_side]
   · rw [(values ..).2]; linarith [h.upper_side]
-  intro B L T g z k
-  have x := inner h.positive s g z
-  have y := outer_row h.positive s g
-  have t := outer_row p h.small k
+  · have u := exp_le_exp.mpr (show d ≤ 0.65 by linarith [h.high])
+    rw [show -0.65-d = -(0.65+d) by ring,exp_neg,exp_add]
+    apply (le_inv_comm₀ (by norm_num) (by positivity)).mpr
+    exact (mul_le_mul exp_small (u.trans exp_small) (exp_pos _).le (by norm_num)).trans
+      (by norm_num)
+  intro B L T x y t q mono
   obtain ⟨u0,u1,u2,u3,u4⟩ := t.exact
   have e := x.exact.2.2.1
   refine ⟨u0.trans_le h.mass,u1.trans_le h.slope,h.lower.trans_eq e.symm,
@@ -64,7 +58,7 @@ theorem PointTests.tests {m : ℕ} {a b c d : ℝ} (h : PointTests m a b c d) :
   · obtain ⟨v,f,r⟩ := t.rad q (k := 1) (by decide)
     exact ⟨v,by simpa using f,r.trans h.mixed⟩
   · obtain ⟨v,f,r⟩ := y.leading
-    have le := (moments_mono (g.mono k h.positive h.order.le h.heights.le)).2.2.1
+    have le := (moments_mono mono).2.2.1
     rw [y.exact.2.2.1,u2] at le
     refine ⟨v,f,?_⟩
     rw [u2]

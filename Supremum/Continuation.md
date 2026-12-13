@@ -11,18 +11,26 @@ It proves continuity on the rectangle, holomorphy in its interior, the counting-
 
 ## How the endpoint hypotheses are discharged
 
-The reduction [`sharp_of_finite_tests`](Conclusion.lean) uses one rectangle satisfying [`FiniteTests`](../Conjectures/KPFiniteTests.lean) for each finite palette $m\ge3$. The theorem [`all_endpoints`](Sharp.lean) constructs these rectangles. [The certificate proof](Enclosures.md) uses eight separate cases for $3\le m\le10$ and one common case for $m\ge11$. It bounds the infinite series and reduces every test to inequalities checked in Lean. The [alternative computation](Corners.md) uses a different truncation and a common box starting at $m=12$.
+The reduction [`strict_of_finite_tests`](Conclusion.lean) uses one rectangle satisfying [`FiniteTests`](../Conjectures/KPFiniteTests.lean) for each finite palette $m\ge3$. The theorem [`all_endpoints`](Sharp.lean) constructs these rectangles. [The certificate proof](Enclosures.md) uses eight separate cases for $3\le m\le10$ and one common case for $m\ge11$. It bounds the infinite series and reduces every test to inequalities checked in Lean. The [alternative computation](Corners.md) uses a different truncation and a common box starting at $m=12$.
 
-Lean proves [monotonicity of the weights](../Conjectures/KPRowOrder.lean) and interpolates the signed estimate between $1/4$ and $1$. Thus `FiniteTests.box` gives the moment comparisons on the entire rectangle. [A supporting line](../Conjectures/KPStationary.lean) controls the right side. [Compactness](../Conjectures/KPBoxMinimum.lean) then yields a stationary zero. [`BoxTests.corner_tests`](../Conjectures/KPBoxTests.lean) recovers the characteristic equations and estimates at $r$ and $1.018r$.
+[A supporting line](../Conjectures/KPStationary.lean) controls the right side. [Compactness](../Conjectures/KPBoxMinimum.lean) then yields a stationary zero. [`FiniteTests.corners`](../Conjectures/KPFiniteTests.lean) starts at the largest sampled radius, constructs the rows at the stationary point and bounds them by the rows at opposite corners. It [interpolates the signed estimate](../Conjectures/KPRowOrder.lean) between $1/4$ and $1$. This gives the characteristic equations and estimates at $r$ and $1.018r$.
 
 ## From the two radii to the original series
 
-* [Positive expansions](../Conjectures/KPPositiveSeries.lean) are closed under finite sums and products. [Cycle bounds](../Conjectures/KPPositiveCycles.lean) give positive expansions for all repeated terms. The [block recurrence](../Conjectures/KPExpansion.lean) bounds the degree in $e^a$ by $m$. Summing over the fibres of the degree map constructs the required coefficients $p_{nj}$ and all four moments. Their [uniqueness](../Conjectures/KPUniqueWeights.lean) uses a one-variable substitution.
+* [Positive expansions](../Conjectures/KPPositiveSeries.lean) are closed under finite sums and products. [Cycle bounds](../Conjectures/KPPositiveCycles.lean) give positive expansions for all repeated terms. The [block recurrence](../Conjectures/KPExpansion.lean) bounds the degree in $e^a$ by $m$. Summing over the fibres of the degree map constructs the required coefficients $p_{nj}$ and all four moments. Each [restriction](../Conjectures/KPSamples.lean) multiplies the coefficients by explicit factors in $[0,1]$.
 * [Interpolation](../Conjectures/KPShiftRadius.lean) bounds mass and first moment by chords in $\delta=e^x-1$ on $[0,0.018]$. Decreasing $a$ from $\eta$ multiplies each coefficient by $e^{-j(\eta-a)}$. [Moment bounds](../Conjectures/KPVerticalBounds.lean) use the single change of sign in $j^3-11j$ and $j^4-16j^2$. [An affine lower bound](../Conjectures/KPShiftLeading.lean) controls the signed first power. This proves [all the real row estimates](../Conjectures/KPFromCorners.lean). For the mixed moment the oblique inequality uses $0.2D_1$, since $0.9-11\cdot0.123/2-0.2>0$.
 * For [vertex cutoffs](../Conjectures/KPSlice.lean) the dilation in a cycle of length $k$ gives a triangular summation domain. Enlarging it to a rectangle gives an upper bound. When both series converge, exhausting that domain gives equality. The [weighted Newton inequalities](../Conjectures/KPNewtonValue.lean) follow by differentiating in a separate marking variable. [The exponential formula](../Conjectures/KPMultisetValue.lean) and [the finite block identity](../Conjectures/KPBlockValue.lean) follow from the coefficient recurrences.
 * [Induction on the vertex cutoff](../Conjectures/KPAtRadius.lean) bounds every partial sum of $F_m(r)$ by $e^\eta$, since deleting the root decreases the cutoff by one. The two exact multiset identities apply at the resulting point of convergence. Uniqueness of the real fixed point below $\eta$ gives $F_m(r)=e^\eta$. Thus [the circle identities](../Conjectures/KPMomentData.lean) and `RealData` follow from the moment tests.
 
 ## The unrestricted constant
+
+The [coefficient majorant](../Conjectures/KPGrowthBound.lean) follows directly from the two multiset recurrences. Let $A_N$ and $B_N$ be the forest and group sums at $1/8$ through degree $N$. Monotonicity of the counts bounds each sum over repetitions by its length times its first term. Summing the resulting convolutions gives
+
+$$
+A_{N+1} \le 1 + A_N B_N / 8, \qquad B_{N+1} \le 1 + (A_{N+1}-1) B_N.
+$$
+
+Starting at $A_0=B_0=1$, these inequalities preserve $A_N\le5/4$ and $B_N\le3/2$. This gives the growth estimate without assuming any uniform ratio bound.
 
 The unrestricted point and the decimal enclosure are unconditional in Lean. [The Euler recurrences](../Conjectures/KPUnlimited.lean) yield both exponential identities. At a solution of the scalar characteristic equations the cutoff argument proves convergence and the two exponential tangent inequalities force $T(\rho)=e^{-\xi}$. The strict extra factor at a larger argument gives a contradiction, establishing [the radius of convergence](../Conjectures/KPTrueRadius.lean).
 

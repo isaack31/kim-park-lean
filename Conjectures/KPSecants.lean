@@ -9,7 +9,6 @@ set_option maxHeartbeats 2300000
 
 
 abbrev eps : ℝ := 0.0001
-abbrev grow : ℝ := 1.01
 
 def sec (m : ℕ) (s y : ℝ) (k : ℕ) :=
   100*(probe m s y grow 1 k - val m s y k)
@@ -28,9 +27,9 @@ lemma secant (n : ℕ) : (n:ℝ) ≤ 100*(grow^n-1) := by
   unfold grow at *
   linarith
 
-lemma AtRow.rad (g : AtRow m s y t) (h : s*grow ≤ 0.25) {k : ℕ} (hk : k ≤ 4) :
+lemma AtRow.rad (g : AtRow m s y t) (h : Scales m s y t grow) {k : ℕ} (hk : k ≤ 4) :
     ∃ r, HasSum (fun i => t.p i*(i.2:ℝ)^k*i.1) r ∧ r ≤ sec m s y k := by
-  have a := g.probe_sum (by norm_num [grow]) h one_pos le_rfl hk
+  have a := h.probe_sum (by norm_num [grow]) one_pos le_rfl hk
   simp only [one_pow,mul_one] at a
   refine bounded_mass ((a.sub (g.moment hk)).mul_left 100)
     (fun i => by have := t.nonneg i; positivity) ?_
@@ -41,8 +40,8 @@ lemma AtRow.rad (g : AtRow m s y t) (h : s*grow ≤ 0.25) {k : ℕ} (hk : k ≤ 
 lemma AtRow.leading (g : AtRow m s y t) :
     ∃ u, HasSum (fun i => if i.1 = 0 then t.p i*(i.2:ℝ)^2 else 0) u ∧
       probe m s y eps 1 2 - eps*val m s y 2 ≤ u := by
-  have a := g.probe_sum (q := eps) (by norm_num [eps])
-    (by unfold eps; linarith [g.pos,g.small]) one_pos le_rfl (k := 2) (by decide)
+  have p : 0 < eps := by norm_num [eps]
+  have a := (g.scales p (by norm_num [eps])).probe_sum p one_pos le_rfl (k := 2) (by decide)
   simp only [one_pow,mul_one] at a
   obtain ⟨u,b,_⟩ := bounded_mass (g := fun i => if i.1 = 0 then t.p i*(i.2:ℝ)^2 else 0)
     t.m2 (fun i => by dsimp only; have := t.nonneg i; split <;> positivity)
@@ -59,17 +58,18 @@ lemma AtRow.leading (g : AtRow m s y t) :
       pow_le_of_le_one (by norm_num [eps]) (by norm_num [eps]) h
     linear_combination t.p i*(i.2:ℝ)^2 * e
 
-lemma AtRow.sample (g : AtRow m s y t) {q v : ℝ} (pq : 0 < q)
-    (hq : s*q ≤ 0.25) (pv : 0 < v) (hv : v ≤ 1) :
+lemma Scales.sample {q v : ℝ} (h : Scales m s y t q) (pq : 0 < q)
+    (pv : 0 < v) (hv : v ≤ 1) :
     HasSum (fun i => t.p i*q^i.1*v^i.2) (probe m s y q v 0) := by
-  simpa only [pow_zero,mul_one] using g.probe_sum pq hq pv hv (by decide : 0 ≤ 4)
+  simpa only [pow_zero,mul_one] using h.probe_sum pq pv hv (by decide : 0 ≤ 4)
 
-lemma AtRow.charge_bound (g : AtRow m s y t) (h : s*grow ≤ 0.25)
+lemma AtRow.charge_bound (g : AtRow m s y t) (h : Scales m s y t grow)
     {v : ℝ} (pv : 0 < v) (hv : v ≤ 1) :
     ∃ u, HasSum (fun i => t.p i*charge v i) u ∧ u ≤ cost m s y v := by
-  have a := g.sample (by norm_num [grow]) h pv hv
-  have b := g.sample (q := 1) one_pos (by simpa using g.small) pv hv
-  have c := g.sample (q := eps) (by norm_num [eps]) (by unfold eps; linarith [g.pos,g.small]) pv hv
+  have a := h.sample (by norm_num [grow]) pv hv
+  have b := (g.scales one_pos le_rfl).sample one_pos pv hv
+  have p : 0 < eps := by norm_num [eps]
+  have c := (g.scales p (by norm_num [eps])).sample p pv hv
   simp only [one_pow,mul_one] at b
   rw [cost,← g.exact.1]
   refine bounded_mass ((((a.mul_left 101).sub (b.mul_left 100)).sub c).add (t.mass.mul_left eps))

@@ -31,8 +31,8 @@ theorem Corners.radial_bounds {b t e s : Weights} {η x a : ℝ} (c : Corners b 
     obtain ⟨_,q,e⟩ := c.pair
     exact pair_positive (by linarith) (c.inner_le d h) u q e
   · intro near
-    have low1 : 0.73 ≤ s.d₁ := by nlinarith
-    have low2 : 0 < s.d₂ := by nlinarith
+    have low1 : 0.73 ≤ s.d₁ := by linarith only [D,px,lo,near,mul_le_mul_of_nonneg_left H p]
+    have low2 : 0 < s.d₂ := by linarith only [L,lo₂,near,mul_le_mul_of_nonneg_left h3 p]
     obtain ⟨V,sm,cap⟩ := c.mixed
     have le (i : Idx) : s.p i*i.2*i.1 ≤ t.p i*i.2*i.1 :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
@@ -41,12 +41,14 @@ theorem Corners.radial_bounds {b t e s : Weights} {η x a : ℝ} (c : Corners b 
       (fun i => by have := s.nonneg i; positivity) le
     exact ⟨by linarith,low2,u.third p (by linarith),u.fourth p T,⟨z,sz,by linarith⟩⟩
   · intro steep
-    have sh : η-a ≤ 0.01998 := by nlinarith
-    have ds : 2.2 ≤ s.d₂ := by nlinarith
+    have w := mul_le_mul_of_nonneg_left steep p
+    have sh : η-a ≤ 0.01998 := by linarith only [f,w,steep,qx]
+    have ds : 2.2 ≤ s.d₂ := by linarith only [L,lo₂,sh,mul_le_mul_of_nonneg_left h3 p]
     have lower : 0.55*excess x-1.11*excess x*(η-a) ≤ s.M-a := by
       have g := mul_le_mul_of_nonneg_left (add_one_le_exp (-(η-a))) (show 0 ≤ e.d₁ by linarith)
       linarith [mul_le_mul_of_nonneg_right E p]
-    exact ⟨by nlinarith,ds,k.2.2.1.trans H,lower,by nlinarith⟩
+    exact ⟨by linarith only [inc,E,steep,mul_le_mul_of_nonneg_left ds p],
+      ds,k.2.2.1.trans H,lower,by linarith only [dec,w,M]⟩
 
 theorem CornerData.moments {m : ℕ} {r η : ℝ} (c : CornerData m r η) :
     MomentData m r η := by

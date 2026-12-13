@@ -1,12 +1,11 @@
-import Conjectures.KPFiniteTests
+import Conjectures.KPExpansion
 
-/-! A row at an arbitrary radius up to 1/4. It has a unique rescaling
-law at smaller radii and at a slightly larger radius. -/
+/-! A row at an arbitrary radius up to 1/4. All rows used in a box
+are restrictions of a single expansion at the largest sampled radius. -/
 noncomputable section
 namespace KimPark.Sharp.Cert
 open Real Finset Set
 set_option maxHeartbeats 2300000
-
 
 structure AtRow (m : ℕ) (s y : ℝ) (t : Weights) : Prop where
   pos : 0 < s
@@ -23,29 +22,6 @@ lemma exists_row (m : ℕ) {s : ℝ} (p : 0 < s) (q : s ≤ 0.25) (y : ℝ) :
   simpa only [monomial,Nat.cast_one,Complex.ofReal_mul,Complex.ofReal_exp] using g u v hu.le hv.le
 
 variable {m : ℕ} {s y : ℝ} {t : Weights}
-
-lemma AtRow.wide (g : AtRow m s y t) : Supported m (s/1.018) y t := by
-  refine ⟨?_,g.cap⟩
-  intro u v hu hv
-  have e := g.gen u v hu hv
-  rw [Phi,point_real,zero_add] at e
-  rw [Phi,point_real,exp_add,exp_width,show s/1.018*(1.018*exp u) = s*exp u by ring]
-  exact e
-
-lemma outer_row (p : 0 < s) (q : s ≤ 0.243) (g : Supported m s y t) :
-    AtRow m (s*1.018) y t := by
-  refine ⟨by positivity,by linarith,?_,g.2⟩
-  intro u v hu hv
-  have e := g.1 u v hu hv
-  rw [Phi,point_real,exp_add,exp_width,← mul_assoc] at e
-  rw [Phi,point_real,zero_add]
-  exact e
-
-lemma inner (p : 0 < s) (q : s ≤ 0.243) (g : Supported m s y t)
-    {b : Weights} (z : Along b t 0) : AtRow m s y b := by
-  refine ⟨p,by linarith,z.down_gen width_pos.le ?_ le_rfl g.1,?_⟩
-  · intro i; simp
-  · intro i h; rw [z i,g.2 i h,zero_mul]
 
 lemma AtRow.shrink (g : AtRow m s y t) {q v : ℝ}
     (pq : 0 < q) (lq : q ≤ 1) (pv : 0 < v) (lv : v ≤ 1) :
@@ -71,15 +47,50 @@ lemma AtRow.shrink (g : AtRow m s y t) {q v : ℝ}
     ring
   · intro i hi; simp [h,c,g.cap i hi]
 
-lemma AtRow.scale (g : AtRow m s y t) {q : ℝ} (pq : 0 < q) (hq : s*q ≤ 0.25) :
-    ∃ e, AtRow m (s*q) y e ∧ ∀ i, e.p i = t.p i*q^(i.1+1) := by
-  rcases le_total q 1 with a|a
-  · simpa using g.shrink pq a (v := 1) one_pos le_rfl
-  obtain ⟨e,l⟩ := exists_row m (mul_pos g.pos pq) hq y
-  obtain ⟨b,hb,h⟩ := l.shrink (inv_pos.mpr pq) (inv_le_one_of_one_le₀ a) (v := 1) one_pos le_rfl
-  have c : AtRow m s y b := by simpa [mul_assoc,pq.ne'] using hb
-  have e' := unique_weights g.wide.1 c.wide.1 g.cap c.cap
-  refine ⟨e,l,fun i => ?_⟩
-  rw [e',h,one_pow,mul_one,inv_pow,inv_mul_cancel_right₀ (pow_ne_zero _ pq.ne')]
+
+lemma AtRow.outer (g : AtRow m (s*1.018) y t) : Generates m s width y t := by
+  intro u v hu hv
+  have e := g.gen u v hu hv
+  rw [Phi,point_real,zero_add] at e
+  rw [Phi,point_real,exp_add,exp_width,← mul_assoc]
+  exact e
+
+lemma AtRow.inner (g : AtRow m (s*1.018) y t) (p : 0 < s) :
+    ∃ b, AtRow m s y b ∧ Along b t 0 := by
+  obtain ⟨b,e⟩ := along_exists t width_pos.le
+  refine ⟨b,⟨p,by linarith [g.small],e.down_gen width_pos.le ?_ le_rfl g.outer,?_⟩,e⟩
+  · intro i; simp
+  · intro i h; rw [e i,g.cap i h,zero_mul]
+
+lemma AtRow.smaller (g : AtRow m s y t) {r z : ℝ} (p : 0 < r)
+    (le : r ≤ s) (h : z ≤ y) : ∃ b, AtRow m r z b ∧ ∀ i, b.p i ≤ t.p i := by
+  have q := (div_le_one g.pos).mpr le
+  have v := exp_le_one_iff.mpr (sub_nonpos.mpr h)
+  obtain ⟨b,row,e⟩ := g.shrink (div_pos p g.pos) q (exp_pos _) v
+  rw [mul_div_cancel₀ _ g.pos.ne',log_exp,show y+(z-y) = z by ring] at row
+  refine ⟨b,row,fun i => ?_⟩
+  rw [e, mul_assoc]
+  exact mul_le_of_le_one_right (t.nonneg i) (mul_le_one₀
+    (pow_le_one₀ (div_pos p g.pos).le q) (by positivity) (pow_le_one₀ (exp_pos _).le v))
+
+def Scales (m : ℕ) (s y : ℝ) (t : Weights) (q : ℝ) : Prop :=
+  ∃ e, AtRow m (s*q) y e ∧ ∀ i, e.p i = t.p i*q^(i.1+1)
+
+lemma AtRow.scales (g : AtRow m s y t) {q : ℝ} (p : 0 < q) (h : q ≤ 1) :
+    Scales m s y t q := by
+  simpa [Scales] using g.shrink p h (v := 1) one_pos le_rfl
+
+abbrev grow : ℝ := 1.01
+
+/-- Start at the enlarged radius and shrink once. This supplies the
+upward comparison as an identity without a uniqueness theorem. -/
+lemma outer_sample (m : ℕ) {s y : ℝ} (p : 0 < s) (q : s*grow ≤ 0.25) :
+    ∃ t, AtRow m s y t ∧ Scales m s y t grow := by
+  have pos : 0 < grow := by norm_num [grow]
+  obtain ⟨e,l⟩ := exists_row m (mul_pos p pos) q y
+  obtain ⟨t,row,h⟩ := l.scales (inv_pos.mpr pos) (inv_le_one_of_one_le₀ (by norm_num [grow]))
+  rw [mul_inv_cancel_right₀ pos.ne'] at row
+  refine ⟨t,row,e,l,fun i => ?_⟩
+  rw [h,inv_pow,inv_mul_cancel_right₀ (pow_ne_zero _ pos.ne')]
 
 end KimPark.Sharp.Cert

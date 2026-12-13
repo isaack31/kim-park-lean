@@ -71,7 +71,7 @@ theorem emptyB (n : ℕ) : S.B 0 n = if n = 0 then 1 else 0 :=
 theorem emptyL (n : ℕ) : S.L 0 n = if n = 0 then 1 else 0 :=
   empty_grade S.w S.bounded n
 
-theorem recurs : Recurrences m S.F S.B := by
+theorem recurs {L : ℕ} : Recurrences m S.F S.B L := by
   refine ⟨S.f0,S.emptyB,?_,fun j n _ _ _ => S.groupB j n⟩
   intro n _
   rw [S.weightF]

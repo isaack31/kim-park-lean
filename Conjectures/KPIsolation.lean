@@ -27,6 +27,12 @@ private theorem chord {f : ℂ → ℂ} {a b : ℂ}
     (continuous_iff_continuousAt.mpr (fun t => (hd t).continuousAt) |>.continuousOn)
     he (fun t _ => hd t)
 
+/-- A horizontal cutoff in a disk bounds the imaginary component. -/
+lemma im_sq_bound {y : ℂ} {a b : ℝ} (p : 0 ≤ a) (l : a ≤ y.re) (u : ‖y‖ ≤ b) :
+    y.im^2 ≤ b^2-a^2 := by
+  linarith only [Complex.sq_norm_sub_sq_re y,pow_le_pow_left₀ p l 2,
+    pow_le_pow_left₀ (norm_nonneg y) u 2]
+
 structure Sector (f : ℂ → ℂ) (η θ : ℝ) : Prop where
   low : 0.59 ≤ η
   high : η ≤ 0.622
@@ -53,7 +59,7 @@ lemma contract {a b : ℂ} {d : ℝ} (p : 0 ≤ d)
   intro y hy
   change y.re ≤ η-d at hy
   rw [le_div_iff₀ (by linarith : 0 < 1+d)]
-  nlinarith [s.slope y (by linarith), norm_nonneg (deriv f y)]
+  exact (mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg _)).trans (s.slope y (by linarith))
 
 lemma close {a b : ℂ} (_ha : a.re ≤ η) (hb : b.re ≤ η)
     (ea : f a = a) (eb : f b = b) (ne : a ≠ b) : η-0.09 ≤ a.re := by
@@ -76,13 +82,13 @@ lemma cap {y : ℂ} (a : η-0.09 ≤ y.re) (b : y.re ≤ η) (e : f y = y) :
     y.im^2 ≤ 0.123 := by
   have k := s.size y b
   rw [e] at k
-  nlinarith [Complex.sq_norm_sub_sq_re y, norm_nonneg y,s.low,s.high]
+  linarith only [s.high,im_sq_bound (by linarith [s.low]) a k]
 
 lemma narrow {y : ℂ} (a : η-0.021 ≤ y.re) (b : y.re ≤ η) (c : 0 ≤ y.im)
     (e : f y = y) : θ < 0.7 := by
   by_contra! t
   have cap := s.cap (by linarith : η-0.09 ≤ y.re) b e
-  have k := s.angle y a b c (by nlinarith) t
+  have k := s.angle y a b c (le_of_sq_le_sq (cap.trans (by norm_num)) (by norm_num)) t
   rw [e] at k
   linarith
 

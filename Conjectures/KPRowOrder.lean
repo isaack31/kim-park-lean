@@ -1,46 +1,10 @@
-import Conjectures.KPUniqueWeights
+import Conjectures.KPCorners
 
-/-! The expansion at any smaller positive radius and smaller height is
-obtained by rescaling the same positive coefficients. -/
+/-! Transfer the two front inequalities to all intermediate rows and heights. -/
 noncomputable section
 namespace KimPark.Sharp
 open Real Set
 set_option maxHeartbeats 1500000
-
-def Supported (m : ℕ) (r y : ℝ) (t : Weights) : Prop :=
-  Generates m r width y t ∧ ∀ i : Idx, m < i.2 → t.p i = 0
-
-lemma Supported.mono {m : ℕ} {r s y z : ℝ} {a b : Weights}
-    (ga : Supported m r y a) (gb : Supported m s z b)
-    (p : 0 < r) (le : r ≤ s) (h : y ≤ z) (i : Idx) : a.p i ≤ b.p i := by
-  have ps := p.trans_le le
-  have pos := div_pos p ps
-  let x := log (r/s)
-  have neg : x ≤ 0 := log_nonpos pos.le ((div_le_one ps).mpr le)
-  let c (j : Idx) := b.p j * exp (((j.1:ℝ)+1)*x) * exp (j.2*(y-z))
-  have hi (j : Idx) : c j ≤ b.p j := by
-    refine le_trans (mul_le_of_le_one_right (mul_nonneg (b.nonneg j) (exp_pos _).le)
-      (exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr h)))) ?_
-    exact mul_le_of_le_one_right (b.nonneg j)
-      (exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos (by positivity) neg))
-  obtain ⟨w,eq⟩ := b.reweight c (fun j => mul_nonneg
-    (mul_nonneg (b.nonneg j) (exp_pos _).le) (exp_pos _).le) hi
-  have g : Generates m r width y w := by
-    intro u v hu hv
-    have d := gb.1 (x+u) (y-z+v) (by linarith) (by linarith)
-    have pt : point s ↑(width+(x+u)) = point r ↑(width+u) := by
-      rw [point_real,point_real,show width+(x+u) = x+(width+u) by ring,exp_add,
-        ← mul_assoc,exp_log pos,mul_div_cancel₀ _ ps.ne']
-    rw [Phi,pt,show z+(y-z+v) = y+v by ring] at d
-    apply d.congr_fun
-    intro j
-    rw [eq,mul_add _ x,mul_add _ (y-z),exp_add,exp_add]
-    unfold c
-    congr 1
-    ring
-  have cap (j : Idx) (l : m < j.2) : w.p j = 0 := by simp [eq,c,gb.2 j l]
-  rw [unique_weights ga.1 g ga.2 cap,eq]
-  exact hi i
 
 lemma front_transfer {b t u v : Weights} {W z y : ℝ}
     (lo : ∀ i, b.p i ≤ u.p i) (hi : ∀ i, v.p i ≤ t.p i) (mid : ∀ i, u.p i ≤ v.p i)

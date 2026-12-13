@@ -64,16 +64,17 @@ lemma minimum {δ η : ℝ} (pδ : 0 ≤ δ) (qδ : δ ≤ 0.018) (hi : η ≤ 0
       have e : exp (-h) = exp (-h/2)^2 := by
         rw [sq,← exp_add]; congr 1; ring
       rw [e]
-      nlinarith [exp_pos (-h/2)]
+      linarith only [pow_le_pow_left₀ (by linarith) l 2]
     have n := exp_le_one_iff.mpr (neg_nonpos.mpr p)
     have z := d.estimates.2.2.2.2
     have c := mul_le_mul_of_nonpos_right cap (sub_nonpos.mpr n)
     have k : η-h+0.5*δ+(h/2-1.11*δ)^2 ≤ s.M := by
-      nlinarith [mul_nonneg pδ (sub_nonneg.mpr (add_one_le_exp (-h)))]
+      linarith only [m,z,c,r,pδ,mul_le_mul_of_nonneg_left qδ pδ,
+        mul_nonneg pδ (sub_nonneg.mpr (add_one_le_exp (-h)))]
     constructor
-    · nlinarith [sq_nonneg (h/2-1.11*δ)]
+    · linarith only [k,pδ,sq_nonneg (h/2-1.11*δ)]
     · intro he
-      have : δ = 0 := by nlinarith [sq_nonneg (h/2-1.11*δ)]
+      have : δ = 0 := by linarith only [k,pδ,he,sq_nonneg (h/2-1.11*δ)]
       exact ⟨by rw [this] at k; nlinarith, this⟩
   · exact ⟨by linarith, by intro he; linarith⟩
 

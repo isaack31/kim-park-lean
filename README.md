@@ -43,7 +43,9 @@ $$
 
 The [finite part](Supremum/Finite.lean) bounds every ratio through order 1451 by 2.321. For the other orders Lean checks the [contour argument](Supremum/Continuation.md) and its [endpoint inequalities](Supremum/Enclosures.md). Eight rectangles cover three through ten colours separately. A uniform estimate for differences of successive blocks covers every palette of size at least eleven.
 
-**Run `python3 Supremum/check.py` on main for the complete theorem.** It builds the library, generates witnesses under `tmp/sup`, checks them in Lean and audits the transitive axioms of the final results. The smaller `sh verify.sh` target checks the library and the original finite window. The [alternative arithmetic argument](Supremum/Corners.md) can be checked with `python3 verify_corners.py`. The paper's separate numerical checks use `python3 verify_supremum.py`.
+**Run `python3 Supremum/check.py` on main for the complete theorem.** It builds the library, generates certificate modules under `tmp/sup`, checks them in Lean and audits the transitive axioms of the final results. Both windows use the same [packed recurrence proof](Conjectures/KPDecode.lean). A Lean elaborator proposes the large numerals, and the kernel checks their defining equations. The nine sets of endpoint data share one [rational certificate theorem](Supremum/BoxProof.lean). The smaller `sh verify.sh` target checks the library and the original finite window. The [alternative arithmetic argument](Supremum/Corners.md) can be checked with `python3 verify_corners.py`. The paper's separate numerical checks use `python3 verify_supremum.py`.
+
+After the full check, [Measure.lean](Supremum/Measure.lean) counts the local theorem bodies used by `sharp` and the expression objects in them. Run it from the checkout root with the command in the file.
 
 ## Main result of v1.0.1
 
@@ -92,7 +94,7 @@ python3 Supremum/check.py
 
 For the original paper alone, use the [v1.0.1 tag](https://github.com/isaack31/kim-park-lean/tree/v1.0.1) and omit the final command.
 
-The [verification script](verify.sh) builds the project and runs [the axiom audit](Audit.lean). It fails if the audited declarations depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`. The script also runs a [standard-library Python check](verify_trees.py), which can be run separately with `python3 verify_trees.py`. It uses two recurrences to compare 720 coefficients, checks the 450 input values supplied to Lean and reports the numerical minima of the three margins in Table 1.
+The [verification script](verify.sh) builds the project and runs [the axiom audit](Audit.lean). It fails if the audited declarations depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`. The script also runs a [standard-library Python check](verify_trees.py), which can be run separately with `python3 verify_trees.py`. It uses two recurrences to compare 720 coefficients and reports the numerical minima of the three margins in Table 1. The verification script adds `--lean` to compare all 450 packed input coefficients extracted from the compiled Lean definitions with the Python results.
 
 ## Paper and citation
 

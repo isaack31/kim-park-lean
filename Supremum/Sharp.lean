@@ -20,17 +20,17 @@ open Real
 theorem all_endpoints (m : ℕ) (hm : 3 ≤ m) :
     ∃ a b c d : ℝ, FiniteTests m a b c d := by
   by_cases h : 11 ≤ m
-  · exact ⟨_,_,_,_,(Cert.Case11.proof h).tests⟩
+  · exact Cert.Case11.proof h
   have cases : m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 7 ∨ m = 8 ∨ m = 9 ∨ m = 10 := by omega
   rcases cases with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
-  · exact ⟨_,_,_,_,Cert.Case3.proof.tests⟩
-  · exact ⟨_,_,_,_,Cert.Case4.proof.tests⟩
-  · exact ⟨_,_,_,_,Cert.Case5.proof.tests⟩
-  · exact ⟨_,_,_,_,Cert.Case6.proof.tests⟩
-  · exact ⟨_,_,_,_,Cert.Case7.proof.tests⟩
-  · exact ⟨_,_,_,_,Cert.Case8.proof.tests⟩
-  · exact ⟨_,_,_,_,Cert.Case9.proof.tests⟩
-  · exact ⟨_,_,_,_,Cert.Case10.proof.tests⟩
+  · exact Cert.Case3.proof
+  · exact Cert.Case4.proof
+  · exact Cert.Case5.proof
+  · exact Cert.Case6.proof
+  · exact Cert.Case7.proof
+  · exact Cert.Case8.proof
+  · exact Cert.Case9.proof
+  · exact Cert.Case10.proof
 
 /-- The radius and the sum of the unrestricted forest series there
 determine the supremum. Every finite-palette ratio is strictly smaller. -/
@@ -39,8 +39,10 @@ theorem sharp :
       HasSum (row forest ρ) (exp ξ) ∧
       (∀ x : ℝ, 0 ≤ x → (Summable (row forest x) ↔ x ≤ ρ)) ∧
       IsLUB ratios (1/(ρ*exp ξ)) ∧ (∀ x ∈ ratios, x < 1/(ρ*exp ξ)) ∧
-      2.3218642644 < 1/(ρ*exp ξ) ∧ 1/(ρ*exp ξ) < 2.3218642648 :=
-  sharp_of_finite_tests all_endpoints
+      2.3218642644 < 1/(ρ*exp ξ) ∧ 1/(ρ*exp ξ) < 2.3218642648 := by
+  obtain ⟨ρ,ξ,b,u,f,radius,lower⟩ := lower_at_radius
+  have upper := strict_of_finite_tests b u all_endpoints
+  exact ⟨ρ,ξ,b,u,f,radius,⟨fun _ h => (upper _ h).le,lower⟩,upper,b.interval⟩
 
 /-- A direct optimality statement. Every smaller candidate fails for
 some pair of finite indices, and equality is never attained. -/
@@ -49,16 +51,11 @@ theorem optimal_constant :
     (∀ m n : ℕ, 3 ≤ m → 1 ≤ n → (ratio m n : ℝ) < sSup ratios) ∧
     ∀ c : ℝ, c < sSup ratios → ∃ m n : ℕ, 3 ≤ m ∧ 1 ≤ n ∧ c < (ratio m n : ℝ) := by
   obtain ⟨ρ,ξ,_,_,_,_,lub,strict,lo,hi⟩ := sharp
-  have ne : ratios.Nonempty := ⟨_,3,1,by decide,by decide,rfl⟩
-  have e := lub.csSup_eq ne
-  rw [e]
+  rw [lub.csSup_eq ⟨_,3,1,by decide,by decide,rfl⟩]
   refine ⟨lo,hi,fun m n hm hn => strict _ ⟨m,n,hm,hn,rfl⟩,?_⟩
   intro c hc
-  by_contra z
-  apply hc.not_ge
-  apply lub.2
-  rintro _ ⟨m,n,hm,hn,rfl⟩
-  exact le_of_not_gt (fun h => z ⟨m,n,hm,hn,h⟩)
+  obtain ⟨_,⟨m,n,hm,hn,rfl⟩,lt⟩ := lub.exists_between hc
+  exact ⟨m,n,hm,hn,lt.1⟩
 
 /-- The unrestricted coefficient at each order already occurs at a
 finite palette of size max 3 j. -/
@@ -73,7 +70,14 @@ end KimPark.Sharp
 
 open Lean in
 run_cmd do
-  for name in [``KimPark.Sharp.all_endpoints, ``KimPark.Sharp.sharp,
+  for name in [``KimPark.Sharp.stable, ``KimPark.Sharp.groups_eq,
+               ``KimPark.Sharp.majorant, ``KimPark.Sharp.cycles, ``KimPark.Sharp.forest_eq,
+               ``KimPark.Sharp.moments, ``KimPark.Sharp.wall_excess, ``KimPark.Sharp.jump,
+               ``KimPark.Sharp.transfer, ``KimPark.Sharp.deform, ``KimPark.Sharp.cycle_loss,
+               ``KimPark.Sharp.series_lower, ``KimPark.Sharp.continuation_of_real_data,
+               ``KimPark.Sharp.Cert.Box.sound, ``KimPark.Sharp.finiteUpper,
+               ``KimPark.Sharp.witnessLower, ``KimPark.Sharp.strict_of_finite_tests,
+               ``KimPark.Sharp.all_endpoints, ``KimPark.Sharp.sharp,
                ``KimPark.Sharp.optimal_constant, ``KimPark.Sharp.unrestricted_strict] do
     let used ← collectAxioms name
     for ax in used do

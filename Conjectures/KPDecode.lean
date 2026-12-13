@@ -12,76 +12,78 @@ def groupTerm (F : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (j n : ℕ) :=
   evalSum (fun k => F 0 * B (j-k) n +
     evalSum (fun i => F i * B (j-k) (n-i*k)) (n/k)) j
 
-theorem small_zero {u : ℕ} (h : small u = true) : coeff u 0 = 1 := by
-  simp only [small, Bool.and_eq_true, beq_iff_eq] at h
+variable {cfg : Window}
+
+theorem small_zero {u : ℕ} (h : cfg.small u = true) : cfg.coeff u 0 = 1 := by
+  simp only [Window.small, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1.2
 
 namespace Decode
 
-def X : ℕ := 2 ^ bits
-def L : ℕ := 2 ^ 184
+def X (cfg : Window) : ℕ := 2 ^ cfg.bits
+def L (cfg : Window) : ℕ := 2 ^ cfg.limit
 
-lemma pos : 0 < X := by decide +kernel
+lemma pos : 0 < X cfg := by cases cfg <;> decide +kernel
 
-lemma coeff_eq (u i : ℕ) : coeff u i = u / X^i % X := by
-  simp [coeff, X, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, pow_mul]
+lemma coeff_eq (u i : ℕ) : cfg.coeff u i = u / X cfg ^ i % X cfg := by
+  simp [Window.coeff, X, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, pow_mul]
 
-lemma cut_eq (u : ℕ) : cut u = u % X^(N+1) := by
-  simp [cut, X, Nat.shiftLeft_eq, pow_mul]
+lemma cut_eq (u : ℕ) : cfg.cut u = u % X cfg ^ (cfg.N+1) := by
+  simp [Window.cut, X, Nat.shiftLeft_eq, pow_mul]
 
-lemma left (u i : ℕ) : (u <<< (bits*i)) = u * X^i := by
+lemma left (u i : ℕ) : (u <<< (cfg.bits*i)) = u * X cfg ^ i := by
   simp [X, Nat.shiftLeft_eq, pow_mul]
 
-def pack (a : ℕ → ℕ) : ℕ → ℕ
+def pack (cfg : Window) (a : ℕ → ℕ) : ℕ → ℕ
  | 0 => 0
- | k+1 => pack a k + X^k * a k
+ | k+1 => pack cfg a k + X cfg ^ k * a k
 
-lemma pack_coeff (u k : ℕ) : pack (coeff u) k = u % X^k := by
+lemma pack_coeff (u k : ℕ) : pack cfg (cfg.coeff u) k = u % X cfg ^ k := by
   induction k with
   | zero => simp [pack, Nat.mod_one]
   | succ k ih => rw [pack, ih, coeff_eq, pow_succ, Nat.mod_mul]
 
-def Rep (u : ℕ) (a : ℕ → ℕ) := ∀ k ≤ N+1, u ≡ pack a k [MOD X^k]
+def Rep (cfg : Window) (u : ℕ) (a : ℕ → ℕ) := ∀ k ≤ cfg.N+1, u ≡ pack cfg a k [MOD X cfg ^ k]
 
-lemma rep (u : ℕ) : Rep u (coeff u) := by
+lemma rep (u : ℕ) : Rep cfg u (cfg.coeff u) := by
   intro k _
   rw [pack_coeff]
   exact (Nat.mod_modEq _ _).symm
 
-lemma Rep.digit {u a} (h : Rep u a) (bd : ∀ i ≤ N, a i < X) {n : ℕ} (hn : n ≤ N) :
-    coeff u n = a n := by
-  have pk : ∀ k ≤ N+1, pack a k < X^k := by
+lemma Rep.digit {u a} (h : Rep cfg u a) (bd : ∀ i ≤ cfg.N, a i < X cfg) {n : ℕ} (hn : n ≤ cfg.N) :
+    cfg.coeff u n = a n := by
+  have pk : ∀ k ≤ cfg.N+1, pack cfg a k < X cfg ^ k := by
     intro k hk
     induction k with
     | zero => simp [pack]
     | succ k ih =>
       rw [pack, pow_succ]
       calc
-        _ < X^k + X^k * a k := Nat.add_lt_add_right (ih (by omega)) _
-        _ = X^k * (a k + 1) := by ring
+        _ < X cfg ^ k + X cfg ^ k * a k := Nat.add_lt_add_right (ih (by omega)) _
+        _ = X cfg ^ k * (a k + 1) := by ring
         _ ≤ _ := Nat.mul_le_mul_left _ (bd k (by omega))
   have eq := h (n+1) (by omega)
   rw [Nat.ModEq, Nat.mod_eq_of_lt (pk (n+1) (by omega))] at eq
   rw [coeff_eq, ← Nat.mod_mul_right_div_self, ← pow_succ, eq, pack,
     Nat.add_mul_div_left _ _ (pow_pos pos _), Nat.div_eq_of_lt (pk n (by omega)), zero_add]
 
-lemma zero : Rep 0 (fun _ => 0) := by
+lemma zero : Rep cfg 0 (fun _ => 0) := by
   intro k _
-  have : pack (fun _ => 0) k = 0 := by
+  have : pack cfg (fun _ => 0) k = 0 := by
     induction k with
     | zero => rfl
     | succ k ih => simp [pack, ih (by omega)]
   rw [this]
 
-lemma Rep.cut' {u a} (h : Rep u a) : Rep (cut u) a := by
+lemma Rep.cut' {u a} (h : Rep cfg u a) : Rep cfg (cfg.cut u) a := by
   intro k hk
   rw [cut_eq]
-  exact ((Nat.mod_modEq u (X^(N+1))).of_dvd (pow_dvd_pow X hk)).trans (h k hk)
+  exact ((Nat.mod_modEq u (X cfg ^ (cfg.N+1))).of_dvd (pow_dvd_pow (X cfg) hk)).trans (h k hk)
 
-lemma Rep.add {u v a b} (h : Rep u a) (g : Rep v b) :
-    Rep (u+v) (fun n => a n + b n) := by
+lemma Rep.add {u v a b} (h : Rep cfg u a) (g : Rep cfg v b) :
+    Rep cfg (u+v) (fun n => a n + b n) := by
   intro k hk
-  have eq : pack (fun n => a n + b n) k = pack a k + pack b k := by
+  have eq : pack cfg (fun n => a n + b n) k = pack cfg a k + pack cfg b k := by
     clear hk
     induction k with
     | zero => rfl
@@ -89,10 +91,10 @@ lemma Rep.add {u v a b} (h : Rep u a) (g : Rep v b) :
   rw [eq]
   exact (h k hk).add (g k hk)
 
-lemma Rep.scale {u a} (h : Rep u a) (c : ℕ) :
-    Rep (c*u) (fun n => c * a n) := by
+lemma Rep.scale {u a} (h : Rep cfg u a) (c : ℕ) :
+    Rep cfg (c*u) (fun n => c * a n) := by
   intro k hk
-  have eq : pack (fun n => c * a n) k = c * pack a k := by
+  have eq : pack cfg (fun n => c * a n) k = c * pack cfg a k := by
     clear hk
     induction k with
     | zero => simp [pack]
@@ -102,13 +104,13 @@ lemma Rep.scale {u a} (h : Rep u a) (c : ℕ) :
 
 def shift (a : ℕ → ℕ) (d n : ℕ) := if d ≤ n then a (n-d) else 0
 
-lemma pack_short (a : ℕ → ℕ) {d k : ℕ} (h : k ≤ d) : pack (shift a d) k = 0 := by
+lemma pack_short (a : ℕ → ℕ) {d k : ℕ} (h : k ≤ d) : pack cfg (shift a d) k = 0 := by
   induction k with
   | zero => rfl
   | succ k ih => simp [pack, ih (by omega), shift, show ¬ d ≤ k by omega]
 
 lemma pack_shift (a : ℕ → ℕ) (d k : ℕ) :
-    pack (shift a d) (d+k) = X^d * pack a k := by
+    pack cfg (shift a d) (d+k) = X cfg ^ d * pack cfg a k := by
   induction k with
   | zero => simp [pack_short, pack]
   | succ k ih =>
@@ -116,19 +118,19 @@ lemma pack_shift (a : ℕ → ℕ) (d k : ℕ) :
     simp only [shift, Nat.le_add_right, if_true, Nat.add_sub_cancel_left]
     ring
 
-lemma Rep.shift' {u a} (h : Rep u a) (d : ℕ) :
-    Rep (u * X^d) (shift a d) := by
+lemma Rep.shift' {u a} (h : Rep cfg u a) (d : ℕ) :
+    Rep cfg (u * X cfg ^ d) (shift a d) := by
   intro k hk
   by_cases kd : k ≤ d
   · rw [pack_short a kd]
-    exact Nat.modEq_zero_iff_dvd.mpr ((pow_dvd_pow X kd).trans (dvd_mul_left _ _))
+    exact Nat.modEq_zero_iff_dvd.mpr ((pow_dvd_pow (X cfg) kd).trans (dvd_mul_left _ _))
   obtain ⟨l,rfl⟩ := Nat.exists_eq_add_of_le (show d ≤ k by omega)
   rw [pack_shift, pow_add, mul_comm u]
   exact (h l (by omega)).mul_left' _
 
-lemma Rep.coef_shift {u d n : ℕ} (hn : n ≤ N) (hd : d ≤ n) :
-    coeff (u * X^d) n = coeff u (n-d) := by
-  rw [((rep u).shift' d).digit _ hn]
+lemma Rep.coef_shift {u d n : ℕ} (hn : n ≤ cfg.N) (hd : d ≤ n) :
+    cfg.coeff (u * X cfg ^ d) n = cfg.coeff u (n-d) := by
+  rw [((rep (cfg := cfg) u).shift' d).digit _ hn]
   · simp [shift, hd]
   intro i _
   unfold shift
@@ -138,17 +140,17 @@ lemma Rep.coef_shift {u d n : ℕ} (hn : n ≤ N) (hd : d ≤ n) :
   · exact pos
 
 lemma sum_rep {u : ℕ → ℕ} {a : ℕ → ℕ → ℕ} {m : ℕ}
-    (h : ∀ i, 1 ≤ i → i ≤ m → Rep (u i) (a i)) :
-    Rep (evalSum u m) (fun n => evalSum (fun i => a i n) m) := by
+    (h : ∀ i, 1 ≤ i → i ≤ m → Rep cfg (u i) (a i)) :
+    Rep cfg (evalSum u m) (fun n => evalSum (fun i => a i n) m) := by
   induction m with
   | zero => exact zero
   | succ m ih => exact (ih (fun i hi hi' => h i hi (by omega))).add (h (m+1) (by omega) le_rfl)
 
 
-lemma Rep.ext {u : ℕ} {a b : ℕ → ℕ} (h : Rep u a) (eq : ∀ i ≤ N, a i = b i) :
-    Rep u b := by
+lemma Rep.ext {u : ℕ} {a b : ℕ → ℕ} (h : Rep cfg u a) (eq : ∀ i ≤ cfg.N, a i = b i) :
+    Rep cfg u b := by
   intro k hk
-  have e : pack a k = pack b k := by
+  have e : pack cfg a k = pack cfg b k := by
     induction k with
     | zero => rfl
     | succ k ih => rw [pack, pack, ih (by omega), eq k (by omega)]
@@ -182,48 +184,48 @@ lemma sum_bound {f : ℕ → ℕ} {m M c : ℕ} (hm : m ≤ M)
     rw [evalSum, Nat.succ_mul]
     exact Nat.add_le_add (ih (fun i hi hi' => bd i hi (by omega))) (bd _ (by omega) le_rfl)
 
-lemma small_bound {u : ℕ} (h : small u = true) : ∀ i ≤ N, coeff u i ≤ L := by
+lemma small_bound {u : ℕ} (h : cfg.small u = true) : ∀ i ≤ cfg.N, cfg.coeff u i ≤ L cfg := by
   intro i hi
   by_cases ii : i = 0
-  · rw [ii, small_zero h]; decide +kernel
-  simp only [small, Bool.and_eq_true] at h
+  · rw [ii, small_zero h]; cases cfg <;> decide +kernel
+  simp only [Window.small, Bool.and_eq_true] at h
   have hh := of_decide_eq_true (checks_spec h.2 i (by omega) hi)
   simpa only [Nat.shiftLeft_eq, one_mul, L] using hh.le
 
-lemma scale_digit {u : ℕ} (h : small u = true) {c : ℕ} (hc : c ≤ N)
-    {n : ℕ} (hn : n ≤ N) : coeff (c * u) n = c * coeff u n := by
-  apply ((rep u).scale c).digit _ hn
+lemma scale_digit {u : ℕ} (h : cfg.small u = true) {c : ℕ} (hc : c ≤ cfg.N)
+    {n : ℕ} (hn : n ≤ cfg.N) : cfg.coeff (c * u) n = c * cfg.coeff u n := by
+  apply ((rep (cfg := cfg) u).scale c).digit _ hn
   intro i hi
   exact lt_of_le_of_lt (Nat.mul_le_mul hc (small_bound h i hi))
-    (show N * L < X by decide +kernel)
+    (show cfg.N * L cfg < X cfg by cases cfg <;> decide +kernel)
 
 def single (c n : ℕ) := if n = 0 then c else 0
 
-lemma rep_single (c : ℕ) : Rep c (single c) := by
+lemma rep_single (c : ℕ) : Rep cfg c (single c) := by
   intro k hk
   cases k with
   | zero => simp [Nat.ModEq, pack, Nat.mod_one]
   | succ k =>
-    have e : pack (single c) (k+1) = c := by
+    have e : pack cfg (single c) (k+1) = c := by
       clear hk
       induction k with
       | zero => simp [pack, single]
       | succ k ih => rw [pack,ih]; simp [single]
     rw [e]
 
-lemma deriv_digit {f : ℕ} (h : small f = true) {n : ℕ} (hn : n ≤ N) :
-    coeff (deriv f) n = n * coeff f n := by
-  have rr : Rep (deriv f) (fun n => n * coeff f n) := by
-    have rr' : Rep (deriv f) (fun n => evalSum (fun i => shift (single (i*coeff f i)) i n) N) := by
-      unfold deriv
-      apply sum_rep (a := fun i n => shift (single (i*coeff f i)) i n)
+lemma deriv_digit {f : ℕ} (h : cfg.small f = true) {n : ℕ} (hn : n ≤ cfg.N) :
+    cfg.coeff (cfg.deriv f) n = n * cfg.coeff f n := by
+  have rr : Rep cfg (cfg.deriv f) (fun n => n * cfg.coeff f n) := by
+    have rr' : Rep cfg (cfg.deriv f) (fun n => evalSum (fun i => shift (single (i*cfg.coeff f i)) i n) cfg.N) := by
+      unfold Window.deriv
+      apply sum_rep (a := fun i n => shift (single (i*cfg.coeff f i)) i n)
       intro i _ _
       rw [left]
       exact (rep_single _).shift' _
     apply rr'.ext
     intro k hk
-    have er : evalSum (fun i => shift (single (i*coeff f i)) i k) N =
-        evalSum (fun i => if i = k then i*coeff f i else 0) k := by
+    have er : evalSum (fun i => shift (single (i*cfg.coeff f i)) i k) cfg.N =
+        evalSum (fun i => if i = k then i*cfg.coeff f i else 0) k := by
       apply sum_limit hk
       intro i hi hi'
       unfold shift single
@@ -235,13 +237,13 @@ lemma deriv_digit {f : ℕ} (h : small f = true) {n : ℕ} (hn : n ≤ N) :
     | zero => simp [evalSum]
     | succ k =>
       rw [evalSum, if_pos rfl]
-      have ez : evalSum (fun i => if i = k+1 then i*coeff f i else 0) k = evalSum (fun _ => 0) 0 :=
+      have ez : evalSum (fun i => if i = k+1 then i*cfg.coeff f i else 0) k = evalSum (fun _ => 0) 0 :=
         sum_limit (Nat.zero_le k) (fun i _ hi => by simp [show i ≠ k+1 by omega])
       rw [ez, evalSum, zero_add]
   apply rr.digit _ hn
   intro i hi
   exact lt_of_le_of_lt (Nat.mul_le_mul hi (small_bound h i hi))
-    (show N * L < X by decide +kernel)
+    (show cfg.N * L cfg < X cfg by cases cfg <;> decide +kernel)
 
 lemma sum_mul (f : ℕ → ℕ) (u m : ℕ) :
     u * evalSum f m = evalSum (fun i => u * f i) m := by
@@ -250,13 +252,13 @@ lemma sum_mul (f : ℕ → ℕ) (u m : ℕ) :
   | succ m ih => rw [evalSum, evalSum, mul_add, ih]
 
 lemma repeated_eq (a i m : ℕ) :
-    repeated a (bits*i) m = evalSum (fun k => a * X^(i*k)) m := by
+    repeated a (cfg.bits*i) m = evalSum (fun k => a * X cfg ^ (i*k)) m := by
   induction m with
   | zero => rfl
   | succ m ih =>
     rw [repeated, ih, left, evalSum]
-    have aux (n : ℕ) : (evalSum (fun k => a * X^(i*k)) n + a) * X^i =
-        evalSum (fun k => a * X^(i*k)) n + a * X^(i*(n+1)) := by
+    have aux (n : ℕ) : (evalSum (fun k => a * X cfg ^ (i*k)) n + a) * X cfg ^ i =
+        evalSum (fun k => a * X cfg ^ (i*k)) n + a * X cfg ^ (i*(n+1)) := by
       induction n with
       | zero => simp [evalSum]
       | succ n ih' =>
@@ -264,12 +266,12 @@ lemma repeated_eq (a i m : ℕ) :
     exact aux m
 
 lemma rep_multiple (v c : ℕ) {i : ℕ} (hi : 1 ≤ i) :
-    Rep (v * repeated c (bits*i) (N/i))
-        (fun n => evalSum (fun k => c * coeff v (n-i*k)) (n/i)) := by
+    Rep cfg (v * repeated c (cfg.bits*i) (cfg.N/i))
+        (fun n => evalSum (fun k => c * cfg.coeff v (n-i*k)) (n/i)) := by
   rw [repeated_eq, sum_mul]
-  have rr : Rep (evalSum (fun k => v * (c * X^(i*k))) (N/i))
-      (fun n => evalSum (fun k => shift (fun t => c * coeff v t) (i*k) n) (N/i)) := by
-    apply sum_rep (a := fun k => shift (fun t => c * coeff v t) (i*k))
+  have rr : Rep cfg (evalSum (fun k => v * (c * X cfg ^ (i*k))) (cfg.N/i))
+      (fun n => evalSum (fun k => shift (fun t => c * cfg.coeff v t) (i*k) n) (cfg.N/i)) := by
+    apply sum_rep (a := fun k => shift (fun t => c * cfg.coeff v t) (i*k))
     intro k _ _
     rw [← mul_assoc, mul_comm v]
     exact ((rep v).scale c).shift' _
@@ -280,12 +282,12 @@ lemma rep_multiple (v c : ℕ) {i : ℕ} (hi : 1 ≤ i) :
   simp only [shift, Nat.le_div_iff_mul_le hi, mul_comm k i]
 
 lemma rep_lambert (v u : ℕ) :
-    Rep (v * lambert u) (msetTerm (coeff u) (coeff v)) := by
-  rw [lambert, sum_mul]
-  have rr : Rep (evalSum (fun i => v * repeated (i * coeff u i) (bits*i) (N/i)) N)
+    Rep cfg (v * cfg.lambert u) (msetTerm (cfg.coeff u) (cfg.coeff v)) := by
+  rw [Window.lambert, sum_mul]
+  have rr : Rep cfg (evalSum (fun i => v * repeated (i * cfg.coeff u i) (cfg.bits*i) (cfg.N/i)) cfg.N)
       (fun n => evalSum (fun i =>
-        evalSum (fun k => i * coeff u i * coeff v (n-i*k)) (n/i)) N) := by
-    apply sum_rep (a := fun i n => evalSum (fun k => i * coeff u i * coeff v (n-i*k)) (n/i))
+        evalSum (fun k => i * cfg.coeff u i * cfg.coeff v (n-i*k)) (n/i)) cfg.N) := by
+    apply sum_rep (a := fun i n => evalSum (fun k => i * cfg.coeff u i * cfg.coeff v (n-i*k)) (n/i))
     intro i hi _
     exact rep_multiple _ _ hi
   apply rr.ext
@@ -296,11 +298,11 @@ lemma rep_lambert (v u : ℕ) :
   · rfl
   · rw [Nat.div_eq_of_lt (by omega), evalSum]
 
-lemma mset_coeff {u v : ℕ} {w : ℕ → ℕ} (hv : small v = true)
-    (hu : ∀ i, 1 ≤ i → i ≤ N → coeff u i = w i) (bd : ∀ i, 1 ≤ i → i ≤ N → w i ≤ L)
-    (eq : deriv v = cut (v * lambert u)) {n : ℕ} (hn : n ≤ N) :
-    n * coeff v n = msetTerm w (coeff v) n := by
-  have rr : Rep (cut (v * lambert u)) (msetTerm w (coeff v)) := by
+lemma mset_coeff {u v : ℕ} {w : ℕ → ℕ} (hv : cfg.small v = true)
+    (hu : ∀ i, 1 ≤ i → i ≤ cfg.N → cfg.coeff u i = w i) (bd : ∀ i, 1 ≤ i → i ≤ cfg.N → w i ≤ L cfg)
+    (eq : cfg.deriv v = cfg.cut (v * cfg.lambert u)) {n : ℕ} (hn : n ≤ cfg.N) :
+    n * cfg.coeff v n = msetTerm w (cfg.coeff v) n := by
+  have rr : Rep cfg (cfg.cut (v * cfg.lambert u)) (msetTerm w (cfg.coeff v)) := by
     apply (rep_lambert v u).cut'.ext
     intro k hk
     apply sum_eq
@@ -309,7 +311,7 @@ lemma mset_coeff {u v : ℕ} {w : ℕ → ℕ} (hv : small v = true)
   rw [← deriv_digit hv hn, eq]
   apply rr.digit _ hn
   intro k hk
-  apply lt_of_le_of_lt _ (show N * (N * (N * L * L)) < X by decide +kernel)
+  apply lt_of_le_of_lt _ (show cfg.N * (cfg.N * (cfg.N * L cfg * L cfg)) < X cfg by cases cfg <;> decide +kernel)
   apply sum_bound hk
   intro i hi hi'
   apply sum_bound ((Nat.div_le_self k i).trans hk)
@@ -317,24 +319,24 @@ lemma mset_coeff {u v : ℕ} {w : ℕ → ℕ} (hv : small v = true)
   exact Nat.mul_le_mul (Nat.mul_le_mul (hi'.trans hk) (bd i hi (hi'.trans hk)))
     (small_bound hv _ ((Nat.sub_le _ _).trans hk))
 
-lemma forest_coeff {f b : ℕ} (hf : small f = true) (hb : small b = true)
-    (eq : deriv f = cut (f * lambert (b <<< bits))) {n : ℕ} (hn : n ≤ N) :
-    n * coeff f n = msetTerm (fun i => coeff b (i-1)) (coeff f) n := by
+lemma forest_coeff {f b : ℕ} (hf : cfg.small f = true) (hb : cfg.small b = true)
+    (eq : cfg.deriv f = cfg.cut (f * cfg.lambert (b <<< cfg.bits))) {n : ℕ} (hn : n ≤ cfg.N) :
+    n * cfg.coeff f n = msetTerm (fun i => cfg.coeff b (i-1)) (cfg.coeff f) n := by
   refine mset_coeff hf ?_ ?_ eq hn
   · intro i hi hi'
-    rw [show (b <<< bits) = b * X^1 by simp [Nat.shiftLeft_eq, X]]
+    rw [show (b <<< cfg.bits) = b * X cfg ^ 1 by simp [Nat.shiftLeft_eq, X]]
     exact Rep.coef_shift hi' hi
   · intro i _ hi
     exact small_bound hb _ ((Nat.sub_le _ _).trans hi)
 
 lemma rep_expand (u v : ℕ) {k : ℕ} (hk : 1 ≤ k) :
-    Rep (expand u k * v) (fun n => coeff u 0 * coeff v n +
-      evalSum (fun i => coeff u i * coeff v (n-i*k)) (n/k)) := by
-  rw [expand, add_mul, mul_comm (evalSum _ _) v, sum_mul]
-  apply ((rep v).scale (coeff u 0)).add
-  have rr : Rep (evalSum (fun i => v * (coeff u i <<< (bits*(i*k)))) (N/k))
-      (fun n => evalSum (fun i => shift (fun t => coeff u i * coeff v t) (i*k) n) (N/k)) := by
-    apply sum_rep (a := fun i => shift (fun t => coeff u i * coeff v t) (i*k))
+    Rep cfg (cfg.expand u k * v) (fun n => cfg.coeff u 0 * cfg.coeff v n +
+      evalSum (fun i => cfg.coeff u i * cfg.coeff v (n-i*k)) (n/k)) := by
+  rw [Window.expand, add_mul, mul_comm (evalSum _ _) v, sum_mul]
+  apply ((rep v).scale (cfg.coeff u 0)).add
+  have rr : Rep cfg (evalSum (fun i => v * (cfg.coeff u i <<< (cfg.bits*(i*k)))) (cfg.N/k))
+      (fun n => evalSum (fun i => shift (fun t => cfg.coeff u i * cfg.coeff v t) (i*k) n) (cfg.N/k)) := by
+    apply sum_rep (a := fun i => shift (fun t => cfg.coeff u i * cfg.coeff v t) (i*k))
     intro i _ _
     rw [left, ← mul_assoc, mul_comm v]
     exact ((rep v).scale _).shift' _
@@ -345,22 +347,22 @@ lemma rep_expand (u v : ℕ) {k : ℕ} (hk : 1 ≤ k) :
   simp only [shift, Nat.le_div_iff_mul_le hk]
 
 lemma rep_newton (f : ℕ) (b : ℕ → ℕ) (j : ℕ) :
-    Rep (newton f b j) (groupTerm (coeff f) (fun r => coeff (b r)) j) := by
-  unfold newton groupTerm
+    Rep cfg (cfg.newton f b j) (groupTerm (cfg.coeff f) (fun r => cfg.coeff (b r)) j) := by
+  unfold Window.newton groupTerm
   apply Rep.cut'
-  apply sum_rep (a := fun k n => coeff f 0 * coeff (b (j-k)) n +
-    evalSum (fun i => coeff f i * coeff (b (j-k)) (n-i*k)) (n/k))
+  apply sum_rep (a := fun k n => cfg.coeff f 0 * cfg.coeff (b (j-k)) n +
+    evalSum (fun i => cfg.coeff f i * cfg.coeff (b (j-k)) (n-i*k)) (n/k))
   intro k hk _
   exact rep_expand f _ hk
 
-lemma newton_coeff {f : ℕ} {b : ℕ → ℕ} {j : ℕ} (hf : small f = true)
-    (hb : ∀ i ≤ j, small (b i) = true) (hj : j ≤ 6)
-    (eq : j * b j = newton f b j) {n : ℕ} (hn : n ≤ N) :
-    j * coeff (b j) n = groupTerm (coeff f) (fun r => coeff (b r)) j n := by
-  rw [← scale_digit (hb j le_rfl) (hj.trans (show 6 ≤ N by decide)) hn, eq]
+lemma newton_coeff {f : ℕ} {b : ℕ → ℕ} {j : ℕ} (hf : cfg.small f = true)
+    (hb : ∀ i ≤ j, cfg.small (b i) = true) (hj : j ≤ 11)
+    (eq : j * b j = cfg.newton f b j) {n : ℕ} (hn : n ≤ cfg.N) :
+    j * cfg.coeff (b j) n = groupTerm (cfg.coeff f) (fun r => cfg.coeff (b r)) j n := by
+  rw [← scale_digit (hb j le_rfl) (hj.trans (show 11 ≤ cfg.N by cases cfg <;> decide)) hn, eq]
   apply (rep_newton f b j).digit _ hn
   intro s hs
-  apply lt_of_le_of_lt _ (show 6 * (L * L + N * (L * L)) < X by decide +kernel)
+  apply lt_of_le_of_lt _ (show 11 * (L cfg * L cfg + cfg.N * (L cfg * L cfg)) < X cfg by cases cfg <;> decide +kernel)
   apply sum_bound hj
   intro k _ _
   have bound := small_bound (hb (j-k) (Nat.sub_le _ _))
@@ -376,29 +378,29 @@ open Decode
 
 variable {m f : ℕ} {b : ℕ → ℕ}
 
-theorem FiniteRows.small_group (h : FiniteRows m f b) {j : ℕ} (hj : j ≤ m) :
-    small (b j) = true := by
+theorem Window.FiniteRows.small_group (h : cfg.FiniteRows m f b) {j : ℕ} (hj : j ≤ m) :
+    cfg.small (b j) = true := by
   by_cases h0 : j = 0
   · rw [h0, h.2.2.1]
-    decide +kernel
+    cases cfg <;> decide +kernel
   · exact (h.2.2.2 j (by omega) hj).1
 
-theorem FiniteRows.forest (h : FiniteRows m f b) (_hm : 1 ≤ m) {n : ℕ} (hn : n ≤ N) :
-    n * coeff f n = msetTerm (fun i => coeff (b m) (i-1)) (coeff f) n :=
+theorem Window.FiniteRows.forest (h : cfg.FiniteRows m f b) (_hm : 1 ≤ m) {n : ℕ} (hn : n ≤ cfg.N) :
+    n * cfg.coeff f n = msetTerm (fun i => cfg.coeff (b m) (i-1)) (cfg.coeff f) n :=
   forest_coeff h.1 (h.small_group le_rfl) h.2.1 hn
 
-theorem FiniteRows.group (h : FiniteRows m f b) (hm : m ≤ 6) {j n : ℕ}
-    (hj : 1 ≤ j) (hjm : j ≤ m) (hn : n ≤ N) :
-    j * coeff (b j) n = groupTerm (coeff f) (fun r => coeff (b r)) j n :=
+theorem Window.FiniteRows.group (h : cfg.FiniteRows m f b) (hm : m ≤ 11) {j n : ℕ}
+    (hj : 1 ≤ j) (hjm : j ≤ m) (hn : n ≤ cfg.N) :
+    j * cfg.coeff (b j) n = groupTerm (cfg.coeff f) (fun r => cfg.coeff (b r)) j n :=
   newton_coeff h.1 (fun _ hi => h.small_group (hi.trans hjm)) (hjm.trans hm)
     (h.2.2.2 j hj hjm).2 hn
 
-theorem UnrestrictedRows.forest {b : ℕ} (h : UnrestrictedRows f b) {n : ℕ} (hn : n ≤ N) :
-    n * coeff f n = msetTerm (fun i => coeff b (i-1)) (coeff f) n :=
+theorem Window.UnrestrictedRows.forest {b : ℕ} (h : cfg.UnrestrictedRows f b) {n : ℕ} (hn : n ≤ cfg.N) :
+    n * cfg.coeff f n = msetTerm (fun i => cfg.coeff b (i-1)) (cfg.coeff f) n :=
   forest_coeff h.1 h.2.2.1 h.2.1 hn
 
-theorem UnrestrictedRows.groups {b : ℕ} (h : UnrestrictedRows f b) {n : ℕ} (hn : n ≤ N) :
-    n * coeff b n = msetTerm (coeff f) (coeff b) n :=
+theorem Window.UnrestrictedRows.groups {b : ℕ} (h : cfg.UnrestrictedRows f b) {n : ℕ} (hn : n ≤ cfg.N) :
+    n * cfg.coeff b n = msetTerm (cfg.coeff f) (cfg.coeff b) n :=
   mset_coeff h.2.2.1 (fun _ _ _ => rfl) (fun i _ hi => small_bound h.1 i hi) h.2.2.2 hn
 
 end KPFinite

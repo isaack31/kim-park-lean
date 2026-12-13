@@ -61,15 +61,16 @@ theorem jump {δ b h A : ℝ} (hd : 0 < δ) (hi : δ ≤ 0.018) (hb : 0 < b)
     (sq : b^2 ≤ 0.8*δ) :
     0.15*δ*Real.sqrt δ < A*(1+δ)*exp (-h)*sin b - b := by
   have hsin : b*(1-0.20*δ) ≤ sin b := by
-    have le : b ≤ 1 := by nlinarith
+    have le : b ≤ 1 := le_of_sq_le_sq (by linarith only [sq,hi]) zero_le_one
     linarith [sin_gt_sub_cube hb le, mul_le_mul_of_nonneg_left sq hb.le]
   have he : 1 - 0.51*δ ≤ exp (-h) := by linarith [add_one_le_exp (-h)]
+  have d2 := mul_le_mul_of_nonneg_left hi hd.le
   have he' : 1+0.48*δ ≤ A*(1+δ)*exp (-h) := by
-    have t : 1+δ ≤ A*(1+δ) := by nlinarith
+    have t := le_mul_of_one_le_left (show 0 ≤ 1+δ by positivity) ha
     apply le_trans _ (mul_le_mul t he (by linarith) (by linarith))
-    nlinarith
+    linarith only [hd,d2]
   have t := mul_le_mul he' hsin (by exact mul_nonneg hb.le (by linarith)) (by linarith)
-  have k : 1+0.27*δ ≤ (1+0.48*δ)*(1-0.20*δ) := by nlinarith
+  have k : 1+0.27*δ ≤ (1+0.48*δ)*(1-0.20*δ) := by linarith only [hd,d2]
   linarith [mul_le_mul_of_nonneg_left k hb.le, mul_lt_mul_of_pos_left root hd]
 
 end KimPark.Sharp

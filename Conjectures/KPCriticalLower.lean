@@ -8,10 +8,8 @@ open Real Set
 
 def ratios : Set ℝ := {x | ∃ m n, 3 ≤ m ∧ 1 ≤ n ∧ x = (ratio m n : ℝ)}
 
-theorem posF (m n : ℕ) (hm : 3 ≤ m) : (0:ℝ) < F m n := by
-  have p := (KimPark.conjecture_4_2 m hm).2 (n+1) (by omega)
-  rw [forestCard, Nat.add_sub_cancel] at p
-  exact_mod_cast (show 0 < (canonical m).F n by omega)
+theorem posF (m n : ℕ) (_hm : 3 ≤ m) : (0:ℝ) < F m n := by
+  exact_mod_cast forest_pos m n
 
 theorem realRatio (m j : ℕ) : (ratio m (j+1) : ℝ) = (B m m j : ℝ) / F m j := by
   simp only [ratio,treeCard,forestCard,Species.tree,KPLower.Z,Nat.add_sub_cancel]

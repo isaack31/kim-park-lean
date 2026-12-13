@@ -56,19 +56,19 @@ def lip (b : Bounds m r η) (C : ℝ) (g : Branch (Phi m r) η)
   have d : Radial t.toWeights y.re η δ := eq ▸ Classical.choose_spec row
   have h1 := t.axisSlope (y := y) rfl ax j.le
   rw [f] at h1
-  have hk : 1 ≤ t.d₁ := by nlinarith
+  have hk : 1 ≤ t.d₁ := le_of_mul_le_mul_right (by rwa [one_mul]) j
   obtain ⟨dh,dlo,dhi,lo,hi⟩ := d.steep hk
   have cap : y.im^2 ≤ 0.03 := by
     have m1 := t.size (y := y) rfl
     rw [f] at m1
     have m2 : ‖y‖ ≤ η+0.014 := by linarith [d.size]
     have m3 : η-0.01 ≤ y.re := by linarith
-    nlinarith [b.low,b.high,Complex.sq_norm_sub_sq_re y,norm_nonneg y]
+    linarith only [b.high,im_sq_bound (by linarith [b.low]) m3 m2]
   obtain ⟨l,u⟩ := t.axisDeficit (y := y) rfl ax j.le
   rw [f] at l u
   have e4 := (d.near (by linarith)).2.2.2.1
   have z : 0.96*t.d₂/2 ≤ t.d₂/2-t.d₄*y.im^2/24 := by
-    nlinarith [mul_le_mul_of_nonneg_right e4 (sq_nonneg y.im),
+    linarith only [dlo,mul_le_mul_of_nonneg_right e4 (sq_nonneg y.im),
       mul_le_mul_of_nonneg_right cap (show 0 ≤ t.d₂ by linarith)]
   refine ⟨y.im,η-y.re,t.d₂,t.M-y.re,j,dh,dlo,dhi,lo,hi,?_,?_,traceJump_eq m r C η g.Y p.le⟩
   · linarith [mul_le_mul_of_nonneg_left z (sq_nonneg y.im)]

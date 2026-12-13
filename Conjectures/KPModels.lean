@@ -76,7 +76,7 @@ theorem strong_lower (m : ℕ) (hm : 3 ≤ m) (j : ℕ) (lo : 11 ≤ j)
       (prefix_of_recurrences (B := fun k => (S k).B) (fun k _ _ => (S k).recurs) certifiedInf)
       (domF S) (domB S) m hm j lo hi ne
   · have M := full_model (S m) hm
-    exact large90 M.toModel M.room (mark_base M) (upper_scaled M) j (by unfold N at hi; omega)
+    exact large90 M.toModel M.room (mark_base M) (upper_scaled M) j (Nat.lt_of_not_ge hi)
 
 theorem species_bounds (m : ℕ) (hm : 3 ≤ m) :
     (∀ n, 12 ≤ n → 2 * (S m).F (n-1) < (S m).T n) ∧

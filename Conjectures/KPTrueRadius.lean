@@ -34,14 +34,17 @@ private lemma no_larger {x : ℝ} (le : ρ < x) (q : x ≤ 0.25)
     (sf : Summable (row forest x)) : False := by
   have p : 0 ≤ ρ := by linarith [b.left]
   have px := p.trans le.le
-  have sg : Summable (row groups x) := by
-    refine Summable.of_nonneg_of_le (row_nn _ px) ?_ (sf.mul_left 3)
-    intro i
-    rw [row,row,← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast (groups_lt i).le) (by positivity)
   have st : Summable (row (Z groups) x) := by
-    apply (summable_nat_add_iff 1).mp
-    simpa only [row,Z,pow_succ,← mul_assoc] using sg.mul_right x
+    refine Summable.of_nonneg_of_le (row_nn _ px) ?_ sf
+    intro i
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    cases i with
+    | zero => simp [Z]
+    | succ i => exact_mod_cast groups_le_next i
+  have sg : Summable (row groups x) := by
+    have pos := p.trans_lt le
+    simpa only [row,Z,pow_succ,← mul_assoc,mul_div_cancel_right₀ _ pos.ne'] using
+      ((summable_nat_add_iff 1).mpr st).div_const x
   have sn := nonempty_value sf
   have f := forest_law.value px q group_cap st sf
   have g := groups_law.value px q tail_cap sn.summable sg

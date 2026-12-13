@@ -19,9 +19,6 @@ structure BoxTests (m : ℕ) (a b c d : ℝ) : Prop where
   tangent : 0 < defect m b c + (d-c)*min 0 (gradient m b c)
   lower_side : gradient m b c < 0
   upper_side : 0 < gradient m a d
-  estimates : ∀ r ∈ Icc a b, ∀ η ∈ Icc c d, ∀ u v : Weights,
-    Generates m r width η v → Along u v 0 → (∀ i : Idx, m < i.2 → v.p i = 0) →
-      EndpointBounds u v η
 
 namespace BoxTests
 variable {m : ℕ} {a b c d : ℝ} (h : BoxTests m a b c d)
@@ -46,17 +43,6 @@ lemma critical : ∃ r ∈ Icc a b, ∃ η ∈ Icc c d,
       h.lower_side
   · intro x hx
     exact h.upper_side.trans_le (gradient_mono m h.positive (hx.2.trans h.small) hx.1 d)
-
-theorem corner_tests : ∃ r η : ℝ, CornerTests m r η := by
-  obtain ⟨r,hr,η,hη,f,g⟩ := h.critical
-  have p := h.positive.trans_le hr.1
-  have q := hr.2.trans h.small
-  refine ⟨r,η,p,q,h.low.trans hη.1,hη.2.trans h.high,?_⟩
-  intro u v gen z cap
-  have du : Down u u (η-η) := by intro i; simp
-  have e := (z.down_gen width_pos.le du le_rfl gen).values p q
-  exact ⟨h.estimates r hr η hη u v gen z cap,z,sub_eq_zero.mp (e.1.symm.trans f),
-    sub_eq_zero.mp (e.2.symm.trans g)⟩
 
 end BoxTests
 end KimPark.Sharp

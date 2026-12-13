@@ -11,7 +11,10 @@ namespace KimPark.Sharp
 open Real Set
 set_option maxHeartbeats 1500000
 
-structure EndpointBounds (b t : Weights) (η : ℝ) : Prop where
+/-- For a box estimate the leading coefficient is taken at the lower
+outer corner and the front is tested at a common lower height. -/
+structure EndpointBounds (b t : Weights) (η : ℝ) (L : Weights := t)
+    (z : ℝ := exp (-0.65-η)) : Prop where
   mass : t.M ≤ η+0.77*0.018
   slope : t.d₁ ≤ 1+1.11*0.018
   lower : 2.43 ≤ b.d₂
@@ -20,10 +23,10 @@ structure EndpointBounds (b t : Weights) (η : ℝ) : Prop where
   fourth : t.d₄ ≤ 16*b.d₂
   radial : ∃ W, HasSum (fun i => t.p i*i.1) W ∧ W ≤ 0.16
   mixed : ∃ V, HasSum (fun i => t.p i*i.2*i.1) V ∧ V ≤ 0.14
-  square : ∃ l, HasSum (fun i => if i.1 = 0 then t.p i*(i.2:ℝ)^2 else 0) l ∧
+  square : ∃ l, HasSum (fun i => if i.1 = 0 then L.p i*(i.2:ℝ)^2 else 0) l ∧
     0.957*t.d₂ ≤ l
   pair : ∃ L, HasSum (fun i => b.p i * firstTwo i) L ∧ 0.205 ≤ L
-  frontLo : FrontPositive b t (exp (-0.65-η))
+  frontLo : FrontPositive b t z
   frontHi : FrontPositive b t 1
 
 structure Corners (b t : Weights) (η : ℝ) : Prop extends EndpointBounds b t η where

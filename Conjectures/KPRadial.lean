@@ -51,7 +51,7 @@ lemma inner : ∀ w ∈ upper, w.re = 0 → ∀ y : ℂ, y.re ≤ η → ‖deri
   intro w h e y hy
   have t := b.slope h y hy
   simp [excess,e] at t
-  nlinarith [norm_nonneg (deriv (Phi m r w) y)]
+  exact (le_mul_of_one_le_right (norm_nonneg _) (by linarith)).trans t
 
 lemma real_fixed {w y : ℂ} (h : w ∈ upper) (ax : w.im = 0) (hy : y.re ≤ η)
     (j : y.im = 0) (f : Phi m r w y = y) : y.re = η ∧ excess w.re = 0 := by
@@ -93,13 +93,14 @@ lemma right {w y : ℂ} (h : w ∈ upper) (e : y.re = η)
   obtain ⟨t,d⟩ := b.rows w h y.re e.le
   obtain ⟨lo,hi⟩ := excess_range h.1
   have b2 : y.im^2 ≤ 0.018 := by
-    nlinarith [Complex.sq_norm_sub_sq_re y,norm_nonneg y,b.low,b.high]
+    linarith only [b.high,im_sq_bound (by linarith [b.low]) e.ge n]
   have angle : w.im ≤ 0.5 := by
     by_contra! a
     obtain ⟨l,hl,k⟩ := d.pair (by linarith)
+    have cap : y.im ≤ 0.36 := le_of_sq_le_sq (b2.trans (by norm_num)) (by norm_num)
     have t1 := t.deficit (y := y) (ε := 0.1) rfl hl (by
       intro v a' c'
-      linarith [angle_half (a.le.trans a') (show v ≤ π+0.36 by nlinarith [h.2.2])]) p.le
+      linarith [angle_half (a.le.trans a') (show v ≤ π+0.36 by linarith [h.2.2])]) p.le
     linarith [d.size]
   obtain ⟨h1,h2,h3,⟨W,hw,bw⟩,l,hl,bl⟩ := d.edge e
   obtain ⟨_,p2,_,h4,_⟩ := d.near (by linarith)

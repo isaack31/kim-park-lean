@@ -16,16 +16,24 @@ private lemma first_le (v : ℕ → ℕ) {n : ℕ} (h : 1 ≤ n) : v 1 ≤ evalS
   | base => simp [evalSum]
   | succ n _ ih => rw [evalSum]; exact ih.trans (Nat.le_add_right ..)
 
+/-- The i=k=1 term adds one isolated vertex. -/
+theorem forest_pos (m n : ℕ) : 0 < F m n := by
+  induction n with
+  | zero => simpa only [F, Species.f0] using Nat.one_pos
+  | succ n ih =>
+    unfold F at *
+    apply Nat.pos_of_mul_pos_left (a := n+1)
+    rw [Species.weightF, msetTerm]
+    refine lt_of_lt_of_le ?_ (first_le _ (Nat.succ_pos n))
+    refine lt_of_lt_of_le ?_ (first_le _ (by simp))
+    simpa [KPLower.Z, Species.b0] using ih
+
 theorem convolution_le (n : ℕ) :
     ∑ i ∈ range (n+1), i * forest i * groups (n-i) ≤ n * groups n := by
   rw [groups_eq]
   let g (i : ℕ) := i * forest i * groups (n-i)
-  have e (k : ℕ) : g 0 + evalSum g k = ∑ i ∈ range (k+1), g i := by
-    induction k with
-    | zero => simp [evalSum]
-    | succ k ih => rw [evalSum, ← add_assoc, ih, sum_range_succ _ (k+1)]
   change ∑ i ∈ range (n+1), g i ≤ _
-  rw [← e, show g 0 = 0 by simp [g], zero_add]
+  rw [Counts.sum_shift, show g 0 = 0 by simp [g], zero_add]
   unfold msetTerm
   suffices ∀ k, k ≤ n → evalSum g k ≤ evalSum (fun i =>
       evalSum (fun a => i * forest i * groups (n-i*a)) (n/i)) k from this n le_rfl
@@ -96,12 +104,7 @@ theorem abel_bound {ρ t c : ℝ} (p : 0 < ρ) (pt : 0 < t) (ht : t < 1)
       unfold pointed
       convert mul_le_mul_of_nonneg_left (h n) (show 0 ≤ (n:ℝ)*(ρ*t)^n by positivity)
         using 1 <;> ring)) cv (weighted.hasSum.mul_right c)
-  have hp : (0:ℝ) < forest 1 := by
-    have l := (conjecture_4_2 3 (by decide)).2 2 (by decide)
-    rw [forestCard, show 2-1=1 by rfl] at l
-    have u : 0 < F 3 1 := by unfold F; omega
-    rw [(diagonal 3 1 (by decide)).1] at u
-    exact_mod_cast u
+  have hp : (0:ℝ) < forest 1 := by exact_mod_cast forest_pos 1 1
   have pos : 0 < ∑' j, pointed (ρ*t) j := by
     apply lt_of_lt_of_le _ (weighted.le_tsum 1 (fun j _ => by unfold pointed; positivity))
     unfold pointed

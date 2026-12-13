@@ -95,4 +95,7 @@ theorem groups_eq (n : ℕ) :
   exact congrArg (_ * ·) ((stable (n-i*k) n (n-i*k) (by omega) le_rfl).2
     (n-k) (n-i*k) (by omega) le_rfl)
 
+theorem unrestricted {L : ℕ} : Unbounded forest groups L :=
+  ⟨(canonical 0).f0,(canonical 0).b0 0,fun j _ => forest_eq j, fun j _ => groups_eq j⟩
+
 end KimPark.Sharp

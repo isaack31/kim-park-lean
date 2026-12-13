@@ -1,4 +1,4 @@
-import Conjectures.KPUniqueWeights
+import Conjectures.KPExpansion
 
 /-! A zero minimum in a compact rectangle. Maximize the first coordinate
 of a nonpositive point. The endpoint slopes force its height to be interior. -/

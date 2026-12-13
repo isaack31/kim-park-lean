@@ -6,38 +6,31 @@ open KPFinite KPLower
 
 /-- Newton's identities for groups (including the empty forest)
 and the logarithmic derivative for multisets of trees. -/
-structure Recurrences (m : ℕ) (F : Seq) (B : ℕ → Seq) : Prop where
+structure Recurrences (m : ℕ) (F : Seq) (B : ℕ → Seq) (L : ℕ := N) : Prop where
   start : F 0 = 1
   empty : ∀ n, B 0 n = if n = 0 then 1 else 0
-  forest : ∀ n, n ≤ N → n * F n = msetTerm (fun i => B m (i-1)) F n
-  group : ∀ j n, 1 ≤ j → j ≤ m → n ≤ N → j * B j n = groupTerm F B j n
+  forest : ∀ n, n ≤ L → n * F n = msetTerm (fun i => B m (i-1)) F n
+  group : ∀ j n, 1 ≤ j → j ≤ m → n ≤ L → j * B j n = groupTerm F B j n
 
-structure Unbounded (F B : Seq) : Prop where
+structure Unbounded (F B : Seq) (L : ℕ := N) : Prop where
   start : F 0 = 1
   empty : B 0 = 1
-  forest : ∀ n, n ≤ N → n * F n = msetTerm (fun i => B (i-1)) F n
-  groups : ∀ n, n ≤ N → n * B n = msetTerm F B n
-
-private lemma sum_eq {f g : Seq} (n : ℕ) (h : ∀ i, 1 ≤ i → i ≤ n → f i = g i) :
-    evalSum f n = evalSum g n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [evalSum, evalSum, ih (fun i hi hi' => h i hi (by omega)), h (n+1) (by omega) le_rfl]
+  forest : ∀ n, n ≤ L → n * F n = msetTerm (fun i => B (i-1)) F n
+  groups : ∀ n, n ≤ L → n * B n = msetTerm F B n
 
 private theorem mset_eq {v w v' w' : Seq} {n : ℕ}
     (hw : ∀ i, 1 ≤ i → i ≤ n → w i = w' i)
     (hv : ∀ i, i < n → v i = v' i) :
     msetTerm w v n = msetTerm w' v' n := by
-  apply sum_eq
+  apply Decode.sum_eq
   intro i hi hin
-  apply sum_eq
+  apply Decode.sum_eq
   intro k hk _
   have : 0 < i*k := Nat.mul_pos hi hk
   rw [hw i hi hin, hv _ (by omega)]
 
-theorem Recurrences.unique {m : ℕ} {F G : Seq} {B C : ℕ → Seq}
-    (h : Recurrences m F B) (g : Recurrences m G C) (n : ℕ) (hn : n ≤ N) :
+theorem Recurrences.unique {L : ℕ} {m : ℕ} {F G : Seq} {B C : ℕ → Seq}
+    (h : Recurrences m F B L) (g : Recurrences m G C L) (n : ℕ) (hn : n ≤ L) :
     F n = G n ∧ ∀ j, j ≤ m → B j n = C j n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -63,19 +56,19 @@ theorem Recurrences.unique {m : ℕ} {F G : Seq} {B C : ℕ → Seq}
       · rw [z, h.empty, g.empty]
       apply Nat.eq_of_mul_eq_mul_left (show 0 < j by omega)
       rw [h.group j n (by omega) hj hn, g.group j n (by omega) hj hn]
-      apply sum_eq
+      apply Decode.sum_eq
       intro k hk _
       rw [same 0 (by omega), prev (j-k) (by omega) (by omega)]
       congr 1
-      apply sum_eq
+      apply Decode.sum_eq
       intro i hi hik
       have prod := Nat.mul_pos hi hk
       have hin := hik.trans (Nat.div_le_self n k)
-      rw [same i (hik.trans (Nat.div_le_self _ _)),
+      rw [same i hin,
           (ih (n-i*k) (by omega) (by omega)).2 (j-k) (by omega)]
 
-theorem Unbounded.unique {F G B C : Seq}
-    (h : Unbounded F B) (g : Unbounded G C) (n : ℕ) (hn : n ≤ N) :
+theorem Unbounded.unique {L : ℕ} {F G B C : Seq}
+    (h : Unbounded F B L) (g : Unbounded G C L) (n : ℕ) (hn : n ≤ L) :
     F n = G n ∧ B n = C n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -98,24 +91,26 @@ theorem Unbounded.unique {F G B C : Seq}
       · exact (ih i lt (by omega)).1
     · exact fun i hi => (ih i hi (by omega)).2
 
-theorem certified {m f : ℕ} {b : ℕ → ℕ} (h : FiniteRows m f b)
-    (lo : 1 ≤ m) (hi : m ≤ 6) :
-    Recurrences m (coeff f) (fun j => coeff (b j)) := by
+theorem certified {cfg : Window} {m f : ℕ} {b : ℕ → ℕ} (h : cfg.FiniteRows m f b)
+    (lo : 1 ≤ m) (hi : m ≤ 11) :
+    Recurrences m (cfg.coeff f) (fun j => cfg.coeff (b j)) cfg.N := by
   refine ⟨small_zero h.1, ?_, fun _ hn => h.forest lo hn,
     fun _ _ hj hm hn => h.group hi hj hm hn⟩
   intro n
   rw [h.2.2.1]
   cases n with
-  | zero => decide +kernel
+  | zero => cases cfg <;> decide +kernel
   | succ n =>
-    have lt : 1 < Decode.X ^ (n+1) :=
-      one_lt_pow₀ (by decide +kernel : 1 < Decode.X) (by omega)
+    have lt : 1 < (Decode.X cfg) ^ (n+1) :=
+      one_lt_pow₀ (by cases cfg <;> decide +kernel : 1 < (Decode.X cfg)) (by omega)
     rw [Decode.coeff_eq, Nat.div_eq_of_lt lt]
     simp
 
-theorem certifiedInf : Unbounded (coeff fInf) (coeff bInf) :=
-  ⟨small_zero rowsInf.1, small_zero rowsInf.2.2.1, fun _ hn => rowsInf.forest hn,
-    fun _ hn => rowsInf.groups hn⟩
+theorem certified_unbounded {cfg : Window} {f b : ℕ} (h : cfg.UnrestrictedRows f b) :
+    Unbounded (cfg.coeff f) (cfg.coeff b) cfg.N :=
+  ⟨small_zero h.1, small_zero h.2.2.1, fun _ hi => h.forest hi, fun _ hi => h.groups hi⟩
+
+theorem certifiedInf : Unbounded (coeff fInf) (coeff bInf) := certified_unbounded rowsInf
 
 variable {f q r : ℕ → Seq} {B : ℕ → ℕ → Seq} {u v : Seq}
 
@@ -150,6 +145,7 @@ theorem sharp_three {F : Seq} {G : ℕ → Seq} (recurs : Recurrences 3 F G) :
     Z (G 3) 11 < 2 * F 10 ∧ 2 * F 11 < Z (G 3) 12 := by
   have h := recurs.unique (certified rows3 (by decide) (by decide))
   obtain ⟨hb10, hf10, hb11, hf11⟩ := KPFinite.threshold
+  unfold coeff at hb10 hf10 hb11 hf11
   change G 3 10 < 2 * F 10 ∧ 2 * F 11 < G 3 11
   rw [(h 10 (by decide)).1, (h 11 (by decide)).1, (h 10 (by decide)).2 3 le_rfl,
       (h 11 (by decide)).2 3 le_rfl, hb10, hf10, hb11, hf11]

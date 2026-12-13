@@ -45,9 +45,9 @@ lemma AtRow.first (g : AtRow m s y t) :
     (∃ x, HasSum (fun i => t.p i*empty i) x ∧ base0 m s y ≤ x) ∧
     (∃ x, HasSum (fun i => t.p i*firstTwo i) x ∧ base2 m s y ≤ x) := by
   have p : 0 < eps := by norm_num [eps]
-  have q : s*eps ≤ 0.25 := by unfold eps; linarith [g.pos,g.small]
-  have a := g.sample p q p (by norm_num [eps])
-  have b := g.sample p q (v := 0.01) (by norm_num) (by norm_num)
+  have q := g.scales p (by norm_num [eps])
+  have a := q.sample p p (by norm_num [eps])
+  have b := q.sample p (v := 0.01) (by norm_num) (by norm_num)
   rw [base0,base2,← g.exact.1]
   constructor
   · obtain ⟨x,h,_⟩ := bounded_mass (g := fun i => t.p i*empty i) t.mass
@@ -70,7 +70,7 @@ def margin (m : ℕ) (a c R d z : ℝ) :=
   (1-z)*(base0 m a c - cost m R d eps) + z*(base2 m a c - cost m R d 1)
 
 lemma probe_front {r d z : ℝ} {b : Weights}
-    (l : AtRow m s y b) (h : AtRow m r d t) (q : r*grow ≤ 0.25)
+    (l : AtRow m s y b) (h : AtRow m r d t) (q : Scales m r d t grow)
     (p : 0 ≤ z) (u : z ≤ 1) (w : 0 < margin m s y r d z) : FrontPositive b t z := by
   obtain ⟨⟨a,A,la⟩,⟨c,C,lc⟩⟩ := l.first
   obtain ⟨x,X,bx⟩ := h.charge_bound q (v := eps) (by norm_num [eps]) (by norm_num [eps])

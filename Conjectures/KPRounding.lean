@@ -62,13 +62,10 @@ lemma enclosure {v w : ℕ → ℕ} (cap : ∀ j, v j ≤ 8^(j+1)) (same : ∀ j
   norm_num only [scale,Nat.cast_pow,Nat.cast_ofNat] at e ⊢
   constructor <;> linarith [r.1,r.2,e.1,e.2]
 
-lemma unrestricted : Unbounded forest groups :=
-  ⟨forest_start,(canonical 0).b0 0,fun j _ => forest_eq j, fun j _ => groups_eq j⟩
-
 lemma packed_groups (j : ℕ) (hj : j < 56) : groups j = coeff bInf j :=
-  (unrestricted.unique certifiedInf j (by unfold N; omega)).2
+  (unrestricted.unique certifiedInf j (by change j ≤ 89; omega)).2
 
 lemma packed_tail (j : ℕ) (hj : j < 56) : KPLower.tail forest j = coeff fInf (j+1) :=
-  (unrestricted.unique certifiedInf (j+1) (by unfold N; omega)).1
+  (unrestricted.unique certifiedInf (j+1) (by change j+1 ≤ 89; omega)).1
 
 end KimPark.Sharp.Grid

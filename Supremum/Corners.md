@@ -1,8 +1,8 @@
 # Alternative endpoint calculation for finite palettes
 
-This note gives an alternative argument for [the hypothesis of `sharp_of_finite_tests`](Conclusion.lean). It uses the two nested multiset constructions in [Kim and Park, Sections 3 and 4](https://arxiv.org/abs/2612.15972v1). Their limiting ratio motivates the candidate. A uniform strict upper bound requires a separate argument for every pair of indices.
+This note gives an alternative argument for [the hypothesis of `strict_of_finite_tests`](Conclusion.lean). It uses the two nested multiset constructions in [Kim and Park, Sections 3 and 4](https://arxiv.org/abs/2612.15972v1). Their limiting ratio motivates the candidate. A uniform strict upper bound requires a separate argument for every pair of indices.
 
-**Relation to the Lean proof.** Run `python3 verify_corners.py` from the repository root to reproduce this ten-box calculation using radial derivatives. The [formal proof](Enclosures.md) establishes the same endpoint conditions by secant inequalities and nine boxes. It does not rely on the results of this script. Both arguments use [positive rows](../Conjectures/KPExpansion.lean) and [uniqueness](../Conjectures/KPUniqueWeights.lean).
+**Relation to the Lean proof.** Run `python3 verify_corners.py` from the repository root to reproduce this ten-box calculation using radial derivatives. The [formal proof](Enclosures.md) establishes the same endpoint conditions by secant inequalities and nine boxes. It does not rely on the results of this script. Both arguments use [positive rows](../Conjectures/KPExpansion.lean) and [rescaling](../Conjectures/KPSamples.lean).
 
 ## 1. Positive rows
 
@@ -21,7 +21,7 @@ $$
  \Phi(s,a)=U(s)+s B_m(X,s).
 $$
 
-Differentiating in $u$ gives exactly the finite [block recurrence](../Conjectures/KPBlockDerivative.lean). Its coefficients in $s,X$ are nonnegative. Here $s=r e^x$ in the Lean definition `Phi m r x a`. Let $c_{nj}$ be the coefficient of $s^{n+1}X^j$ in $\Phi$. Since $0\le j\le m$, the array $p_{nj}=c_{nj}s^{n+1}e^{ja}$ has finite moments through order four and total mass $\Phi(s,a)$. At $s=R=1.018r$ and $a=\eta$, multiplying by $e^{(n+1)u+jv}$ and summing gives $\Phi(Re^u,\eta+v)$ for $u,v<0$. These are the terms required by `Generates` in logarithmic coordinates. Denote the rows at $(r,\eta)$ and $(R,\eta)$ by $b$ and $t$. Termwise rescaling gives `Along b t 0`. This is the unique such pair with $j\le m$. Indeed, setting $u=(m+1)\log z$ and $v=\log z$ for $0<z<1$ gives a one-variable expansion in distinct powers $(m+1)(n+1)+j$. The Lean proof recovers each coefficient by continuity at zero after removing the lower powers. The moments are then unique by uniqueness of the sum. Consequently the formulas below apply to every supported outer row and its corresponding inner row.
+Differentiating in $u$ gives exactly the finite [block recurrence](../Conjectures/KPBlockDerivative.lean). Its coefficients in $s,X$ are nonnegative. Here $s=r e^x$ in the Lean definition `Phi m r x a`. Let $c_{nj}$ be the coefficient of $s^{n+1}X^j$ in $\Phi$. Since $0\le j\le m$, the array $p_{nj}=c_{nj}s^{n+1}e^{ja}$ has finite moments through order four and total mass $\Phi(s,a)$. At $s=R=1.018r$ and $a=\eta$, multiplying by $e^{(n+1)u+jv}$ and summing gives $\Phi(Re^u,\eta+v)$ for $u,v<0$. These are the terms required by `Generates` in logarithmic coordinates. Denote the rows at $(r,\eta)$ and $(R,\eta)$ by $b$ and $t$. Termwise rescaling gives `Along b t 0`. The formal proof constructs all the rows in a rectangle by restricting a single expansion. Their coefficientwise ordering follows directly from those restrictions.
 
 Write $D_i=\partial_a^i\Phi$, $L_i=sX^i B_{m-i}$, setting $B_j=0$ for negative indices. Differentiating with respect to $X$ removes a group. Consequently
 
@@ -45,7 +45,7 @@ $$
 
 By convexity the tangent at $c$ bounds $H(b',\cdot)$ from below. The last inequality therefore gives strict positivity on the right side. Among the points in the box with $H\le0$, choose one with largest radius $r$. It exists by [compactness](../Conjectures/KPBoxMinimum.lean) and lies strictly to the left of $b'$. If $H(r,y)<0$ at any height in the interval, continuity would allow a slightly larger radius. Hence the minimum at $r$ is zero. By [monotonicity of the slope](../Conjectures/KPStationary.lean) the endpoint derivatives have opposite strict signs, so the minimizing height $\eta$ lies in $(c,d)$. This gives $\Phi(r,\eta)=\eta$ and $D_1(r,\eta)=1$ as proved in [`BoxTests.critical`](../Conjectures/KPBoxTests.lean).
 
-To cover the whole box, use the three rows called $B,L,T$ in [`Opposite`](../Conjectures/KPFiniteTests.lean). They are evaluated at $(a,c)$, $(1.018a,c)$ and $(1.018b',d)$ respectively. Each weight increases weakly in both coordinates, as [proved by rescaling](../Conjectures/KPRowOrder.lean). For example, the test for the third moment compares an upper bound at $(1.018b',d)$ with $3.53$ times a lower bound at $(a,c)$.
+To cover the whole box, use the three rows called $B,L,T$ in [`FiniteTests`](../Conjectures/KPFiniteTests.lean). They are evaluated at $(a,c)$, $(1.018a,c)$ and $(1.018b',d)$ respectively. Each weight increases weakly in both coordinates, as [proved by rescaling](../Conjectures/KPSamples.lean). For example, the test for the third moment compares an upper bound at $(1.018b',d)$ with $3.53$ times a lower bound at $(a,c)$.
 
 ## 3. Bounds uniform in the palette
 
@@ -58,7 +58,7 @@ $$
 
 For $X\ge1$ the factors $P_j$ increase to $\exp(X-1)$. This justifies using $B_{12-i}$ for the lower bound on $B_{m-i}$, and $\exp(X-1+S)$ for the upper bound. The upper bound on $\dot B_{m-i}$ is $\exp(X-1+S)\dot S$. All terms are nonnegative. The special argument $X=0$ is treated separately below.
 
-The tests for mass, slope and moments two through four are the corresponding inequalities in [`Opposite`](../Conjectures/KPFiniteTests.lean). For the two moments involving $n$ use
+The tests for mass, slope and moments two through four are the corresponding inequalities in [`FiniteTests`](../Conjectures/KPFiniteTests.lean). For the two moments involving $n$ use
 
 $$
  \sum n p_{nj}=\dot U-U+s\dot B_m,\qquad

@@ -25,11 +25,11 @@ import Conjectures.KPEvaluation
 #check KimPark.Sharp.supremum_bounds
 #check KimPark.Sharp.lower_at_radius
 #check KimPark.Sharp.CornerData.moments
-#check KimPark.Sharp.positive_rows
-#check KimPark.Sharp.unique_weights
-#check KimPark.Sharp.CornerTests.data
-#check KimPark.Sharp.BoxTests.corner_tests
-#check KimPark.Sharp.FiniteTests.box
+#check KimPark.Sharp.Cert.exists_row
+#check KimPark.Sharp.Cert.outer_sample
+#check KimPark.Sharp.Cert.AtRow.smaller
+#check KimPark.Sharp.BoxTests.critical
+#check KimPark.Sharp.FiniteTests.corners
 #check KimPark.Sharp.Cert.block_tail
 #check KimPark.Sharp.Cert.PointTests.tests
 #check KimPark.Sharp.Cert.evaluate

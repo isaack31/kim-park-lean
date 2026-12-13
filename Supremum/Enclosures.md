@@ -10,14 +10,14 @@ $$
 L_1,\qquad L_1+L_2,\qquad L_1+3L_2+L_3,\qquad L_1+7L_2+6L_3+L_4.
 $$
 
-At every test point the radius is positive and at most $1/4$. For $0<v\le1$ and $0<sq\le1/4$, [rescaling and uniqueness](../Conjectures/KPSamples.lean) give
+At every test point the radius is positive and at most $1/4$. For $0<v\le1$ and each sampled factor $q$, [rescaling](../Conjectures/KPSamples.lean) gives
 
 $$
 H_k(q,v)=\frac{D_k(sq,y+\log v)}q
         =\sum_{n,j}p_{nj}q^n v^j j^k.
 $$
 
-When $q>1$, start at the larger radius and rescale back. This keeps both expansions in their domains.
+The largest evaluation has radius $1.01\cdot1.018b$ and height $d$, where $b$ and $d$ are the right and top coordinates of the box. Start there and shrink by $1/1.01$. The resulting identity gives the probe at $q=1.01$ by multiplication. All other probes have $q\le1$ and follow by direct restriction.
 
 ## Radial estimates and the signed term
 
@@ -71,6 +71,6 @@ For $m\ge11$, each of $B_{m-k}$, $0\le k\le4$, is enclosed using the indices fro
 * [The input prefixes](BoxBridge.lean) are extracted from the proofs of the counting recurrences through order 1451. Each test uses 56 coefficients of each series.
 * [The integer grid](../Conjectures/KPShortGrid.lean) has spacing $10^{-15}$. In the cycle sum the powers have exponents $(k+2)(j+1)$ for $0\le k<25$ and $0\le j<56$. If $(2k+1)(j+1)\ge50$, the summand is at most $2^{-50}<10^{-15}$ by the count bound. Both this omission and rounding down a retained summand cost at most one grid unit. The total allowance including infinite tails is 57 units per level and 1430 for the cycle sum.
 * [Newton inequalities](../Conjectures/KPRowTable.lean) check integer bounds at each capacity using positivity of the original recurrence. [The five selected blocks](../Conjectures/KPBlockSlots.lean) give the moment enclosures via [evaluate](../Conjectures/KPEvaluation.lean). The large-palette error allowance is 500000 grid units.
-* [The generator](boxes.py) proposes the tables and inequalities. Lean checks the exponential bounds, all integer comparisons and every implication. [The final audit](Sharp.lean) rejects any transitive axiom outside `propext`, `Classical.choice` and `Quot.sound`.
+* [The generator](boxes.py) supplies coordinates and tables. [One proof](BoxProof.lean) applies to all rectangles. It uses [Taylor bounds](../Conjectures/KPInterval.lean) on the two exponentials, checks all twelve evaluations against the input prefixes and transfers the rational comparisons to the real inequalities. [The final audit](Sharp.lean) rejects any transitive axiom outside `propext`, `Classical.choice` and `Quot.sound`.
 
 Run `python3 Supremum/check.py` from the repository root. The generated inputs under `tmp/sup` can be inspected after the run. The theorem statements and proofs combining all palettes are in [Sharp.lean](Sharp.lean).

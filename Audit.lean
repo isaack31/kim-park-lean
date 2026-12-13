@@ -20,9 +20,9 @@ run_cmd do
     ``KimPark.Sharp.MomentData.realData, ``KimPark.Sharp.certified_point,
     ``KimPark.Sharp.certified_unrestricted, ``KimPark.Sharp.supremum_bounds,
     ``KimPark.Sharp.lower_at_radius, ``KimPark.Sharp.CornerData.moments,
-    ``KimPark.Sharp.positive_rows, ``KimPark.Sharp.unique_weights,
-    ``KimPark.Sharp.CornerTests.data, ``KimPark.Sharp.BoxTests.corner_tests,
-    ``KimPark.Sharp.FiniteTests.box, ``KimPark.Sharp.Cert.block_tail,
+    ``KimPark.Sharp.Cert.exists_row, ``KimPark.Sharp.Cert.outer_sample,
+    ``KimPark.Sharp.Cert.AtRow.smaller, ``KimPark.Sharp.BoxTests.critical,
+    ``KimPark.Sharp.FiniteTests.corners, ``KimPark.Sharp.Cert.block_tail,
     ``KimPark.Sharp.Cert.PointTests.tests, ``KimPark.Sharp.Cert.evaluate] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
@@ -40,10 +40,10 @@ run_cmd do
 #print axioms KimPark.Sharp.supremum_bounds
 #print axioms KimPark.Sharp.lower_at_radius
 #print axioms KimPark.Sharp.CornerData.moments
-#print axioms KimPark.Sharp.positive_rows
-#print axioms KimPark.Sharp.unique_weights
-#print axioms KimPark.Sharp.BoxTests.corner_tests
-#print axioms KimPark.Sharp.FiniteTests.box
+#print axioms KimPark.Sharp.Cert.exists_row
+#print axioms KimPark.Sharp.Cert.outer_sample
+#print axioms KimPark.Sharp.BoxTests.critical
+#print axioms KimPark.Sharp.FiniteTests.corners
 #print axioms KimPark.Sharp.Cert.block_tail
 #print axioms KimPark.Sharp.Cert.PointTests.tests
 #print axioms KimPark.Sharp.Cert.evaluate

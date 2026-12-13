@@ -6,52 +6,33 @@ box. The four side tests use only values and slopes at explicit points.
 No critical parameter or continuum of intermediate arguments is needed. -/
 noncomputable section
 namespace KimPark.Sharp
-open Real Set
+open Real Set Cert
 set_option maxHeartbeats 1500000
 
-/-- B is the lower inner row. L and T are the lower and upper outer rows. -/
-structure Opposite (B L T : Weights) (c : ℝ) : Prop where
-  mass : T.M ≤ c+0.77*0.018
-  slope : T.d₁ ≤ 1+1.11*0.018
-  lower : 2.43 ≤ B.d₂
-  upper : T.d₂ ≤ 3
-  third : T.d₃ ≤ 3.53*B.d₂
-  fourth : T.d₄ ≤ 16*B.d₂
-  radial : ∃ W, HasSum (fun i => T.p i*i.1) W ∧ W ≤ 0.16
-  mixed : ∃ V, HasSum (fun i => T.p i*i.2*i.1) V ∧ V ≤ 0.14
-  square : ∃ l, HasSum (fun i => if i.1 = 0 then L.p i*(i.2:ℝ)^2 else 0) l ∧
-    0.957*T.d₂ ≤ l
-  pair : ∃ l, HasSum (fun i => B.p i * firstTwo i) l ∧ 0.205 ≤ l
-  frontLo : FrontPositive B T 0.25
-  frontHi : FrontPositive B T 1
-
-structure FiniteTests (m : ℕ) (a b c d : ℝ) : Prop where
-  positive : 0 < a
-  order : a < b
-  small : b ≤ 0.243
-  low : 0.59 ≤ c
-  heights : c < d
-  high : d ≤ 0.622
+/-- The needed estimates compare the lower inner and outer rows B,L
+to the upper outer row T and its radial extension by a factor 1.01. -/
+structure FiniteTests (m : ℕ) (a b c d : ℝ) : Prop extends BoxTests m a b c d where
   floor : 0.25 ≤ exp (-0.65-d)
-  left : defect m a c < 0
-  tangent : 0 < defect m b c + (d-c)*min 0 (gradient m b c)
-  lower_side : gradient m b c < 0
-  upper_side : 0 < gradient m a d
-  estimates : ∀ B L T : Weights,
-    Supported m a c L → Along B L 0 → Supported m b d T → Opposite B L T c
+  estimates : ∀ B L T : Weights, AtRow m a c B → AtRow m (a*1.018) c L →
+    AtRow m (b*1.018) d T → Scales m (b*1.018) d T grow →
+    (∀ i, L.p i ≤ T.p i) → EndpointBounds B T c L 0.25
 
-theorem FiniteTests.box {m : ℕ} {a b c d : ℝ} (h : FiniteTests m a b c d) :
-    BoxTests m a b c d := by
-  refine ⟨h.positive,h.order,h.small,h.low,h.heights,h.high,h.left,h.tangent,
-    h.lower_side,h.upper_side,?_⟩
-  intro r hr η hη u v g z cap
-  obtain ⟨B,L,l,base,lcap⟩ := positive_rows m h.positive.le (h.order.le.trans h.small) c
-  obtain ⟨_,T,t,_,tcap⟩ := positive_rows m (h.positive.trans h.order).le h.small d
-  have cmp := h.estimates B L T ⟨l,lcap⟩ base ⟨t,tcap⟩
-  have s : Supported m r η v := ⟨g,cap⟩
-  have vlow := Supported.mono (show Supported m a c L from ⟨l,lcap⟩) s h.positive hr.1 hη.1
-  have vhi := s.mono (show Supported m b d T from ⟨t,tcap⟩)
-    (h.positive.trans_le hr.1) hr.2 hη.2
+theorem FiniteTests.corners {m : ℕ} {a b c d : ℝ} (h : FiniteTests m a b c d) :
+    ∃ r η, CornerData m r η := by
+  obtain ⟨r,hr,η,hη,f,g⟩ := h.toBoxTests.critical
+  have p := h.positive.trans_le hr.1
+  have q := hr.2.trans h.small
+  obtain ⟨T,t,ext⟩ := outer_sample (y := d) m
+    (show 0 < b*1.018 by linarith [h.positive,h.order]) (by unfold grow; linarith [h.small])
+  obtain ⟨v,vrow,vhi⟩ := t.smaller (show 0 < r*1.018 by positivity) (by linarith [hr.2]) hη.2
+  obtain ⟨L,l,vlow⟩ := vrow.smaller (show 0 < a*1.018 by linarith [h.positive])
+    (by linarith [hr.1]) hη.1
+  obtain ⟨u,urow,z⟩ := vrow.inner p
+  obtain ⟨B,brow,base⟩ := l.inner h.positive
+  have e := urow.gen.values p q
+  refine ⟨r,η,p,by linarith,h.low.trans hη.1,hη.2.trans h.high,u,v,vrow.outer,?_,z,
+    sub_eq_zero.mp (e.1.symm.trans f),sub_eq_zero.mp (e.2.symm.trans g)⟩
+  have cmp := h.estimates B L T brow l t ext (fun i => (vlow i).trans (vhi i))
   have ulow (i : Idx) : B.p i ≤ u.p i := by
     rw [base i,z i]
     exact mul_le_mul_of_nonneg_right (vlow i) (exp_pos _).le

@@ -1,5 +1,4 @@
 import Conjectures.KPMarking
-import Conjectures.KPSamples
 
 /-! Recover the four moments of a supported row by repeated
 differentiation along a vertical line. -/
@@ -62,10 +61,10 @@ lemma AtRow.exact (g : AtRow m s y t) :
 
 def probe (m : ℕ) (s y q v : ℝ) (k : ℕ) := val m (s*q) (y+log v) k / q
 
-lemma AtRow.probe_sum (g : AtRow m s y t) {q v : ℝ} {k : ℕ}
-    (pq : 0 < q) (hq : s*q ≤ 0.25) (pv : 0 < v) (hv : v ≤ 1) (hk : k ≤ 4) :
+lemma Scales.probe_sum {q v : ℝ} {k : ℕ}
+    (hq : Scales m s y t q) (pq : 0 < q) (pv : 0 < v) (hv : v ≤ 1) (hk : k ≤ 4) :
     HasSum (fun i => t.p i*q^i.1*v^i.2*(i.2:ℝ)^k) (probe m s y q v k) := by
-  obtain ⟨e,l,a⟩ := g.scale pq hq
+  obtain ⟨e,l,a⟩ := hq
   obtain ⟨b,r,z⟩ := l.shrink (q := 1) one_pos le_rfl pv hv
   rw [mul_one] at r
   apply ((r.moment hk).div_const q).congr_fun
