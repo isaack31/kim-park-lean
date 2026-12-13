@@ -51,26 +51,26 @@ immediately. See the [proof of the stronger theorem](https://github.com/isaack31
   `Tree*.lean` justifies evaluating the sums by splitting the rows in
   halves. `GrowthBridge.lean` transfers the comparisons to the quotients
   and evaluates the two exceptional increments exactly.
-* `GrowthTail.lean` gives the increment, the coefficient lower bound and
-  convergence estimate together from order 2200. `GrowthCut.lean` uses
-  the common branch data from `Conjectures/KPReconstruct.lean`.
-  `GrowthBase.lean` and `GrowthBeta.lean` bound the mass and the first
-  two moments directly on the cut. `GrowthAverage.lean` and `GrowthDet.lean`
-  integrate the quadratic inequality from `Increment.lean`. `GrowthTrace.lean`
-  controls the contour errors in both consecutive coefficients.
 * `GrowthBand.lean` and `GrowthBox.lean` use one additional sample in
   each of the nine critical point boxes. The generated module `GBands`
-  checks the samples. `GrowthLip.lean` narrows the jump bounds and
-  `GrowthCovariance.lean` estimates the determinant in both directions.
-  `GrowthTransfer.lean` gives the strict bounds from order 2200 onwards.
+  checks the samples. `GrowthLip.lean` bounds the two jumps on the cut.
+* `GrowthBase.lean` and `GrowthBeta.lean` bound the mass and the first
+  two moments of the weight. `GrowthDet.lean` orders the moments of the
+  two densities. `GrowthCovariance.lean` bounds their determinant.
+* `GrowthCut.lean` and `GrowthTrace.lean` bound the contour errors.
+  `GrowthTransfer.lean` transfers the determinant estimate to consecutive
+  ratios. `GrowthTail.lean` applies this single argument to prove the
+  optimal increment bounds, a coefficient lower bound and convergence
+  from order 2200 onwards. `Increment.lean` also proves the general
+  probability estimates used in the paper.
 * `GrowthApproach.lean` identifies the finite limit and the true radius
   of convergence. `GrowthLimit.lean` bounds the remaining gap by
   telescoping and identifies the supremum of the unrestricted ratios.
 
-The final audit fails if any of the checked theorems uses an axiom
-outside `propext`, `Classical.choice` and `Quot.sound`. Python generates modules for the
-individual palettes. The kernel checks the resulting proofs independently
-of both the generators and the C++ program.
+The final audit in `GrowthComplete.lean` checks all 16 theorems and fails
+if any of them depends on an axiom outside `propext`, `Classical.choice`
+and `Quot.sound`. The kernel checks the proofs independently of the Python
+generators and the C++ program.
 
 ## Independent arithmetic checks for the paper
 

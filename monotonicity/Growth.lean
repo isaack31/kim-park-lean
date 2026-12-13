@@ -1,6 +1,5 @@
-import GrowthTransfer
+import GrowthTail
 import GrowthFinite
-import Lean.Util.CollectAxioms
 
 /-! Strict growth of the Kim–Park ratios for every order starting at two.
 All quantities are the original quotient counts. No external certificates,
@@ -9,15 +8,16 @@ noncomputable section
 namespace KimPark.Increment
 open Set KimPark.Sharp
 
-/-- The overlap at order 2200 uses the same indexing in both proofs. -/
+/-- At the shared endpoint either proof applies. -/
+private theorem all_cases (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) : KPGrowthWide.Growth m n :=
+  (le_total n 2200).elim (finite_cases m n hm hn) (fun h => Or.inr (analytic_strict m n hm h))
+
+/-- Both bounds are attained and each has a unique extremizer. -/
 theorem sharp_growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) :
     let D := (n:ℝ)^2 * ((ratio m (n+1):ℝ) - (ratio m n:ℝ))
     25/42 ≤ D ∧ D ≤ 480/133 ∧
-    (D = 25/42 ↔ m = 4 ∧ n = 5) ∧ (D = 480/133 ↔ m = 4 ∧ n = 6) := by
-  apply classify
-  rcases le_total n 2200 with hi|lo
-  · exact finite_cases m n hm hn hi
-  · exact Or.inr (analytic_strict m n hm lo)
+    (D = 25/42 ↔ m = 4 ∧ n = 5) ∧ (D = 480/133 ↔ m = 4 ∧ n = 6) :=
+  classify (all_cases m n hm hn)
 
 theorem growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) :
     1/100 < (n:ℝ)^2 * ((ratio m (n+1):ℝ) - (ratio m n:ℝ)) ∧
@@ -65,19 +65,15 @@ Neither extremum persists in the unrestricted model. -/
 theorem unrestricted_sharp_growth (n : ℕ) (hn : 2 ≤ n) :
     25/42 < (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) ∧
       (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) < 480/133 := by
-  have h := sharp_growth (n+3) n (by omega) hn
-  dsimp only at h
-  rw [stabilize (m := n+3) (n := n+1) (by omega) (by omega),
+  have h := (all_cases (n+3) n (by omega) hn).resolve_left (by omega)
+  unfold KPGrowthWide.changeAt at h
+  rwa [stabilize (m := n+3) (n := n+1) (by omega) (by omega),
     stabilize (m := n+3) (n := n) (by omega) (by omega)] at h
-  obtain ⟨hl,hu,el,eu⟩ := h
-  exact ⟨hl.lt_of_ne (fun e => by have := el.mp e.symm; omega),
-    hu.lt_of_ne (fun e => by have := eu.mp e; omega)⟩
 
 theorem unrestricted_growth (n : ℕ) (hn : 2 ≤ n) :
     1/100 < (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) ∧
-      (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) < 20 := by
-  obtain ⟨l,u⟩ := unrestricted_sharp_growth n hn
-  exact ⟨lt_trans (by norm_num) l,lt_trans u (by norm_num)⟩
+      (n:ℝ)^2 * (unrestrictedRatio (n+1) - unrestrictedRatio n) < 20 :=
+  paper_increment (unrestricted_sharp_growth n hn)
 
 theorem unrestricted_strict_growth : StrictMonoOn unrestrictedRatio (Ici 2) :=
   strict_of_growth unrestricted_growth
@@ -89,24 +85,3 @@ theorem unrestricted_initial : unrestrictedRatio 1 = 1 ∧ unrestrictedRatio 2 =
   norm_num
 
 end KimPark.Increment
-
-open Lean in
-run_cmd do
-  for name in [``KimPark.Increment.sharp_growth, ``KimPark.Increment.unrestricted_sharp_growth,
-               ``KimPark.Increment.analytic_strict, ``KimPark.Increment.finite_growth, ``KimPark.Increment.analytic_growth,
-               ``KimPark.Increment.growth, ``KimPark.Increment.initial,
-               ``KimPark.Increment.strict_growth, ``KimPark.Increment.unrestricted_initial,
-               ``KimPark.Increment.unrestricted_growth,
-               ``KimPark.Increment.unrestricted_strict_growth] do
-    let used ← collectAxioms name
-    for ax in used do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {name}"
-    logInfo m!"{name} : {used}"
-
-#print axioms KimPark.Increment.sharp_growth
-#print axioms KimPark.Increment.unrestricted_sharp_growth
-#print axioms KimPark.Increment.growth
-#print axioms KimPark.Increment.strict_growth
-#print axioms KimPark.Increment.unrestricted_growth
-#print axioms KimPark.Increment.unrestricted_strict_growth

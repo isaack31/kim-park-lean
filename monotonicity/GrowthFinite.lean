@@ -1,6 +1,5 @@
 import GMix
 import GrowthBridge
-import GW0
 import GW3
 import GW4
 import GW5
@@ -16,11 +15,9 @@ import GW14
 import GW15
 import GW16
 import GW17
-import GW18
 
 /-! Exact comparisons for 2 ≤ n ≤ 2200. Fifteen single palettes and a
 single mixed comparison cover all finite m ≥ 3. -/
-
 
 namespace KimPark.Increment
 open KPGrowthWide
@@ -30,21 +27,21 @@ theorem finite_cases (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) (hu : n ≤ 2200)
   by_cases h : 18 ≤ m
   · exact mixedInc rows0 rows18 testedMixed m n h hn hu
   interval_cases m
-  · exact finiteInc rows3 (by decide) (by decide) inc3 n hn hu
-  · exact finiteInc rows4 (by decide) (by decide) inc4 n hn hu
-  · exact finiteInc rows5 (by decide) (by decide) inc5 n hn hu
-  · exact finiteInc rows6 (by decide) (by decide) inc6 n hn hu
-  · exact finiteInc rows7 (by decide) (by decide) inc7 n hn hu
-  · exact finiteInc rows8 (by decide) (by decide) inc8 n hn hu
-  · exact finiteInc rows9 (by decide) (by decide) inc9 n hn hu
-  · exact finiteInc rows10 (by decide) (by decide) inc10 n hn hu
-  · exact finiteInc rows11 (by decide) (by decide) inc11 n hn hu
-  · exact finiteInc rows12 (by decide) (by decide) inc12 n hn hu
-  · exact finiteInc rows13 (by decide) (by decide) inc13 n hn hu
-  · exact finiteInc rows14 (by decide) (by decide) inc14 n hn hu
-  · exact finiteInc rows15 (by decide) (by decide) inc15 n hn hu
-  · exact finiteInc rows16 (by decide) (by decide) inc16 n hn hu
-  · exact finiteInc rows17 (by decide) (by decide) inc17 n hn hu
+  · exact finiteInc tested3 n hn hu
+  · exact finiteInc tested4 n hn hu
+  · exact finiteInc tested5 n hn hu
+  · exact finiteInc tested6 n hn hu
+  · exact finiteInc tested7 n hn hu
+  · exact finiteInc tested8 n hn hu
+  · exact finiteInc tested9 n hn hu
+  · exact finiteInc tested10 n hn hu
+  · exact finiteInc tested11 n hn hu
+  · exact finiteInc tested12 n hn hu
+  · exact finiteInc tested13 n hn hu
+  · exact finiteInc tested14 n hn hu
+  · exact finiteInc tested15 n hn hu
+  · exact finiteInc tested16 n hn hu
+  · exact finiteInc tested17 n hn hu
 
 theorem classify {m n : ℕ} (h : Growth m n) :
     25/42 ≤ changeAt m n ∧ changeAt m n ≤ 480/133 ∧
@@ -63,5 +60,4 @@ theorem finite_growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) (hu : n ≤ 2200
   obtain ⟨hl,hu',_⟩ := classify (finite_cases m n hm hn hu)
   exact ⟨lt_of_lt_of_le (by norm_num) hl,lt_of_le_of_lt hu' (by norm_num)⟩
 
-#print axioms finite_growth
 end KimPark.Increment

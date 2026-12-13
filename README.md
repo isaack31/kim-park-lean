@@ -12,7 +12,7 @@ $$
 \frac{25}{42} \le n^2\bigl(q_m(n+1)-q_m(n)\bigr) \le \frac{480}{133} \qquad (n\ge 2).
 $$
 
-**The minimum occurs only at $(m,n)=(4,5)$ and the maximum only at $(4,6)$.** Both inequalities are strict in the unrestricted model. The [Lean theorem](monotonicity/Growth.lean#L13) and [proof of the optimal bounds](monotonicity/SharpIncrements.md) strengthen the increment estimates $1/100$ and $20$ in the PDF.
+**The minimum occurs only at $(m,n)=(4,5)$ and the maximum only at $(4,6)$.** Both inequalities are strict in the unrestricted model. The [Lean theorem](monotonicity/Growth.lean#L16) and [proof of the optimal bounds](monotonicity/SharpIncrements.md) strengthen the increment estimates $1/100$ and $20$ in the PDF.
 
 The [complete Lean proof of Theorem 1](monotonicity/GrowthComplete.lean) starts from the original quotient counts. It also identifies the limit $C_m=1/(r_m F_m(r_m))$, proves $1/(100n)<C_m-q_m(n)<20/(n-1)$ for $n\ge 2$ and shows $C_m<C_\infty$ for every finite $m\ge 3$.
 

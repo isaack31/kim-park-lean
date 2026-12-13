@@ -13,11 +13,12 @@ def Bounds (m f b u c n : ℕ) : Prop :=
 
 private theorem quotient {m f b u c j : ℕ} (h : Bounds m f b u c j)
     (pos : 0 < coeff f j) :
+    0 < (coeff f j : ℝ) ∧ 0 < (coeff u j : ℝ) ∧
     (coeff b j : ℝ) / coeff u j ≤ (KimPark.ratio m (j+1) : ℝ) ∧
     (KimPark.ratio m (j+1) : ℝ) ≤ (coeff c j : ℝ) / coeff f j := by
   rw [realRatio]
   obtain ⟨a,d,e,g⟩ := h
-  constructor
+  refine ⟨by exact_mod_cast pos, by exact_mod_cast pos.trans_le (a.trans d), ?_, ?_⟩
   · exact div_le_div₀ (by positivity) (by exact_mod_cast e)
       (by exact_mod_cast pos.trans_le a) (by exact_mod_cast d)
   · exact div_le_div₀ (by positivity) (by exact_mod_cast g)
@@ -53,15 +54,9 @@ private theorem fromBounds {m r f b u c n : ℕ} (palette : r = 4 → m = 4) (hn
   · exact Or.inl ⟨palette eq,h⟩
   right
   unfold changeAt
-  have rp := quotient (bounds (n-1) (by omega)) p
-  have rq := quotient (bounds n hu) q
+  obtain ⟨fp,gp,rp⟩ := quotient (bounds (n-1) (by omega)) p
+  obtain ⟨fq,gq,rq⟩ := quotient (bounds n hu) q
   rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at rp
-  have fp : (0:ℝ) < coeff f (n-1) := by exact_mod_cast p
-  have fq : (0:ℝ) < coeff f n := by exact_mod_cast q
-  have gp : (0:ℝ) < coeff u (n-1) := by
-    exact_mod_cast p.trans_le ((bounds _ (show n-1 ≤ N by omega)).1.trans (bounds _ (show n-1 ≤ N by omega)).2.1)
-  have gq : (0:ℝ) < coeff u n := by
-    exact_mod_cast q.trans_le ((bounds n hu).1.trans (bounds n hu).2.1)
   constructor
   · refine lt_of_lt_of_le ?_ (mul_le_mul_of_nonneg_left (sub_le_sub rq.1 rp.2) (sq_nonneg _))
     rw [div_sub_div _ _ gq.ne' fp.ne', ← mul_div_assoc,
@@ -76,12 +71,13 @@ private theorem fromBounds {m r f b u c n : ℕ} (palette : r = 4 → m = 4) (hn
       exact_mod_cast hi
     linarith only [e]
 
-theorem finiteInc {m f : ℕ} {b : ℕ → ℕ} (h : growth.FiniteRows m f b)
-    (lo : 1 ≤ m) (hi : m ≤ N) (test : increases m f (b m) f (b m))
-    (n : ℕ) (hn : 2 ≤ n) (hu : n ≤ N) : Growth m n := by
-  refine fromBounds (fun e => by omega) hn hu ?_ test
+theorem finiteInc {m f : ℕ} {b : ℕ → ℕ}
+    (tested : growth.FiniteRows m f b ∧ increases m f (b m) f (b m))
+    (n : ℕ) (hn : 2 ≤ n) (hu : n ≤ N)
+    (lo : 1 ≤ m := by decide) (hi : m ≤ N := by decide) : Growth m n := by
+  refine fromBounds id hn hu ?_ tested.2
   intro i hi'
-  obtain ⟨e,g⟩ := (canonical m).recurs.unique (certified h lo hi) i hi'
+  obtain ⟨e,g⟩ := (canonical m).recurs.unique (certified tested.1 lo hi) i hi'
   exact ⟨e.ge,e.le,(g _ le_rfl).ge,(g _ le_rfl).le⟩
 
 theorem mixedInc {f b u : ℕ} {g : ℕ → ℕ} (hinf : growth.UnrestrictedRows f b)

@@ -36,9 +36,6 @@ noncomputable def f{m} : Nat := kpRow! growth {m} 0
         else:
             source += f"""theorem tested{m} : growth.FiniteRows {m} f{m} b{m} ∧ increases {m} f{m} (b{m} {m}) f{m} (b{m} {m}) :=
   passes_spec (by decide +kernel)
-
-theorem rows{m} : growth.FiniteRows {m} f{m} b{m} := tested{m}.1
-theorem inc{m} : increases {m} f{m} (b{m} {m}) f{m} (b{m} {m}) := tested{m}.2
 #print axioms tested{m}
 """
     return source + "end KPGrowthWide\n"

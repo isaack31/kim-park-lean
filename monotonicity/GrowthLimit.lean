@@ -21,33 +21,25 @@ theorem gap_of_lub {q : ℕ → ℝ} {C : ℝ}
       (tendsto_atTop_isLUB (Set.monotoneOn_iff_monotone.mp up.monotoneOn) lub)
   let lo (n : ℕ) := q n + (1/100)/(n:ℝ)
   let hi (n : ℕ) := q n + 20/((n:ℝ)-1)
-  have lower : StrictMonoOn lo (Ici 2) := by
-    apply strictMonoOn_of_lt_succ ordConnected_Ici
-    intro n _ hn _
-    change 2 ≤ n at hn
-    have h : (2:ℝ) ≤ n := by exact_mod_cast hn
-    have p : 0 < (n:ℝ) := by linarith
-    have b : (1/100)/(n:ℝ) - (1/100)/((n:ℝ)+1) ≤ (1/100)/(n:ℝ)^2 := by
-      field_simp
-      linarith
-    have t := (div_lt_iff₀' (by positivity : 0 < (n:ℝ)^2)).2 (inc n hn).1
-    change lo n < lo (n+1)
-    simp only [lo, Nat.cast_add, Nat.cast_one]
-    linarith
-  have upper : StrictAntiOn hi (Ici 2) := by
-    apply strictAntiOn_of_succ_lt ordConnected_Ici
-    intro n _ hn _
-    change 2 ≤ n at hn
+  have step (n : ℕ) (hn : 2 ≤ n) : lo n < lo (n+1) ∧ hi (n+1) < hi n := by
     have h : (2:ℝ) ≤ n := by exact_mod_cast hn
     have p : 0 < (n:ℝ) := by linarith
     have r : 0 < (n:ℝ)-1 := by linarith
+    have a : (1/100)/(n:ℝ) - (1/100)/((n:ℝ)+1) ≤ (1/100)/(n:ℝ)^2 := by
+      field_simp
+      linarith
     have b : 20/(n:ℝ)^2 ≤ 20/((n:ℝ)-1) - 20/(n:ℝ) := by
       field_simp
       linarith
-    have t := (lt_div_iff₀' (by positivity : 0 < (n:ℝ)^2)).2 (inc n hn).2
-    change hi (n+1) < hi n
-    simp only [hi, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-    linarith
+    have sq := sq_pos_of_pos p
+    have l := (div_lt_iff₀' sq).mpr (inc n hn).1
+    have u := (lt_div_iff₀' sq).mpr (inc n hn).2
+    simp only [lo, hi, Nat.cast_succ, add_sub_cancel_right]
+    constructor <;> linarith
+  have lower : StrictMonoOn lo (Ici 2) :=
+    strictMonoOn_of_lt_succ ordConnected_Ici (fun n _ hn _ => (step n hn).1)
+  have upper : StrictAntiOn hi (Ici 2) :=
+    strictAntiOn_of_succ_lt ordConnected_Ici (fun n _ hn _ => (step n hn).2)
   have limLo : Tendsto lo atTop (𝓝 C) := by
     simpa only [add_zero] using lim.add (tendsto_const_div_atTop_nhds_zero_nat (1/100))
   have limHi : Tendsto hi atTop (𝓝 C) := by
@@ -58,22 +50,13 @@ theorem gap_of_lub {q : ℕ → ℝ} {C : ℝ}
   refine ⟨lim, ?_⟩
   intro n hn
   have hs : n+1 ∈ Ici 2 := le_trans hn (Nat.le_succ n)
-  constructor
-  · have step := lower hn hs (Nat.lt_succ_self n)
-    have tail : lo (n+1) ≤ C := by
-      exact (Set.monotoneOn_iff_monotone.mp lower.monotoneOn).ge_of_tendsto
-        ((tendsto_comp_val_Ici_atTop (a := 2)).mpr limLo) ⟨n+1,hs⟩
-    have t := step.trans_le tail
-    dsimp [lo] at t
-    rw [← div_div]
-    linarith
-  · have step := upper hn hs (Nat.lt_succ_self n)
-    have tail : C ≤ hi (n+1) := by
-      exact (Set.antitoneOn_iff_antitone.mp upper.antitoneOn).le_of_tendsto
-        ((tendsto_comp_val_Ici_atTop (a := 2)).mpr limHi) ⟨n+1,hs⟩
-    have t := tail.trans_lt step
-    dsimp [hi] at t
-    linarith
+  have a := (Set.monotoneOn_iff_monotone.mp lower.monotoneOn).ge_of_tendsto
+    ((tendsto_comp_val_Ici_atTop (a := 2)).mpr limLo) ⟨n+1,hs⟩
+  have b := (Set.antitoneOn_iff_antitone.mp upper.antitoneOn).le_of_tendsto
+    ((tendsto_comp_val_Ici_atTop (a := 2)).mpr limHi) ⟨n+1,hs⟩
+  rw [← div_div]
+  exact ⟨lt_sub_iff_add_lt'.mpr ((step n hn).1.trans_le a),
+    sub_lt_iff_lt_add'.mpr (b.trans_lt (step n hn).2)⟩
 
 /-- A bound for the unrestricted ratios from order two already bounds
 every coefficient of the unrestricted group series. -/
@@ -87,13 +70,9 @@ theorem unrestricted_lub :
   have ne : ratios.Nonempty := ⟨_,3,1,by decide,by decide,rfl⟩
   have pr : 0 < ρ := by linarith [b.left]
   have sm : HasSum (mass ρ) (1/(ρ*exp ξ)) := by
-    have h := u.trees.mul_right (1/ρ)
-    rw [exp_neg, show (exp ξ)⁻¹*(1/ρ) = 1/(ρ*exp ξ) by field_simp] at h
-    apply h.congr_fun
-    intro j
-    unfold mass
-    rw [pow_succ]
-    field_simp
+    rw [show 1/(ρ*exp ξ) = exp (-ξ)/ρ by rw [exp_neg]; field_simp]
+    simpa only [mass, pow_succ, ← mul_assoc, mul_div_cancel_right₀ _ pr.ne'] using
+      u.trees.div_const ρ
   rw [lub.csSup_eq ne, ← sm.tsum_eq]
   apply obstruction pr sm.summable
   intro j

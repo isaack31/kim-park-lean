@@ -1,5 +1,4 @@
 import GrowthBase
-import Increment
 
 /-! A normalized integral on the slit. Working with b and J directly
 keeps all integrands continuous, even at the zero of the weight. -/
@@ -65,20 +64,5 @@ lemma av_lower (hw : 0 < W) (hf : Reg f) (hg : Reg g) (c : ℝ)
   exact av_mono hw (continuousOn_const.mul hf) hg h
 
 end
-
-/-- Multiply the quadratic estimate by the weight before integration. -/
-theorem weighted_minorant {w x f g : ℝ} (c : ℝ)
-    (hw : 0 < w) (fl : 0.59*w ≤ f) (fh : f ≤ 0.86*w)
-    (gl : 0.34*x*f ≤ g) (gh : g ≤ 1.02*x*f) :
-    0.1275*(w*x^2) - (0.4012*c*(w*x) - 0.2006*c^2*w) ≤
-      g*x - c*g - (0.68*c)*(f*x - c*f) := by
-  have hf : 0 < f := by linarith
-  have h := minorant (x := x) (p := f/w) (d := g/f) c
-    ((le_div_iff₀ hw).mpr fl) ((div_le_iff₀ hw).mpr fh)
-    ((le_div_iff₀ hf).mpr gl) ((div_le_iff₀ hf).mpr gh)
-  have s := mul_le_mul_of_nonneg_left h hw.le
-  convert s using 1
-  · ring
-  · field_simp
 
 end KimPark.Increment

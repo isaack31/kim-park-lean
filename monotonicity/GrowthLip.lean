@@ -9,19 +9,6 @@ namespace KimPark.Increment
 open Real Set KimPark.Sharp
 set_option maxHeartbeats 2300000
 
-private lemma sine_fifth {x : ℝ} (p : 0 ≤ x) :
-    sin x ≤ x - x^3/6 + x^5/120 := by
-  rcases p.eq_or_lt with rfl|hp
-  · simp
-  have hd (t : ℝ) := (((hasDerivAt_id' t).sub (((hasDerivAt_id' t).pow 3).div_const 6)).add
-    (((hasDerivAt_id' t).pow 5).div_const 120)).sub (hasDerivAt_sin t)
-  obtain ⟨t,ht,eq⟩ := exists_hasDerivAt_eq_slope _ _ hp
-    (fun z _ => (hd z).continuousAt.continuousWithinAt) (fun z _ => hd z)
-  norm_num at eq
-  have hh : 0 ≤ (1-3*t^2/6+5*t^4/120)-cos t := by linarith only [cosine_deficit ht.1.le]
-  rw [eq_div_iff hp.ne'] at eq
-  linarith only [eq,mul_nonneg hh hp.le]
-
 private lemma sine_fourth {x : ℝ} (p : 0 ≤ x) :
     sin x ≤ x - x^3/6 + x^4/24 := by
   rcases le_total x 4 with h|h
@@ -76,43 +63,37 @@ private theorem lip_box {e s : Weights} {η a b δ l v : ℝ}
   obtain ⟨dl,ds,di,dm,de⟩ := d.estimates
   obtain ⟨_,_,u₂,u₃,u₄⟩ := moments_mono (d.mono h)
   obtain ⟨p₃,p₄,d₃⟩ := nonneg_moments e
+  have pos₂ : 0 < e.d₂ := lt_of_lt_of_le (by norm_num) l₂
   have m : s.M-a ≤ e.M-η := by
     linarith only [dm,mul_le_mul_of_nonneg_left slope h]
   have m' : e.M-η-0.0111*δ ≤ s.M-a := by
-    have pe : 0 ≤ e.d₁ := by linarith [di,mul_nonneg h (show 0 ≤ s.d₂ by
-      linarith only [ds,l₂,h₃,mul_le_mul_of_nonneg_right hh p₃])]
+    have pe := e.m1.nonneg (fun i => mul_nonneg (e.nonneg i) (Nat.cast_nonneg _))
     linarith only [de,mul_le_mul_of_nonneg_left (add_one_le_exp (-(η-a))) pe,
       mul_le_mul_of_nonneg_right cap h,mul_le_mul_of_nonneg_left hh p.le]
   have ds' : e.d₂-0.01*e.d₃ ≤ s.d₂ := by
     linarith only [ds,mul_le_mul_of_nonneg_right hh p₃]
-  have bs : b^2 ≤ 0.015 := by nlinarith
+  have bs : b^2 ≤ 0.015 := (pow_le_pow_left₀ pb.le hb 2).trans (by norm_num)
   have bl : l*δ ≤ b^2 := by
-    apply le_of_mul_le_mul_right _ (show 0 < e.d₂ by linarith)
+    apply le_of_mul_le_mul_right _ pos₂
     linarith only [band.massLo,m',cosh,mul_le_mul_of_nonneg_right u₂ (sq_nonneg b)]
   have bu : b^2 ≤ v*δ := by
     apply le_of_mul_le_mul_right _
-      (show 0 < e.d₂/2-0.005*e.d₃-0.000625*e.d₄ by linarith)
+      (show 0 < e.d₂/2-0.005*e.d₃-0.000625*e.d₄ by linarith only [h₃,h₄,pos₂])
     linarith only [band.massHi,m,cosl,mul_le_mul_of_nonneg_right ds' (sq_nonneg b),
       mul_le_mul_of_nonneg_right u₄ (pow_nonneg pb.le 4),
       mul_le_mul_of_nonneg_left bs (mul_nonneg p₄ (sq_nonneg b))]
   refine ⟨(mul_le_mul_of_nonneg_right band.left p.le).trans bl,
     bu.trans (mul_le_mul_of_nonneg_right band.right p.le),?_,?_⟩
-  · apply le_of_mul_le_mul_right _ (show 0 < e.d₂ by linarith)
+  · apply le_of_mul_le_mul_right _ pos₂
     linarith only [band.slopeLo,dl,sinh,mul_le_mul_of_nonneg_right u₃ (sq_nonneg b),
       mul_le_mul_of_nonneg_left bu p₃]
   · have c : e.d₃/6-e.d₄/150 ≤ s.d₃/6-s.d₄*b/24 := by
       linarith only [down_third d,mul_le_mul_of_nonneg_right hh p₄,
         mul_le_mul_of_nonneg_right u₄ pb.le,mul_le_mul_of_nonneg_left hb p₄]
-    apply le_of_mul_le_mul_right _ (show 0 < e.d₂-0.01*e.d₃ by linarith)
+    apply le_of_mul_le_mul_right _ (show 0 < e.d₂-0.01*e.d₃ by linarith only [h₃,pos₂])
     linarith only [band.slopeHi,di,sinl,mul_le_mul_of_nonneg_left ds' h,
       mul_le_mul_of_nonneg_right c (sq_nonneg b),
-      mul_le_mul_of_nonneg_left bl (show 0 ≤ e.d₃/6-e.d₄/150 by linarith)]
-
-structure FineJump (δ b J : ℝ) : Prop where
-  lo : 0.686*√δ ≤ b
-  hi : b ≤ 0.763*√δ
-  low : 0.69*u δ*b ≤ J
-  high : J ≤ 0.86*u δ*b
+      mul_le_mul_of_nonneg_left bl (show 0 ≤ e.d₃/6-e.d₄/150 by linarith only [d₃,h₄,pos₂])]
 
 private lemma jump_from_box {δ b h J : ℝ} (p : 0 < δ) (q : δ ≤ 0.018) (pb : 0 < b)
     (bl : 0.471*δ ≤ b^2) (bu : b^2 ≤ 0.582*δ) (hl : 0.08*δ ≤ h) (hu : h ≤ 0.20*δ)
@@ -136,9 +117,11 @@ private lemma jump_from_box {δ b h J : ℝ} (p : 0 < δ) (q : δ ≤ 0.018) (pb
       mul_le_mul_of_nonneg_left q p.le,p]
   have gu : (1+δ)*exp (-h) ≤ 1+0.921*δ := by
     linarith only [mul_le_mul_of_nonneg_left eu (show 0 ≤ 1+δ by linarith),sq_nonneg δ]
-  have ul : u δ ≤ δ := by unfold u; rw [div_le_iff₀ (by linarith)]; nlinarith
+  have ul : u δ ≤ δ := div_le_self p.le (le_add_of_nonneg_right p.le)
   have uu : δ ≤ 1.018*u δ := by
-    unfold u; rw [← mul_div_assoc,le_div_iff₀ (by linarith)]; nlinarith
+    unfold u
+    rw [← mul_div_assoc, le_div_iff₀ (by positivity), mul_comm δ]
+    exact mul_le_mul_of_nonneg_right (by linarith) p.le
   refine ⟨?_,?_,?_,?_⟩
   · nlinarith only [sq,p,bl,pb,nn]
   · nlinarith only [sq,p,bu,pb,nn]
@@ -177,10 +160,7 @@ theorem Profile.jump {m : ℕ} {r η C δ : ℝ} (pr : Profile m r η) (bounds :
   rw [eq] at band cap
   obtain ⟨s,down⟩ := down_exists e (sub_nonneg.mpr hy)
   have d := pr.data.series
-  have val := (along.down_gen hx.2 down hy gen).wave_sum d.positive.le d.small hw
-  have df : Differentiable ℂ (Phi m r w) :=
-    fun z => (Phi_analytic m d.positive.le d.small (upper_band hw) z).curry_right.differentiableAt
-  let a : Spectrum (Phi m r w) y.re 0 := ⟨s,val,vertical_sum s df val⟩
+  let a := (along.down_gen hx.2 down hy gen).spectrum d.positive.le d.small hw
   have slope := a.axisSlope (y := y) rfl rfl j.le
   have cos := a.axisDeficit (y := y) rfl rfl j.le
   rw [f] at slope cos

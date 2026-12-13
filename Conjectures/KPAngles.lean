@@ -37,6 +37,16 @@ lemma cosine_deficit {v : ℝ} (h : 0 ≤ v) : v^2/2 - v^4/24 ≤ 1 - cos v := b
   simp at H
   linarith
 
+lemma sine_fifth {x : ℝ} (p : 0 ≤ x) :
+    sin x ≤ x - x^3/6 + x^5/120 := by
+  have hd (t : ℝ) := (((hasDerivAt_id' t).sub (((hasDerivAt_id' t).pow 3).div_const 6)).add
+    (((hasDerivAt_id' t).pow 5).div_const 120)).sub (hasDerivAt_sin t)
+  have H := increase hd (by
+    intro t ht
+    norm_num
+    linarith only [cosine_deficit ht]) p
+  simpa using H
+
 lemma sin_shift (v : ℝ) {a : ℝ} (ha : 0 ≤ a) : sin v - a ≤ sin (v+a) := by
   have H := increase (fun t => ((hasDerivAt_sin _).comp t ((hasDerivAt_id' t).const_add v)).add
     (hasDerivAt_id' t)) (by

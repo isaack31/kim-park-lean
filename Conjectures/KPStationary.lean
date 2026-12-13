@@ -38,11 +38,9 @@ lemma Generates.values {m : ℕ} {s y : ℝ} {e : Weights} (g : Generates m s 0 
     (p : 0 < s) (q : s ≤ 0.243) :
     defect m s y = e.M-y ∧ gradient m s y = e.d₁-1 := by
   have h : (0:ℂ) ∈ upper := by simp [upper,Complex.mem_reProdIm,width_pos.le,pi_pos.le]
-  have r := Generates.wave_sum (w := 0) g p.le (by linarith) h
-  have df : Differentiable ℂ (Phi m s 0) :=
-    fun z => (Phi_analytic_le m p.le (by linarith) (w := 0) width_pos.le z).curry_right.differentiableAt
-  have a := r ↑y rfl
-  have b := vertical_sum e df r ↑y rfl
+  let sp := Generates.spectrum (w := 0) g p.le (by linarith) h
+  have a := sp.value ↑y rfl
+  have b := sp.vertical ↑y rfl
   simp only [wave,phase,Complex.zero_im,Complex.ofReal_im,mul_zero,add_zero,Complex.ofReal_zero,
     zero_mul,Complex.exp_zero,mul_one] at a b
   rw [defect,gradient,a.unique (Complex.hasSum_ofReal.mpr e.mass),

@@ -1,4 +1,4 @@
-import GrowthTrace
+import GrowthDet
 
 /-! A two-sided covariance estimate. The unknown centre c is the mean
 for the actual first density. The upper quadratic is evaluated about
@@ -8,14 +8,6 @@ namespace KimPark.Increment
 open Real Set KimPark.Sharp
 set_option maxHeartbeats 2300000
 
-structure FineEnvelope (n : ℕ) (f g : ℝ → ℝ) : Prop where
-  cf : Reg f
-  cg : Reg g
-  lo : ∀ x ∈ Ioo (0:ℝ) 0.018, 0.686*weight n x ≤ f x
-  hi : ∀ x ∈ Ioo (0:ℝ) 0.018, f x ≤ 0.763*weight n x
-  low : ∀ x ∈ Ioo (0:ℝ) 0.018, 0.69*u x*f x ≤ g x
-  high : ∀ x ∈ Ioo (0:ℝ) 0.018, g x ≤ 0.86*u x*f x
-
 private def parabola (p q c w x : ℝ) :=
   p*(w*x^2) - (2*q*c*(w*x)-q*c^2*w)
 
@@ -23,10 +15,10 @@ private def centered (c a f g x : ℝ) :=
   g*x-c*g-a*(f*x-c*f)
 
 private lemma sandwich {f g w x : ℝ} (c d : ℝ) (hw : 0 < w)
-    (fl : 0.686*w ≤ f) (fh : f ≤ 0.763*w)
-    (gl : 0.69*x*f ≤ g) (gh : g ≤ 0.86*x*f) :
+    (bounds : JumpBounds x w f g) :
     parabola 0.4647 0.485 c w x ≤ centered c (0.775*c) f g x ∧
     centered c (0.775*c+1.686*(d-c)) f g x ≤ parabola 0.66351 0.64321 d w x := by
+  obtain ⟨fl,fh,gl,gh⟩ := bounds
   have pf : 0 < f := by linarith
   have err := mul_nonneg (sub_nonneg.mpr gl) (sub_nonneg.mpr gh)
   have bound : 0.0265625*f ≤ 0.0203*w := by linarith
@@ -75,27 +67,14 @@ private lemma centered_av {f g : ℝ → ℝ} {W c : ℝ} (hf : Reg f) (hg : Reg
       av_scale,av_scale,av_sub _ (hf.mul u_cont) (continuousOn_const.mul hf),av_scale,
       eq,sub_self,mul_zero,sub_zero]
 
-namespace FineEnvelope
-variable {n : ℕ} {f g : ℝ → ℝ} (e : FineEnvelope n f g)
-include e
-
-theorem coarse : Envelope n f g := by
-  refine ⟨e.cf,e.cg,?_,?_,?_,?_⟩
-  all_goals
-    intro x hx
-    have pw : 0 ≤ weight n x := by have := hx.1; unfold weight; positivity
-    have pf : 0 ≤ f x := by linarith only [e.lo x hx,pw]
-    have px := mul_nonneg (u_range hx).1 pf
-    linarith only [pw,px,e.low x hx,e.high x hx,e.lo x hx,e.hi x hx]
-
-theorem covariance (hn : 2200 ≤ n) :
+theorem Envelope.covariance {n : ℕ} {f g : ℝ → ℝ} (e : Envelope n f g) (hn : 2200 ≤ n) :
     let W := area (weight n)
     let A := av W f
     let Q := av W (fun x => f x*u x)
     let B := av W g
     let Z := av W (fun x => g x*u x)
     let k := 1/(n:ℝ)^2
-    0.686 ≤ A ∧ 0.64*A*k ≤ A*Z-Q*B ∧ A*Z-Q*B ≤ 1.043*A*k := by
+    MomentBounds n A Q B Z ∧ 0.64*A*k ≤ A*Z-Q*B ∧ A*Z-Q*B ≤ 1.043*A*k := by
   let w := weight n
   let W := area w
   let A := av W f
@@ -109,19 +88,17 @@ theorem covariance (hn : 2200 ≤ n) :
   let d := 1.5/(n:ℝ)
   have hw : 0 < W := mass_pos hn
   have cw : Reg w := weight_cont n
-  have al : 0.686 ≤ A := by
-    simpa only [show av W w = 1 from av_self hw,mul_one] using av_lower hw cw e.cf 0.686 e.lo
-  have pa : 0 < A := by linarith only [al]
-  have pc : 0 ≤ c := div_nonneg (e.coarse.moments hn).1.qlo pa.le
+  have moments := e.moments hn
+  have pa : 0 < A := lt_of_lt_of_le (by norm_num) moments.alo
+  have pc : 0 ≤ c := div_nonneg (moments.zlo.trans (moments.zhi.trans moments.bq)) pa.le
   have pd : 0 ≤ d := by unfold d; positivity
   have ac : c*A = Q := div_mul_cancel₀ _ pa.ne'
   obtain ⟨rl,el⟩ := parabola_av cw hw 0.4647 0.485 c
   obtain ⟨ru,eu⟩ := parabola_av cw hw 0.66351 0.64321 d
   obtain ⟨sl,vl⟩ := centered_av e.cf e.cg ac (0.775*c)
   obtain ⟨su,vu⟩ := centered_av e.cf e.cg ac (0.775*c+1.686*(d-c))
-  have point (x : ℝ) (hx : x ∈ Ioo (0:ℝ) 0.018) := sandwich c d
-    (show 0 < weight n x by have := hx.1; unfold weight; positivity)
-    (e.lo x hx) (e.hi x hx) (e.low x hx) (e.high x hx)
+  have point (x : ℝ) (hx : x ∈ Ioo (0:ℝ) 0.018) :=
+    sandwich c d (weight_pos n hx) (e.bounds x hx)
   have l := av_mono hw rl sl (fun x hx => (point x hx).1)
   have u' := av_mono hw su ru (fun x hx => (point x hx).2)
   rw [el,vl] at l
@@ -145,9 +122,8 @@ theorem covariance (hn : 2200 ≤ n) :
   have high : Z-c*B ≤ 1.043*k := by
     linarith only [u',ymax,ds,dx,mul_le_mul_of_nonneg_left xmin pd,kp]
   have eq : c*A*B = Q*B := by rw [ac]
-  refine ⟨al,?_,?_⟩
+  refine ⟨moments,?_,?_⟩
   · linarith only [eq,mul_le_mul_of_nonneg_left low pa.le]
   · linarith only [eq,mul_le_mul_of_nonneg_left high pa.le]
 
-end FineEnvelope
 end KimPark.Increment

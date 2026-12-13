@@ -29,24 +29,18 @@ private theorem passed {i : ℕ} (hi : i ≠ 0) (p : Bool)
     (e : (if 0+i = 0 then 0 else if p then 0 else 1 : ℕ) <<< (0*i) = 0) : p = true := by
   cases p <;> simp [hi] at *
 
-private theorem read_step (m f b u c n : ℕ) (hn : 2 ≤ n) :
-    localStep m (0+(n-1)) (fun j => coeff (columns f b u c j) (n-1)) =
-    step m n (coeff f (n-1)) (coeff b (n-1)) (coeff u (n-1)) (coeff c (n-1))
-      (coeff f n) (coeff b n) (coeff u n) (coeff c n) := by
-  have shift (x : ℕ) : coeff (x >>> bits) (n-1) = coeff x n := by
-    simpa only [mul_one, show 1+(n-1) = n by omega] using high_coeff x 1 (n-1)
-  rw [zero_add]
-  change step m (n-1+1) (coeff f (n-1)) (coeff b (n-1)) (coeff u (n-1)) (coeff c (n-1))
-    (coeff (f >>> bits) (n-1)) (coeff (b >>> bits) (n-1))
-    (coeff (u >>> bits) (n-1)) (coeff (c >>> bits) (n-1)) = _
-  rw [shift,shift,shift,shift, Nat.sub_add_cancel (by omega : 1 ≤ n)]
-
 theorem testInc_spec {m f b u c : ℕ} (test : testInc m f b u c = 0) :
     increases m f b u c := by
   rw [testInc, fold_eq _ _ _ _ _ _ (by decide : 1 ≤ N) (by decide),
       Finset.sum_eq_zero_iff] at test
   intro n hn hu
-  rw [← read_step m f b u c n hn]
-  exact passed (by omega : n-1 ≠ 0) _ (test (n-1) (mem_range.mpr (by omega)))
+  have hp := passed (by omega : n-1 ≠ 0) _ (test (n-1) (mem_range.mpr (by omega)))
+  have shift (x : ℕ) : coeff (x >>> bits) (n-1) = coeff x n := by
+    simpa only [mul_one, show 1+(n-1) = n by omega] using high_coeff x 1 (n-1)
+  rw [zero_add, localStep] at hp
+  change step m (n-1+1) (coeff f (n-1)) (coeff b (n-1)) (coeff u (n-1)) (coeff c (n-1))
+    (coeff (f >>> bits) (n-1)) (coeff (b >>> bits) (n-1))
+    (coeff (u >>> bits) (n-1)) (coeff (c >>> bits) (n-1)) = true at hp
+  rwa [shift,shift,shift,shift, Nat.sub_add_cancel (by omega : 1 ≤ n)] at hp
 
 end KPGrowthWide

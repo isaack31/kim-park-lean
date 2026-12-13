@@ -1,5 +1,6 @@
 import GrowthApproach
 import GrowthLimit
+import Lean.Util.CollectAxioms
 
 /-! Theorem 1 for the original finite quotients and the stabilized
 diagonal. In each case r is characterized by actual convergence and
@@ -46,16 +47,19 @@ theorem unrestricted_theorem :
   exact ⟨unrestricted_initial.1,unrestricted_initial.2,unrestricted_strict_growth,
     unrestricted_growth,r,exp η,by linarith [b.left],exp_pos _,radius,s,eq,lo,hi,lim⟩
 
-end KimPark.Increment
-
+-- Fail the build on any unexpected transitive axiom, including in the
+-- general probability lemmas of the paper and both equality cases.
 open Lean in
 run_cmd do
-  for name in [``KimPark.Increment.finite_theorem,``KimPark.Increment.unrestricted_theorem] do
+  for name in [``minorant, ``moment_determinant, ``increment_of_moments,
+               ``finite_growth, ``analytic_growth, ``analytic_strict,
+               ``initial, ``growth, ``strict_growth, ``sharp_growth, ``finite_theorem,
+               ``unrestricted_initial, ``unrestricted_growth, ``unrestricted_strict_growth,
+               ``unrestricted_sharp_growth, ``unrestricted_theorem] do
     let used ← collectAxioms name
     for ax in used do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
         throwError "Unexpected axiom {ax} in {name}"
     logInfo m!"{name} : {used}"
 
-#print axioms KimPark.Increment.finite_theorem
-#print axioms KimPark.Increment.unrestricted_theorem
+end KimPark.Increment

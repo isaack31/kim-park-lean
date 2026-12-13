@@ -17,9 +17,9 @@ ROOT = SRC.parent
 sys.path.insert(0, str(ROOT))
 SUP = ROOT / 'tmp/sup'
 OUT = ROOT / 'tmp/growth'
-ANALYTIC = ('Increment', 'GrowthBase', 'GrowthBeta', 'GrowthAverage', 'GrowthDet',
-            'GrowthCut', 'GrowthTrace', 'GrowthTail', 'GrowthBand', 'GrowthBox',
-            'GrowthLip', 'GrowthCovariance')
+ANALYTIC = ('Increment', 'GrowthBase', 'GrowthBeta', 'GrowthAverage', 'GrowthCut',
+            'GrowthDet', 'GrowthCovariance', 'GrowthTrace', 'GrowthTransfer',
+            'GrowthBand', 'GrowthBox', 'GrowthLip')
 FINITE = ('KPGrowthWide', 'GrowthBridge', 'Tree', 'TreeInc', 'TreeLam', 'TreeCert')
 
 
@@ -61,7 +61,7 @@ def main():
         for name in ANALYTIC:
             check(name)
         check('GBands', profiles())
-        check('GrowthTransfer')
+        check('GrowthTail')
         for row in rows:
             row.result()
     check('GMix', mixed())

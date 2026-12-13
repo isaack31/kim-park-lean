@@ -89,8 +89,7 @@ theorem moment_determinant (x p d : Ω → ℝ) {k : ℝ} (hk : 0 < k)
     nlinarith only [mul_nonneg qn bn, mul_le_mul_of_nonneg_left main apos.le,
       mul_le_mul_of_nonneg_right ha' hk.le, hk]
 
-
-/-- The determinant remains separated from zero after the two contour errors. -/
+/-- Each perturbed product contributes at most half the determinant error. -/
 theorem product_error {k x y a b : ℝ} (hk : k ≤ 1) (hx : |x| ≤ 1)
     (hy : |y| ≤ 1) (ha : |a-x| ≤ k/1000) (hb : |b-y| ≤ k/1000) :
     |a*b-x*y| ≤ 0.0025*k := by
@@ -102,6 +101,22 @@ theorem product_error {k x y a b : ℝ} (hk : k ≤ 1) (hx : |x| ≤ 1)
   have h₀ : 0 ≤ k := by linarith [abs_nonneg (a-x)]
   linarith only [mul_le_mul ha hy (abs_nonneg _) (by positivity),
     mul_le_mul ha' hb (abs_nonneg _) (by norm_num)]
+
+/-- The same determinant perturbation applies to both sets of increment bounds. -/
+theorem determinant_error {A Q B Z a c v w k : ℝ} (hk : k ≤ 1)
+    (m₀ : |A| ≤ 1) (m₁ : |A-Q| ≤ 1) (m₂ : |B| ≤ 1) (m₃ : |B-Z| ≤ 1)
+    (e₀ : |a-A| ≤ k/1000) (e₁ : |c-(A-Q)| ≤ k/1000)
+    (e₂ : |v-B| ≤ k/1000) (e₃ : |w-(B-Z)| ≤ k/1000) :
+    |c*v-a*w-(A*Z-Q*B)| ≤ 0.005*k := by
+  obtain ⟨l₁,u₁⟩ := abs_le.mp (product_error hk m₁ m₂ e₁ e₂)
+  obtain ⟨l₀,u₀⟩ := abs_le.mp (product_error hk m₀ m₃ e₀ e₃)
+  rw [abs_le]
+  constructor <;> linarith
+
+lemma quotient_difference {a c v w : ℝ} (C : ℝ) (pa : 0 < a+v) (pc : 0 < c+w) :
+    C*c/(c+w) - C*a/(a+v) = C*(c*v-a*w)/((c+w)*(a+v)) := by
+  rw [div_sub_div _ _ pc.ne' pa.ne']
+  ring
 
 /-- A, Q, B, Z are the four moments Ep, E(px), E(pd), E(pxd).
 The four lower-case inputs are the normalized coefficients for two
@@ -115,8 +130,7 @@ theorem increment_of_moments {A Q B Z a c v w C k : ℝ}
     (s₀ : 0.58 ≤ a+v ∧ a+v ≤ 1) (s₁ : 0.58 ≤ c+w ∧ c+w ≤ 1) :
     k/100 < C*c/(c+w) - C*a/(a+v) ∧ C*c/(c+w) - C*a/(a+v) < 20*k := by
   obtain ⟨hl,hu⟩ := hdet
-  obtain ⟨hl',hu'⟩ := abs_le.mp (product_error hk' m₁ m₂ e₁ e₂)
-  obtain ⟨hl'',hu''⟩ := abs_le.mp (product_error hk' m₀ m₃ e₀ e₃)
+  obtain ⟨loErr,hiErr⟩ := abs_le.mp (determinant_error hk' m₀ m₁ m₂ m₃ e₀ e₁ e₂ e₃)
   have low : 0.009*k < c*v-a*w := by linarith
   have up : c*v-a*w < 2.835*k := by linarith
   have pa : 0 < a+v := by linarith [s₀.1]
@@ -124,10 +138,7 @@ theorem increment_of_moments {A Q B Z a c v w C k : ℝ}
   have pos := mul_pos pc pa
   have lo := mul_le_mul s₁.1 s₀.1 (by norm_num) pc.le
   have hi := mul_le_mul s₁.2 s₀.2 pa.le (by norm_num)
-  have eq : C*c/(c+w) - C*a/(a+v) = C*(c*v-a*w)/((c+w)*(a+v)) := by
-    rw [div_sub_div _ _ (ne_of_gt pc) (ne_of_gt pa)]
-    ring
-  rw [eq, lt_div_iff₀ pos, div_lt_iff₀ pos]
+  rw [quotient_difference C pa pc, lt_div_iff₀ pos, div_lt_iff₀ pos]
   have hd : 0 < c*v-a*w := by linarith
   constructor
   · linarith only [mul_le_mul_of_nonneg_right hc hd.le,
@@ -136,13 +147,3 @@ theorem increment_of_moments {A Q B Z a c v w C k : ℝ}
       mul_le_mul_of_nonneg_left lo hk.le, up, hk]
 
 end KimPark.Increment
-
-open Lean in
-run_cmd do
-  for name in [``KimPark.Increment.minorant, ``KimPark.Increment.moment_determinant,
-               ``KimPark.Increment.increment_of_moments] do
-    let used ← collectAxioms name
-    for ax in used do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {name}"
-    logInfo m!"{name} : {used}"

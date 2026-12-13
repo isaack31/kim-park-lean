@@ -24,12 +24,9 @@ structure Profile (m : ℕ) (r η : ℝ) : Prop where
 /-- Slopes of positive monomials increase to the right of one. -/
 private lemma forward {δ : ℝ} (p : 0 ≤ δ) (k : ℕ) :
     (1-0.99^k)*δ ≤ 0.01*((1+δ)^k-1) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ,pow_succ]
-    have a : (0.99:ℝ)^k ≤ (1+δ)^k := pow_le_pow_left₀ (by norm_num) (by linarith) _
-    linarith only [ih,mul_le_mul_of_nonneg_right a p]
+  linarith only [mul_le_mul_of_nonneg_right
+    (one_add_mul_sub_le_pow (show (-1:ℝ) ≤ 0.99 by norm_num) k) p,
+    one_add_mul_sub_le_pow (show (-1:ℝ) ≤ 1+δ by linarith) k]
 
 private lemma backward {b t e z : Weights} {x : ℝ} (d : Along e t x)
     (base : Along b t 0) (h : x ∈ Icc 0 width) (g : ∀ i, z.p i = b.p i*0.99^(i.1+1)) :
@@ -45,15 +42,12 @@ private lemma backward {b t e z : Weights} {x : ℝ} (d : Along e t x)
   intro i
   linear_combination (i.2:ℝ)*cmp i
 
-private lemma compare {m : ℕ} {a b c d : ℝ} (p : 0 < a) (q : b ≤ 0.25)
-    (r : a ≤ b) (y : c ≤ d) :
-    val m a c 0 ≤ val m b d 0 ∧ val m a c 1 ≤ val m b d 1 ∧
-    val m a c 2 ≤ val m b d 2 ∧ val m a c 3 ≤ val m b d 3 ∧ val m a c 4 ≤ val m b d 4 := by
+private lemma val_le {m : ℕ} {a b c d : ℝ} (p : 0 < a) (q : b ≤ 0.25)
+    (r : a ≤ b) (y : c ≤ d) (k : ℕ) (hk : k ≤ 4) : val m a c k ≤ val m b d k := by
   obtain ⟨t,g⟩ := exists_row m (p.trans_le r) q d
   obtain ⟨u,f,h⟩ := g.smaller p r y
-  obtain ⟨a₀,a₁,a₂,a₃,a₄⟩ := f.exact
-  obtain ⟨b₀,b₁,b₂,b₃,b₄⟩ := g.exact
-  simpa only [a₀,a₁,a₂,a₃,a₄,b₀,b₁,b₂,b₃,b₄] using moments_mono h
+  exact hasSum_le (fun i => mul_le_mul_of_nonneg_right (h i) (by positivity))
+    (f.moment hk) (g.moment hk)
 
 /-- All numerical input for the sharpened proof, in addition to FiniteTests. -/
 theorem profile_of_tests {m : ℕ} {a b c d l v : ℝ} (h : FiniteTests m a b c d)
@@ -73,10 +67,10 @@ theorem profile_of_tests {m : ℕ} {a b c d l v : ℝ} (h : FiniteTests m a b c 
   refine ⟨r,η,data.moments.realData,b₀,t,f.outer,corn,?_⟩
   obtain ⟨z,zr,zp⟩ := g.scales (q := 0.99) (by norm_num) (by norm_num)
   have pl : 0 < l := by linarith
-  have lo := compare (m := m) h.positive g.small hr.1 hη.1
-  have hi := compare (m := m) f.pos (show b*1.018 ≤ 0.25 by linarith [h.small])
+  have lo := val_le (m := m) h.positive g.small hr.1 hη.1
+  have hi := val_le (m := m) f.pos (show b*1.018 ≤ 0.25 by linarith [h.small])
     (by linarith [hr.2]) hη.2
-  have inner := compare (m := m) zr.pos (show b*0.99 ≤ 0.25 by linarith [h.small])
+  have inner := val_le (m := m) zr.pos (show b*0.99 ≤ 0.25 by linarith [h.small])
     (by linarith [hr.2]) hη.2
   obtain ⟨_,_,p₂,p₃,_⟩ := g.exact
   obtain ⟨q₀,q₁,q₂,q₃,q₄⟩ := f.exact
@@ -89,25 +83,29 @@ theorem profile_of_tests {m : ℕ} {a b c d l v : ℝ} (h : FiniteTests m a b c 
   have dx := (excess_range hx).1
   obtain ⟨_,_,l₂,l₃,_⟩ := moments_mono (corn.inner_le d' hx)
   obtain ⟨_,_,u₂,u₃,u₄⟩ := moments_mono (d'.upper hx)
-  have el := (lo.2.2.1.trans_eq p₂.symm).trans l₂
-  have ej := (lo.2.2.2.1.trans_eq p₃.symm).trans l₃
-  have eu := (u₂.trans_eq q₂).trans hi.2.2.1
-  have ek := (u₃.trans_eq q₃).trans hi.2.2.2.1
-  have ew := (u₄.trans_eq q₄).trans hi.2.2.2.2
+  -- Inner and outer samples bound the secants. Base samples bound the higher moments below.
+  have height := hη.1
+  have i₀ := z₀.trans_le (inner 0 (by decide))
+  have i₁ := z₁.trans_le (inner 1 (by decide))
+  have o₀ := q₀.trans_le (hi 0 (by decide))
+  have o₁ := q₁.trans_le (hi 1 (by decide))
+  have o₂ := (u₂.trans_eq q₂).trans (hi 2 (by decide))
+  have o₃ := (u₃.trans_eq q₃).trans (hi 3 (by decide))
+  have o₄ := (u₄.trans_eq q₄).trans (hi 4 (by decide))
+  have a₂ := ((lo 2 (by decide)).trans_eq p₂.symm).trans l₂
+  have a₃ := ((lo 3 (by decide)).trans_eq p₃.symm).trans l₃
   refine ⟨l,v,ll,vv,pv,?_,?_,?_,?_⟩
   · have aux : 0.0111 + l*e.d₂/2 ≤ 100*(η-z.M) := by
-      linarith only [ml,hη.1,z₀,inner.1,mul_le_mul_of_nonneg_left eu pl.le]
+      refine le_trans ?_ (ml.trans ?_) <;> gcongr
     linarith only [a₀,mul_le_mul_of_nonneg_right aux dx]
   · have aux : t.M-η ≤ 0.018*v*(e.d₂/2-0.005*e.d₃-0.000625*e.d₄) := by
-      linarith only [mh,hη.1,q₀,hi.1,mul_le_mul_of_nonneg_left el pv.le,
-        mul_le_mul_of_nonneg_left ek pv.le,mul_le_mul_of_nonneg_left ew pv.le]
+      refine le_trans ?_ (mh.trans ?_) <;> gcongr
     linarith only [b₁,mul_le_mul_of_nonneg_right aux dx]
   · have aux : 0.08*e.d₂+v*e.d₃/6 ≤ 100*(1-z.d₁) := by
-      linarith only [sl,z₁,inner.2.1,eu,mul_le_mul_of_nonneg_left ek pv.le]
+      refine le_trans ?_ (sl.trans ?_) <;> gcongr
     linarith only [a₁,mul_le_mul_of_nonneg_right aux dx]
   · have aux : t.d₁-1 ≤ 0.018*(0.20*(e.d₂-0.01*e.d₃)+l*(e.d₃/6-e.d₄/150)) := by
-      linarith only [sh,q₁,hi.2.1,el,ek,mul_le_mul_of_nonneg_left ej pl.le,
-        mul_le_mul_of_nonneg_left ew pl.le]
+      refine le_trans ?_ (sh.trans ?_) <;> gcongr
     linarith only [b₂,mul_le_mul_of_nonneg_right aux dx]
 
 end KimPark.Increment

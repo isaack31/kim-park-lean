@@ -33,17 +33,19 @@ theorem profile (t : Box) (i : Sample) (l v : ℚ) {m k : ℕ} {f : Coeffs}
   push_cast at ok out inner
   obtain ⟨ll,vv,pv,ml,mh,sl,sh⟩ := ok
   have pl : 0 ≤ (l:ℝ) := by linarith
-  have le := (grid_range.mp out.m2).2
-  have he := (grid_range.mp out.m3).2
-  have ue := (grid_range.mp out.m4).2
-  have lx := (grid_range.mp ac.m2).1
-  have ly := (grid_range.mp ac.m3).1
+  have i₀ := (grid_range.mp inner.m0).2
+  have i₁ := (grid_range.mp inner.m1).2
+  have o₀ := (grid_range.mp out.m0).2
+  have o₁ := (grid_range.mp out.m1).2
+  have o₂ := (grid_range.mp out.m2).2
+  have o₃ := (grid_range.mp out.m3).2
+  have o₄ := (grid_range.mp out.m4).2
+  have a₂ := (grid_range.mp ac.m2).1
+  have a₃ := (grid_range.mp ac.m3).1
   apply profile_of_tests h ll vv pv
-  · linarith only [ml,(grid_range.mp inner.m0).2,mul_le_mul_of_nonneg_left le pl]
-  · linarith only [mh,(grid_range.mp out.m0).2,mul_le_mul_of_nonneg_left lx pv.le,
-      mul_le_mul_of_nonneg_left he pv.le,mul_le_mul_of_nonneg_left ue pv.le]
-  · linarith only [sl,(grid_range.mp inner.m1).2,le,mul_le_mul_of_nonneg_left he pv.le]
-  · linarith only [sh,(grid_range.mp out.m1).2,lx,he,
-      mul_le_mul_of_nonneg_left ly pl,mul_le_mul_of_nonneg_left ue pl]
+  · refine le_trans ?_ (ml.trans ?_) <;> gcongr
+  · refine le_trans ?_ (mh.trans ?_) <;> gcongr
+  · refine le_trans ?_ (sl.trans ?_) <;> gcongr
+  · refine le_trans ?_ (sh.trans ?_) <;> gcongr
 
 end KimPark.Increment

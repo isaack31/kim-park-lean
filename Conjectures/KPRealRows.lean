@@ -87,14 +87,19 @@ theorem Generates.wave_sum {m : ℕ} {r a : ℝ} {w : ℂ} {t : Weights}
     HasSum (fun i => wave (t.p i) (phase i w.im y.im)) (Phi m r w y) := by
   exact twoLift gen (fun _ hz => Phi_analytic_le m p q (hz.trans h.1.2)) y e
 
+/-- The expansion and its vertical derivative on the same line. -/
+def Generates.spectrum {m : ℕ} {r a : ℝ} {w : ℂ} {t : Weights}
+    (gen : Generates m r w.re a t) (p : 0 ≤ r) (q : r ≤ 0.25) (h : w ∈ upper) :
+    Spectrum (Phi m r w) a w.im :=
+  ⟨t, gen.wave_sum p q h, vertical_sum t
+    (fun y => (Phi_analytic m p q (upper_band h) y).curry_right.differentiableAt)
+    (gen.wave_sum p q h)⟩
+
 theorem bounds_of_real {m : ℕ} {r η : ℝ} (p : 0 ≤ r) (q : r ≤ 0.25)
     (lo : 0.59 ≤ η) (hi : η ≤ 0.622) (rows : RealRows m r η) : Bounds m r η := by
   refine ⟨lo,hi,?_⟩
   intro w h a ha
   obtain ⟨t,gen,d⟩ := rows w.re h.1 a ha
-  have val := gen.wave_sum p q h
-  have df : Differentiable ℂ (Phi m r w) :=
-    fun y => (Phi_analytic m p q (upper_band h) y).curry_right.differentiableAt
-  exact ⟨⟨t,val,vertical_sum t df val⟩,d⟩
+  exact ⟨gen.spectrum p q h,d⟩
 
 end KimPark.Sharp

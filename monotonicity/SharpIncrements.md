@@ -17,7 +17,7 @@ Equality on the left holds exactly at $(m,n)=(4,5)$ and equality on the right ex
 
 [Kim and Park, Conjecture 4.2](https://arxiv.org/pdf/2612.15972v1#page=16) concerns the values of $q_m(n)$. [Sniper, note 28, Theorem 2](https://github.com/FlareZ123/sniper/blob/4794347112102c414fcc5e3c8230c95cddf21d65/problems/kim-park-locally-colored-forest-inequalities/im-results/hankel-and-sharp-upper-agent28.md) gives a uniform asymptotic expansion implying eventual strict increase. [Theorem 1 of our paper](../paper/kim-park-ratios.tex) gives $1/100<I_m(n)<20$ at every order $n\ge2$.
 
-We use the paper's critical point, slit continuation and coefficient estimates to determine both optimal constants. All terminating decimals denote exact rationals. The [Lean proof](Growth.lean#L13) includes these prerequisites.
+We use the paper's critical point, slit continuation and coefficient estimates to determine both optimal constants. All terminating decimals denote exact rationals. The [Lean proof](Growth.lean#L16) includes these prerequisites.
 
 ## The two equalities and the finite range
 
@@ -27,7 +27,7 @@ $$
 q_4(5)=\frac{25}{14},\qquad q_4(6)=\frac{76}{42},\qquad q_4(7)=\frac{254}{133}.
 $$
 
-Thus $25(q_4(6)-q_4(5))=25/42$ and $36(q_4(7)-q_4(6))=480/133$. [GrowthBridge](GrowthBridge.lean#L34) derives the six counts from the small recurrence certificate.
+Thus $25(q_4(6)-q_4(5))=25/42$ and $36(q_4(7)-q_4(6))=480/133$. [GrowthBridge](GrowthBridge.lean#L35) derives the six counts from the small recurrence certificate.
 
 For $2\le n\le2200$ the [finite proof](GrowthFinite.lean) checks strict inequalities at all other pairs. For $3\le m\le17$ it uses each palette separately. For $m\ge18$ the counts increase weakly with the size of the palette. Put
 
@@ -155,20 +155,26 @@ $$
 
 Finally let $a_j=\pi r^j t_j/W$ and $v_j=\pi r^j(C f_{j-1}-t_j)/W$. The [contour estimate](GrowthTrace.lean) approximates $(a_n,a_{n+1},v_n,v_{n+1})$ by $(A,A-Q,B,B-Z)$ with error at most $k/1000$ in each entry. The same $W$ occurs in both orders because increasing the order multiplies the integrand by $1-u$.
 
-Each ideal entry has absolute value at most one. The determinant error is therefore at most $0.005k$. Using $0.686\le A\le0.86$, $0\le Q\le0.001$ and $0\le Z\le B\le0.002$ gives
+By (1), $0.686\le A\le0.763$ and $0\le D\le u\le1$. Thus the [four moments](GrowthDet.lean) satisfy
+
+$$
+0\le Z\le B\le Q\le0.763X\le1.2/n\le0.001.
+$$
+
+Each ideal entry has absolute value at most one. Perturbing all four entries changes the determinant by at most $0.005k$. We keep a factor $A$ in the upper bound so it cancels against the denominator.
 
 $$
 \begin{aligned}
-0.6A^2k&\le a_{n+1}v_n-a_nv_{n+1}\le1.533A^2k,\\
-0.994A^2&\le(a_n+v_n)(a_{n+1}+v_{n+1})\le1.02A^2 .
+0.4k&\le a_{n+1}v_n-a_nv_{n+1}\le1.051Ak,\\
+0.68A&\le(a_n+v_n)(a_{n+1}+v_{n+1})\le1 .
 \end{aligned}
 $$
 
-The denominators are positive. Since $q_m(j)=Ca_j/(a_j+v_j)$, [GrowthTransfer](GrowthTransfer.lean#L105) concludes
+Indeed, both denominators are at most one. They are at least $A-0.002$ and $0.683$, respectively, and $0.683(A-0.002)\ge0.68A$. Since $q_m(j)=Ca_j/(a_j+v_j)$, [GrowthTransfer](GrowthTransfer.lean) gives
 
 $$
-\frac{25}{42}<\frac{2\cdot0.6}{1.02}\le I_m(n)
- \le\frac{2.33\cdot1.533}{0.994}<\frac{480}{133}.
+\frac{25}{42}<0.8\le I_m(n)
+ \le\frac{2.33\cdot1.051}{0.68}<\frac{480}{133}.
 $$
 
 This rules out any further equality. For each fixed $n\ge2$, taking $m=n+3$ realizes both unrestricted ratios by stabilization and excludes the palette of size four. This proves the [strict unrestricted bounds](Growth.lean#L65).
