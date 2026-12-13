@@ -10,7 +10,23 @@ We prove [Conjecture 4.2 of Eunmi Kim and Seonjeong Park](https://arxiv.org/pdf/
 
 The supplement argues that the limiting constant identified by Kim and Park is the least uniform upper bound. Every ratio is strictly below it, and the constant lies between 2.3218642644 and 2.3218642648. The argument uses analytic continuation, a contour estimate and exact coefficient comparisons through tree order 1451.
 
-Run `python3 verify_supremum.py` from this directory. This checks the numerical bounds and finite cases. The analytic argument is a research draft, outside the Lean formalization in v1.0.1. It has not been independently peer reviewed.
+### Lean status on main
+
+The [finite proof](Supremum/Finite.lean) covers every palette with at least three colours and every tree order from 1 to 1451. Each ratio is strictly below 2.321. At 1450 colours and order 1451 the ratio exceeds 2.3199. Combined with the original upper bound, [`global_bracket`](Supremum/Conclusion.lean) gives the unconditional enclosure
+
+$$
+2.3199 < \sup_{m\ge3,\ n\ge1} \rho_m(n) \le 2.834.
+$$
+
+The exact supremum is **conditional in Lean**. [`sharp_of_analytic_data`](Supremum/Conclusion.lean) proves the least upper bound, strict inequality for every pair and the decimal enclosure from three explicit inputs.
+
+* `Bracket` locates the two critical parameters. Lean checks the conversion to the interval for the constant.
+* `UnrestrictedPoint` requires the unrestricted tree sum and critical equation at those parameters.
+* `Slit` requires critical data for each finite palette, a holomorphic continuation with specified traces and outer bound, and local estimates along the cut.
+
+Constructing these inputs for the actual generating functions remains to be formalized. Lean proves [convergence of the repetition series](Conjectures/KPAuxSeries.lean), the [coefficient obstruction](Conjectures/KPLeast.lean), [Fourier extraction](Conjectures/KPFourier.lean), [contour deformation](Conjectures/KPContour.lean) and [transfer to coefficient positivity](Conjectures/KPTransfer.lean). The supplementary paper remains a research draft without independent peer review.
+
+Run `python3 Supremum/check.py` from the repository root for the extended Lean check. Allow several minutes. Python generates witnesses under `tmp/sup`. Lean checks the packed recurrences by kernel reduction, connects them to the original counts and audits the final declarations for unexpected axioms. The standard build skips these large certificates. Run `python3 verify_supremum.py` separately for the paper’s arithmetic checks.
 
 ## Main result of v1.0.1
 
