@@ -1,0 +1,620 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,fancyhdr,xcolor,hyperref}
+\definecolor{navy}{RGB}{24,56,86}
+\definecolor{teal}{RGB}{0,92,91}
+\newcommand{\repo}{https://github.com/isaack31/kim-park-lean}
+\newcommand{\sniper}{https://github.com/FlareZ123/sniper/blob}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+ pdfauthor={Emile Bunel Horriere},
+ pdftitle={Strict Monotonicity and Sharp Bounds for the Kim-Park Ratios},
+ pdfkeywords={locally coloured rooted forests, generating functions, monotonicity, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape E. Bunel Horriere}
+\fancyhead[R]{\small\itshape Strict monotonicity of the Kim--Park ratios}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{1.8pt plus .2pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ph}{\Phi}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\qmin}{\frac{123\,998}{61\,403}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{navy}Strict Monotonicity and Sharp Bounds\\[4pt]for the Kim--Park Ratios\par}
+\vspace{10pt}
+{\large Emile Bunel Horriere\par}
+\vspace{3pt}
+{\small 13 December 2026}
+\end{center}
+\begin{abstract}
+Let $q_m(n)$ be the ratio of the number of locally coloured rooted trees
+on $n$ vertices to the number of rooted forests on $n-1$ vertices with
+the same colour rule. For every palette of at least three colours, we prove
+that $q_m(n)$ increases strictly from $n=2$ onwards. The successive
+differences lie between $1/(100n^2)$ and $20/n^2$, uniformly in the
+palette. For $n\ge 12$ the minimum is $123998/61403$, attained only
+for three colours at order 12. The supremum over all orders and palettes
+is the unrestricted limiting ratio, which lies strictly between
+$2.3218642644$ and $2.3218642648$. We estimate a determinant of
+consecutive coefficients using a beta distribution and a quadratic
+inequality. An exact integer calculation covers the comparisons through
+order 2200. Separate Lean 4 proofs verify both sharp constants and two
+steps of the argument for strict increase.
+\end{abstract}
+
+\section{The ratios at all orders}
+In an unlabelled rooted forest, colour each edge with one of $m$ colours.
+At each vertex one may permute the colours of all edges to its children,
+independently of the permutations at other vertices. Up to these operations
+and rooted isomorphism, let $t_n^{(m)}$ and $f_n^{(m)}$ count trees and
+forests on $n$ vertices, with $f_0^{(m)}=1$. Put
+\[
+ q_m(n)=t_n^{(m)}/f_{n-1}^{(m)}.
+\]
+The symbol $m=\infty$ allows arbitrarily many colour groups at each vertex.
+Each order uses only finitely many groups. In particular $q_m(n)=q_\infty(n)$
+for $m\ge n-1$.
+
+\begin{theorem}\label{main}
+For every $m\in\{3,4,\ldots\}\cup\{\infty\}$, one has
+$q_m(1)=q_m(2)=1$ and
+\begin{equation}\label{inc}
+ \frac{1}{100}< n^2\bigl(q_m(n+1)-q_m(n)\bigr)<20
+ \qquad(n\ge2).
+\end{equation}
+Let $F_m(z)=\sum_{n\ge0}f_n^{(m)}z^n$ have radius $r_m$, and set
+$C_m=1/(r_m F_m(r_m))$. Then
+\[
+ \frac{1}{100n}<C_m-q_m(n)<\frac{20}{n-1}\qquad(n\ge2).
+\]
+For every finite $m\ge3$ one has $C_m<C_\infty$, and
+$2.3218642644<C_\infty<2.3218642648$.
+\end{theorem}
+
+\noindent
+The constants in \eqref{inc} are convenient uniform bounds. The sharp
+constants in Corollary~\ref{sharp} concern the ratios themselves.
+\medskip
+
+\noindent{\small\textit{2020 Mathematics Subject Classification.} 05A20, 05A15, 05C30.}
+\newpage
+\begin{corollary}\label{sharp}
+Among finite palettes $m\ge3$ and orders $n\ge1$, the supremum of
+$q_m(n)$ is $C_\infty$ and is never attained. For $n\ge12$ the minimum is
+$123\,998/61\,403$, attained only for $(m,n)=(3,12)$.
+All other ratios for $n\ge12$ exceed $101/50$.
+\end{corollary}
+\begin{proof}
+The limit for $m=\infty$ can be approached with finite palettes by taking
+$m=n$. By monotonicity it suffices to check order 12 for each palette
+and order 13 for $m=3$. The recurrences in Section~\ref{finite} give
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$m$ & $n$ & $t_n$ & $f_{n-1}$ & $50t_n-101f_{n-1}$\\
+\midrule
+3 & 11 & 34\,395 & 17\,200 & $-17\,450$\\
+3 & 12 & 123\,998 & 61\,403 & $-1\,803$\\
+3 & 13 & 452\,206 & 222\,032 & 185\,068\\
+4 & 12 & 138\,715 & 67\,052 & 163\,498\\
+5 & 12 & 142\,417 & 68\,428 & 209\,622\\
+$\infty$ & 12 & 143\,609 & 68\,856 & 225\,994\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two counts increase weakly with $m$ by inclusion of the allowed
+groupings. For $m\ge5$ the last column at order 12 is therefore at least
+$50\cdot142\,417-101\cdot68\,856=166\,394$. The first two rows show
+that 12 is the least uniform threshold for $q_m(n)>2$.
+\end{proof}
+
+\paragraph{Relation to previous work.}
+Kim and Park obtain the limiting ratios, including the unrestricted
+limit, and ask whether $q_m(n)<3$ for all $n\ge1$ and $q_m(n)>2$ for
+$n\ge12$ when $m\ge3$ \cite[Section 4]{kp}. Our earlier note \cite{prior}
+proves these inequalities, the sharp minimum and the upper bound $1417/500$
+by coefficient comparison. The present paper extends that note and
+uses a different proof.
+
+Public research notes in the Sniper project give other arguments for
+the conjecture \cite{sn99,sn120}, the minimum \cite{sn21} and uniform
+asymptotics \cite{sn47}. In particular, \cite[Theorem 2]{sn28} gives a
+uniform expansion implying eventual strict increase and identifies the
+largest limiting ratio. That argument leaves the starting order
+unspecified. Here we give a direct estimate for consecutive orders, with
+an explicit analytic cutoff and an integer check down to the first
+strict increase. The argument does not require monotonicity in $m$ of
+the ratios.
+
+\paragraph{Proof strategy.}
+We continue the generating functions across a short annulus cut along
+the positive axis. Two jumps on the cut determine consecutive coefficients
+up to an exponentially small error. They share a positive factor. After
+normalization their determinant is a positive multiple of a covariance.
+We can bound it without knowing whether the quotient of the jumps is
+increasing.
+\newpage
+\section{The critical parameters}\label{critical}
+Suppress the palette index. Removing the root of a tree leaves a
+multiset of nonempty forests, one for each colour used there. Conversely,
+the multiset determines the tree class. A forest is a multiset of trees.
+Write
+\[
+ T=\sum_{n\ge1}t_nz^n,\quad F=\sum_{n\ge0}f_nz^n,\quad
+ U=\sum_{k\ge2}T(z^k)/k,\quad S=\sum_{k\ge2}(F(z^k)-1)/k .
+\]
+Define
+\[
+ B_j(X,z)=[u^j]\exp\left(uX+\sum_{k\ge2}u^kF(z^k)/k\right),\qquad
+ B_\infty(X,z)=\exp(X-1+S).
+\]
+Here $B_j(F,z)$ counts multisets of at most $j$ nonempty forests by
+padding with empty ones. The multiset formula \cite[Ch.~I]{fs} gives
+\begin{equation}\label{implicit}
+ T=zB_m(F,z),\qquad y=\log F=T+U=\ph(z,y):=U(z)+zB_m(\ee^y,z).
+\end{equation}
+Each count at order $n$ is at most $8^n$. Order the siblings with each
+colour group consecutive, mark the cuts and use an extra root for a forest.
+There are at most $4^n$ plane shapes and $2^n$ choices of cuts. Thus the
+auxiliary sums are analytic for $|z|<1/\sqrt8$. Section~\ref{numbers}
+certifies the numerical estimates.
+
+At $q=.243$, $\ph_3(q,y)-y$ dominates
+\[
+ g(y)=.0375+q(\ee^{3y}+3\cdot1.0672\ee^y+2\cdot1.0147)/6-y
+\]
+on the real line. Its unique minimum lies between $.611$ and $.612$
+and is positive by the tangent at $.612$. Thus $r=r_m\le r_3\le.243$.
+The series $T,y,F$ have the same radius by \eqref{implicit} and
+nonnegativity. The limit $\eta=y(r)$ is finite since $y\ge z\ee^y$
+on the positive branch. Pringsheim's theorem and the implicit function
+theorem now give
+\[
+ \eta=\ph(r,\eta),\qquad 1=\ph_y(r,\eta)=r\ee^\eta B_{m-1}(\ee^\eta,r),
+\]
+with $\infty-1=\infty$. Strict convexity gives $\ph(r,a)\ge a$ for real $a$,
+with equality only at $\eta$.
+
+Put $r_*=r_\infty$ and $\eta_*=y_\infty(r_*)$. Section~\ref{numbers} gives
+\[
+ .23868564645<r_*<.23868564646,\qquad
+ .59023745427<\eta_*<.59023745430 .
+\]
+For finite $m$, $B_m-B_{m-1}$ at the critical point counts exactly $m$
+nonempty groups, contributing at least $r^m$ from singletons. The tree
+series agree through order $m+1$. Factoring $r_*^{(k-1)(m+2)}$ out of
+the missing tail in repetition $k$ gives
+\[
+ U_\infty(r_*)-U_m(r_*)\le
+ T_\infty(r_*)\frac{r_*^{m+2}}{2(1-r_*^{m+2})}<r^{m+1}.
+\]
+Hence $\eta-\ee^{-\eta}\ge U_m(r)+r^{m+1}>\eta_*-\ee^{-\eta_*}$.
+Thus $\eta>\eta_*$ and $C_m<C_\infty$. Also $\eta<.622$, since at
+$.622$ the derivative is at least
+$.238\ee^{.622}(\ee^{1.244}+1+.238^2)/2>1$. In particular $2<C_m<2.33$.
+
+\newpage
+\section{Uniform bounds near the critical point}\label{bounds}
+We require explicit estimates on both sides of the singularity. Throughout
+the proof every terminating decimal denotes its exact rational value.
+Put $R=1.018r<.248$. A dot denotes $s\partial_s$ with the other argument fixed. For $0\le s\le .248$,
+\[
+ U<.040,\quad \dot U<.093,\quad S<.042,\quad \dot S<.103 .
+\]
+These bounds follow from the unrestricted counts. Write $D_i=\partial_y^i\ph(s,a)$, $X=\ee^a$. When $1\le X\le\ee^\eta<1.863$, the $B_j$ increase with $j$ by the factorization with $(1-u)^{-1}$. In particular
+$\dot B_j\le .103 B_j$ by differentiating the cycle sum. For $r\le s\le R$ and $\delta=s/r-1$ this gives
+\[
+ 1+\delta\le D_1(s,\eta)\le(1+\delta)^{1.103}\le1+1.11\delta,
+ \quad .55\delta\le\ph(s,\eta)-\eta\le .77\delta .
+\]
+Indeed $\tau=\eta-U(r)$ lies between $.55$ and $.594$ since $U(r)\ge r^2/2$. Integrate the derivative using
+$\dot\ph\le .093+1.103\cdot1.021\cdot.594<.77$.
+Also
+\[
+ D_2\le(1+X)D_1,\qquad D_3/D_2\le3.53,\qquad D_4/D_2\le16.
+\]
+To see this, write $L_j=sX^jB_{m-j}$, using zero for negative indices. The quotients are taken for $s>0$. Then
+$D_2=L_1+L_2$, $D_3=D_2+2L_2+L_3$ and
+$D_4=D_2+6L_2+6L_3+L_4$. Use $L_{j+1}\le XL_j$.
+
+Write $P(a)=B_m(\ee^a,0)$ and $W=\ph-zP$. For $-.65\le a\le\eta$ put $M=\max(1,P(a))$. The identity
+$B_j(X,0)=\sum_{i=0}^j(X-1)^i/i!$ shows $B_j(X,0)\le M$ for $j\le m$, and $P(a)>.61$ (truncate after the cubic for $X<1$). The remaining cycle factor has nonnegative coefficients. Therefore
+\[
+ \dot W(s,a)\le\dot U(s)+sM(\ee^{S(s)}(1+\dot S(s))-1)
+ \le .093s/.248+.151sM .
+\]
+For $a=\eta$ and $0\le s\le R$, $sP(a)\le1.018\tau<.61$ and $M=P(a)$. Each $L_j$ at $a=\eta$ is at most $\ee^S$ times its part coming from the first power of $z$, by the same cycle factorization.
+
+To justify these comparisons explicitly, write
+\[
+ B_j(X,s)=\sum_{\ell=0}^j B_{j-\ell}(X,0)
+ [u^\ell]\exp\left(\sum_{k\ge2}u^k\frac{F(s^k)-1}{k}\right).
+\]
+The second factor has nonnegative coefficients and sums to $\ee^S$
+at $u=1$. For $X\ge1$ this gives
+\[
+ B_j(X,0)\le B_j(X,s)\le \ee^S B_j(X,0),\qquad
+ \dot B_j(X,s)=\sum_{k=2}^j s^k F'(s^k)B_{j-k}(X,s)
+    \le\dot S B_j(X,s).
+\]
+For $X<1$ we use the constant majorant $M$ in the convolution for
+$B_m(X,s)-B_m(X,0)$ and in its derivative. The unrestricted formulas
+follow by summing the exponential directly.
+
+A leading coefficient will also be useful. For $m\ge3$ the coefficient
+of $z\ee^{0y}$ in $\ph(z,y)$ is at least $1/3$, by the alternating sum
+for $B_m(0,0)$. For the unrestricted palette this coefficient is $\ee^{-1}$.
+
+\newpage
+\section{A uniform slit disk}\label{slit}
+We continue the germ of $y$ at zero to $|z|<R$ with $[r,R)$ removed.
+The continuation satisfies $|y|<.636$ there.
+For $\im z>0$, $|z|<R$ we count zeros of $y-\ph(z,y)$ in
+\[
+ -.65<\re y<\eta,\qquad 0<\im y<1 .
+\]
+Write $z=s\ee^{i\theta}$, $y=a+ib$. All powers in the expansion of $\ph$ in $z$ and $\ee^y$ have nonnegative coefficients. Thus $|\ph(z,y)|\le\ph(R,\eta)<.636$, excluding the left and top edges. At the bottom,
+$\im\ph(z,a)\ge(sP(a)-\dot W(s,a))\sin\theta>0$ by $|\sin k\theta|\le k\sin\theta$ and the preceding estimates.
+
+Suppose a zero lies on $a=\eta$. Necessarily $s\ge r$ and
+$b^2\le(\eta+.77\delta)^2-\eta^2<.018$. The real deficit
+$\ph(s,\eta)-\re\ph(z,y)\le .77\delta$ is a sum of nonnegative terms. Its term from $z\ee^{0y}$ is at least $s(1-\cos\theta)/3$ by the alternating sum for $B_m(0,0)$, so $\theta<.7$.
+For angles from zero to $\theta$ the angular derivative of $\im\ph$ is positive. Indeed it is at least
+\[
+ sP(\eta)\cos(.7)-b sP'(\eta)-\dot W(s,\eta)
+ \ge .238(1+.8+.8^2/2)\cos(.7)-.135(1.02)-.093-.151(.61)>0 .
+\]
+Here we used $P(\eta)\ge1+.8+.8^2/2$ since $\ee^\eta>1.8$, and $|\cos(v+w)-\cos v|\le|w|$.
+
+For $v\ge0$ and $0\le\theta\le.7$,
+$1-\cos(v+\theta)\ge v^2/2-v^4/24$.
+Up to $\pi-.7$ use monotonicity and Taylor's bound. From $\pi-.7$ to $\sqrt{12}$ the left side exceeds $1.5$ and the polynomial is at most $1.5$. Beyond this the polynomial is nonpositive. Keeping only the first power of $z$ in the deficit and applying this inequality to each $v=jb$ gives
+\[
+ .77\delta\ge \tfrac12 b^2D_2(\ee^{-.042}-16b^2/12)
+ \ge .93 b^2 D_2/2
+\]
+with derivatives at $(s,\eta)$. But $\sin v\ge v-v^3/6$ gives
+\[
+ \im\ph(z,y)\ge\im\ph(s,y)\ge b(1+\delta-b^2D_3/6)>b,
+\]
+since $.77\cdot3.53<3\cdot.93$ and $b>0$ implies $\delta>0$. This excludes the last edge.
+
+For small positive imaginary $z$ the only zero in the rectangle is the branch $y=z+O(z^2)$, by uniform convergence of $\ph$ to zero and local uniqueness. The function is entire in $y$, so the argument principle now gives exactly one simple zero throughout the upper half disk. Reflect it across the real axis. On $(-R,0)$ the real map sends $[-.65,0]$ into itself since $sP>\dot W\ge W$ and $|\ph|<.636$. Bounding the derivative at $X=1$ gives modulus at most $R\ee^{.042}<1$. The unique real fixed point depends continuously on the parameter by uniform contraction. The implicit function theorem therefore gives local holomorphic extensions which agree on overlaps along the interval. Near zero they coincide with the original germ, so the identity theorem identifies them with the upper and lower branches. On $(0,r)$ the same argument applies to the original power series.
+
+At each point of the slit the limit from above exists. Indeed the cluster set is connected as an intersection of nested compact connected sets, and consists of zeros in the closed rectangle of a nonzero entire function of $y$, hence is finite. At $s>r$ the limit $a+ib$ has $b>0$, since $\ph(s,a)>\ph(r,a)\ge a$.
+
+\newpage
+\section{Two jumps with a common factor}\label{jumps}
+Write $y(s+i0)=a+ib$ for $r<s<R$, and recall $\delta=s/r-1$.
+The key point is that the jump for $T$ will serve as a positive weight
+in both coefficient integrals.
+On the upper lip write $h=\eta-a$. The imaginary equation gives $1\le D_1(s,a)\le \ee^{-h}D_1(s,\eta)$, so $0\le h\le1.11\delta$. Hence $X>1.76$ and
+\[
+ D_2(s,a)=D_1(s,a)\left(1+X B_{m-2}/B_{m-1}\right)>2.2,
+\]
+using $B_{m-2}\ge X$ and $B_{m-1}\le\exp(X-1+S)<2.5$.
+Integrating $D_2$ in $a$ gives $h\le1.11\delta/2.2<.51\delta$. Since $1\le D_1(s,a)\le D_1(s,\eta)$, integration also yields
+\[
+ .53\delta\le .55\delta-1.11\delta h\le
+ \ph(s,a)-a\le .77\delta .
+\]
+From $|y|\le\eta+.77\delta$ and $a\ge\eta-.51\delta$ we have $b^2<.03$. The real equation, using the quadratic and quartic cosine bounds, gives
+\[
+ .96 b^2 D_2/2\le\ph(s,a)-a\le b^2 D_2/2 ,
+\]
+where $2.2<D_2<3$. As $1.06/3>.59^2$ and $1.54/(.96\cdot2.2)<.86^2$, this yields
+\begin{equation}\label{weight}
+ .59<p:=\frac{b}{\sqrt\delta}<.86.
+\end{equation}
+Put $G=C_m zF-T$ and $u=1-r/s=\delta/(1+\delta)$. The function
+$U$ is real across this interval, so
+\[
+ \im T(s+i0)=b,\qquad \im G(s+i0)=bD,\qquad
+ D=(1+\delta)\ee^{-h}\frac{\sin b}{b}-1 .
+\]
+On the cut we have the two-sided estimate
+\begin{equation}\label{Dbounds}
+ .34u\le D\le1.02u.
+\end{equation}
+Indeed, $D\le\delta\le1.018u$. Since $b^2<.8\delta$,
+\[
+ D\ge(1+\delta)(1-.51\delta)(1-.8\delta/6)-1
+ \ge\delta\left(1-1.018(.51+.8/6)\right)>.34\delta .
+\]
+
+\paragraph{Coefficient integrals.}
+For $H=T$ or $H=G$ we have $|H|<3$ on the slit disk by
+$|y|<.636$, $|U|<.04$, $R<.248$ and $C_m<2.33$. Thus for $j\ge1$,
+\begin{equation}\label{contour}
+ \left|r^j[z^j]H-\frac1\pi\int_0^{.018}
+ \frac{\im H(r(1+\delta)+i0)}{(1+\delta)^{j+1}}\,\dd\delta\right|
+ \le3(1.018)^{-j}.
+\end{equation}
+Deform the Cauchy contour first to radius $R'<R$, along two lines a
+positive distance from the slit, with a small arc around $r$. The arc
+contributes zero in the limit by boundedness. The two sides are conjugate
+and the upper side is traversed from $r$ outwards. Dominated convergence
+applies by the boundary limits in Section~\ref{slit}. The remaining circle
+contributes at most $3(r/R')^j$. Let $R'$ increase to $R$.
+\newpage
+\section{A determinant from two moments}\label{moments}
+The following estimate avoids differentiating either jump along the cut.
+It applies even to highly oscillatory weights.
+
+\begin{lemma}\label{cov}
+Let $u$ be a nonnegative random variable and $k>0$ with
+$\Var(u)\ge1.49k$ and $\E[u^2]\le3.75k$. Suppose
+$.59\le p\le.86$ and $.34u\le D\le1.02u$. Write
+\[
+ A=\E[p],\qquad Q=\E[pu],\qquad B=\E[pD],\qquad Z=\E[puD].
+\]
+Then
+\[
+ .014k<AZ-QB<2.83k.
+\]
+\end{lemma}
+\begin{proof}
+With respect to the probability law obtained by reweighting by $p/A$,
+the covariance of $u$ and $D$ is $(AZ-QB)/A^2$.
+The upper bound follows from $AZ\le.86^2\cdot1.02\cdot3.75k$.
+For the lower bound centre at $c=Q/A$ and put $w=u-c$.
+By \eqref{Dbounds} in the form $|D-.68u|\le.34u$,
+\begin{align*}
+ w(D-.68c)&\ge .68w^2-.34|w|u\\
+           &\ge .34w^2-.085u^2 .
+\end{align*}
+The last step is the nonnegativity of $(|w|-u/2)^2$. Multiply by $p$
+and take expectations. The centring cancels the term with $c$, since
+$\E[pw]=0$. Hence
+\begin{align*}
+ Z-cB&\ge .2006\,\E[(u-c)^2]-.0731\,\E[u^2]\\
+     &\ge(.2006\cdot1.49-.0731\cdot3.75)k>.024k .
+\end{align*}
+Here we used $\E[(u-c)^2]\ge\Var(u)$ for every constant $c$.
+Multiplication by $A\ge.59$ proves the claim.
+\end{proof}
+
+\paragraph{The distribution in the coefficient problem.}
+Fix $n\ge2200$. On $0<u<1$ take the beta probability law
+\[
+ \frac{u^{1/2}(1-u)^{n-3/2}}{\pi I_n}\,\dd u,\qquad
+ I_n=\frac1{2n-1}\binom{2n}{n}4^{-n}\ge\frac1{4n^{3/2}} .
+\]
+The normalization follows from the beta integral. For the inequality,
+induct on $n$ using $(2n+1)/(2n+2)\ge\sqrt{n/(n+1)}$ to get
+$\binom{2n}{n}4^{-n}\ge1/(2\sqrt n)$. The first two moments give
+\begin{align*}
+ \E[u]&=\frac{3}{2(n+1)},\qquad
+ \E[u^2]=\frac{15}{4(n+1)(n+2)}\le\frac{3.75}{n^2},\\
+ \Var(u)&=\frac{3(n-1/2)}{2(n+1)^2(n+2)}\ge\frac{1.49}{n^2}.
+\end{align*}
+Use \eqref{weight} and \eqref{Dbounds} for $0<u<.018/1.018$.
+On the rest of the interval set $p=.59$ and $D=.68u$.
+Lemma~\ref{cov} now applies with $k=n^{-2}$.
+\newpage
+\section{Successive coefficients}\label{transfer}
+Use the same normalizing factor $I_n$ for both orders. Define
+\[
+ a_j=\frac{r^j t_j}{I_n},\qquad
+ v_j=\frac{r^j(C_m f_{j-1}-t_j)}{I_n}
+ \qquad(j=n,n+1).
+\]
+In \eqref{contour} the change of variable $\delta=u/(1-u)$ gives
+\[
+ \sqrt\delta(1+\delta)^{-n-1}\dd\delta
+   =u^{1/2}(1-u)^{n-3/2}\dd u .
+\]
+At the next order an extra factor $1-u$ appears. Consequently each
+entry in the first row differs from the entry below it by at most
+$\varepsilon=1/(5000n^2)$ in the following table.
+\[
+ \begin{array}{l|cccc}
+    &a_n & a_{n+1} & v_n & v_{n+1}\\
+   \hline
+   \text{moment}& A&A-Q&B&B-Z
+ \end{array}
+\]
+Indeed, all four integrands multiplying the beta density are bounded
+in absolute value by one. Before division by $I_n$, extending the
+integral beyond $.018/1.018$ costs at most
+$(1.018)^{-n+1/2}/(\pi(n-1/2))<(1.018)^{-n}$. Including the circle,
+each normalized error is at most
+\[
+ 4(1.018)^{-n}/I_n\le16n^{3/2}(1.018)^{-n}<\varepsilon.
+\]
+For the last inequality use $10^5\cdot2200^3\cdot47<1.018^{2200}$
+and the decrease of $n^{7/2}(1.018)^{-n}$ from 2200 onwards.
+
+The determinant of the moment entries is
+$(A-Q)B-A(B-Z)=AZ-QB$. Its change under these four errors is at most
+$4\varepsilon+2\varepsilon^2<.001/n^2$. Lemma~\ref{cov} yields
+\begin{equation}\label{det}
+ .013/n^2<a_{n+1}v_n-a_nv_{n+1}<2.831/n^2.
+\end{equation}
+For $j=n,n+1$ we also have
+\[
+ .58<.59(1-\E[u])-2\varepsilon\le a_j+v_j
+     \le .86(1+1.02\E[u])+2\varepsilon<1.
+\]
+Since $q_m(j)=C_m a_j/(a_j+v_j)$, subtraction gives
+\[
+ q_m(n+1)-q_m(n)=C_m\,
+ \frac{a_{n+1}v_n-a_nv_{n+1}}{(a_n+v_n)(a_{n+1}+v_{n+1})}.
+\]
+Now $2<C_m<2.33$ and $2.33\cdot2.831/.58^2<20$ prove
+\eqref{inc} for $n\ge2200$. Moreover $v_n\to0$ since
+$0\le B\le.86\cdot1.02\E[u]$. The lower bound on $a_n+v_n$ proves
+$q_m(n)\to C_m$. Once \eqref{inc} holds for all $n\ge2$, summing it
+and comparing $\sum_{j\ge n} j^{-2}$ with integrals gives the two
+claimed bounds on $C_m-q_m(n)$.
+\newpage
+\section{Exact finite comparisons}\label{finite}
+Set $b_j=t_{j+1}$, so $q_m(n)=b_{n-1}/f_{n-1}$. A multiset with
+$w_i$ possible components of size $i\ge1$ has counts $M_0=1$ and
+\begin{equation}\label{euler}
+ jM_j=\sum_{i=1}^j M_{j-i}\sum_{d\mid i}d\, w_d .
+\end{equation}
+This follows by logarithmic differentiation of $\prod_{i\ge1}(1-z^i)^{-w_i}$.
+For forests take $w_i=b_{i-1}$, which gives $f_j$ from previously
+known terms. In the unrestricted model another application with
+$w_i=f_i$ gives $b_j$.
+
+For finite $m$ let $g_{q,j}$ count multisets of exactly $q$ nonempty
+forests using $j$ vertices. Their generating function in a variable $v$
+marking the number of forests is
+$\exp(\sum_{k\ge1}v^k(F(z^k)-1)/k)$. Differentiation in $v$ gives
+\[
+ qg_{q,j}=\sum_{k=1}^q\sum_{i=1}^{\lfloor j/k\rfloor}
+ f_i g_{q-k,j-ki},\qquad b_j=\sum_{q=0}^{\min(j,m)}g_{q,j}.
+\]
+Start with $g_{0,0}=1$, $g_{0,j}=0$ for $j>0$, and $b_0=f_0=1$.
+Compute $f_j$ before the groups of size $j$.
+
+\paragraph{One comparison for every large palette.}
+Superscripts now indicate the model used for each row. For each
+$m=3,\dots,17$ take $l=h=m$. For all $m\ge18$, including the unrestricted
+model, use $(l,h)=(18,\infty)$. Put
+\[
+ L_j=\frac{b_j^{(l)}}{f_j^{(h)}},\qquad
+ H_j=\frac{b_j^{(h)}}{f_j^{(l)}} .
+\]
+Inclusion of the classes implies $L_j\le q_m(j+1)\le H_j$.
+For each of these sixteen choices the integer comparisons give
+\begin{equation}\label{finitechecks}
+ 100n^2(L_n-H_{n-1})>1,\qquad
+ n^2(H_n-L_{n-1})<20\qquad(2\le n\le2200).
+\end{equation}
+We clear the positive denominators before comparing.
+For example, the first test is
+\[
+ 100n^2\bigl(b_n^{(l)} f_{n-1}^{(l)}
+      -b_{n-1}^{(h)}f_n^{(h)}\bigr)> f_n^{(h)} f_{n-1}^{(l)}.
+\]
+Thus no rounding enters the sign test. The supplied program
+\texttt{check\_increments.cpp} implements the recurrences with exact
+division checks and arbitrary precision integers. It checks all
+$16\cdot2199=35\,184$ pairs of inequalities, including the overlap at
+2200. Together with Section~\ref{transfer} this proves Theorem~\ref{main} once the following numerical bounds are in place.
+\newpage
+\section{Rational enclosures and verification}\label{numbers}
+\paragraph{Cycle sums.}
+For $c_n=t_n$ or $f_n$ retain $1\le n\le60$ and $2\le k\le40$ in
+$\sum_{n\ge1,\,k\ge2}c_n q^{kn}/k$. Since $c_n\le8^n$, the total omitted even
+in the logarithmic derivative is at most
+\[
+ \frac{x^{61}(61-60x)}{(1-x)^2(1-q)}+
+ \frac{8q^{41}}{(1-8q^{41})^2(1-q)},\qquad x=8q^2 .
+\]
+Sum $n8^n q^{kn}$ first over $k$ for the tail $n>60$ and first over $n$
+for $k>40$. At $q=.248$ this bound plus $2400\cdot10^{-23}$ for
+rounding each retained term down to a multiple of $10^{-23}$ is less than $10^{-14}$.
+The unrestricted counts then give the bounds of Section~\ref{bounds}.
+At $q=.243$, the three-colour counts give
+$U_3(q)>.0375$, $F_3(q^2)>1.0672$ and $F_3(q^3)>1.0147$.
+For the function $g$ of Section~\ref{critical}, one obtains
+$g'(.611)<0<g'(.612)<.002$ and $g(.612)>.0007$.
+Convexity makes the tangent estimate valid on the whole indicated interval.
+
+\paragraph{Unrestricted critical point.}
+Define $E(q)$ by $E(q)-\ee^{-E(q)}=U_\infty(q)$.
+The left side increases strictly from $-\infty$ to $+\infty$.
+Consequently $E(q)$ and
+\[
+ q\exp\!\left(E(q)+\exp(E(q))-1+S_\infty(q)\right)
+\]
+increase strictly on the positive interval considered. The latter
+expression equals one at $r_*$ by the critical equations. Substitution
+gives the following directed bounds. At the left endpoint use both upper
+estimates to bound the expression from above and at the right use both
+lower estimates to bound it from below.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$q$ & Lower bound for $E(q)$ & Upper bound for $E(q)$ & Expression\\
+\midrule
+$.23868564645$ & $.590237454270$ & $.590237454281$ & $<1$\\
+$.23868564646$ & $.590237454283$ & $.590237454300$ & $>1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+This brackets $r_*$ and $\eta_*=E(r_*)$, and hence $C_\infty$.
+All exponential evaluations here use the degree 22 Taylor polynomial
+on $[0,2]$ and at most twice the first omitted term for the remainder.
+
+\paragraph{Reproduction.}
+In the accompanying code, run \texttt{python3 check\_constants.py}
+for the directed estimates and the table in Corollary~\ref{sharp}.
+Compile \texttt{check\_increments.cpp} with a C++17 compiler and GMP,
+linking \texttt{-lgmpxx -lgmp}. Run the resulting executable without
+arguments. Both tests are independent of floating-point arithmetic.
+\newpage
+\section{Extent of formal verification}\label{lean}
+The \href{\repo}{public repository} contains the proofs and instructions
+for Lean and Mathlib 4.24.0. The formal results cover the following parts of the argument.
+
+\paragraph{Counting classes and the original conjecture.}
+The \href{\repo/blob/v1.0.1/Conjectures/KPComplete.lean}{earlier formalization}
+normalizes a representative by recursively replacing the lists of children
+within groups and the colour-indexed collections of groups by multisets.
+It verifies that the normal form is a complete invariant. Thus
+\texttt{KimPark.conjecture\_4\_2} and \texttt{KimPark.minimum\_ratio}
+refer to the actual quotient classes. This proof includes the sharp lower
+constant and the uniform upper bound $1417/500$.
+
+\paragraph{Sharp upper bound.}
+At revision \href{\repo/tree/901a86770f1b35f75bdeef2fe0c9d6ef92eeb353}{\texttt{901a867}},
+\href{\repo/blob/901a86770f1b35f75bdeef2fe0c9d6ef92eeb353/Supremum/Sharp.lean}{\texttt{KimPark.Sharp.sharp}}
+identifies $C_\infty$ with the least upper bound over all finite
+palettes and proves the numerical enclosure. The theorem
+\texttt{optimal\_constant} proves strictness at every finite pair and
+supplies a counterexample to every smaller upper bound.
+This proof uses a different estimate on the cut, with integer checks
+through order 1451. Run \texttt{python3 Supremum/check.py} in the
+repository to build the certificates and audit the axioms.
+
+\paragraph{Consecutive orders.}
+In \texttt{Increment.lean}, \texttt{moment\_determinant} proves
+Lemma~\ref{cov} from the pointwise and moment bounds.
+The theorem \texttt{increment\_of\_moments} checks the effect of the
+four errors and the final division in Section~\ref{transfer}.
+The derivation of these inputs from the counting series and the
+integer calculation in Section~\ref{finite} remain outside the
+formal proof of monotonicity.
+
+\paragraph{Disclosure.}
+The author directed OpenAI Codex agents in developing the mathematical
+arguments, software, formalization and manuscript. Other Codex agents
+reviewed portions of the proofs and computations. This preprint has not
+undergone independent human peer review.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{prior} E. Bunel Horriere.
+\emph{The Kim--Park inequalities for locally coloured rooted forests}.
+Zenodo v1.0.1, 2026. \href{https://doi.org/10.5281/zenodo.25151000}{doi:10.5281/zenodo.25151000}.
+\bibitem{fs} P. Flajolet and R. Sedgewick.
+\emph{Analytic Combinatorics}. Cambridge University Press, 2009.
+\href{https://doi.org/10.1017/CBO9780511801655}{doi:10.1017/CBO9780511801655}.
+\bibitem{kp} E. Kim and S. Park.
+\emph{Inequalities and asymptotics for locally colored rooted forests and forest-type Fano generalized Bott manifolds}.
+\href{https://arxiv.org/abs/2612.15972v1}{arXiv:2612.15972v1}, 2026.
+\bibitem{sn21} Sniper project. \href{\sniper/1558eeb2b34b0db14d25c5d52692a101675bc99e/problems/kim-park-locally-colored-forest-inequalities/im-results/review-and-sharp-ratio-agent21.md}{Sharp uniform lower ratio}. Research note 21, 2026.
+\bibitem{sn28} Sniper project. \href{\sniper/4794347112102c414fcc5e3c8230c95cddf21d65/problems/kim-park-locally-colored-forest-inequalities/im-results/hankel-and-sharp-upper-agent28.md}{Hankel positivity and the exact extremal limiting ratio}. Research note 28, 2026.
+\bibitem{sn47} Sniper project. \href{\sniper/9aa2fa16fc693e17347de66f6651bed0e967da66/problems/kim-park-locally-colored-forests/im-results/uniform-eventual-agent47.md}{Uniform asymptotic separation}. Research note 47, 2026.
+\bibitem{sn99} Sniper project. \href{\sniper/05f57390580f2314aa2984533a1a42ac81bdb3ee/problems/kim-park-locally-colored-forests/im-results/complete-agent99.md}{All-order proof of the two strict inequalities}. Research note 99, 2026.
+\bibitem{sn120} Sniper project. \href{\sniper/97990b3c0bbb1e38a889734977731884eb5ff4aa/problems/kim-park-locally-colored-forest-inequalities/im-results/uniform-derivative-cutoff-agent120.md}{Uniform derivative cutoff}. Research note 120, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

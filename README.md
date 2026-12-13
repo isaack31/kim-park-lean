@@ -1,8 +1,20 @@
 # The Kim–Park inequalities for locally coloured rooted forests
 
-[Read the paper (PDF)](output/pdf/kim-park.pdf) · [Lean theorems](Conjectures/KPComplete.lean#L103) · [Version 1.0.1](https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.1)
+[Strict Monotonicity and Sharp Bounds for the Kim-Park Ratios (PDF)](output/pdf/kim-park-ratios.pdf) · [LaTeX source](paper/kim-park-ratios.tex) · [Reproduce the checks](monotonicity/README.md)
 
-We prove [Conjecture 4.2 of Eunmi Kim and Seonjeong Park](https://arxiv.org/pdf/2612.15972v1#page=16) and determine the optimal lower constant. This repository contains the paper, its source, a Lean 4 formalization and an independent arithmetic check.
+We prove [Conjecture 4.2 of Eunmi Kim and Seonjeong Park](https://arxiv.org/pdf/2612.15972v1#page=16) and determine both optimal constants. The [original paper](output/pdf/kim-park.pdf) and [version 1.0.1](https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.1) give the first set of bounds.
+
+## Strict increase from order two
+
+Write $q_m(n)=t_n^{(m)}/f_{n-1}^{(m)}$ for the tree count divided by the forest count one order below. For every palette of at least three colours, including the unrestricted model, $q_m(1)=q_m(2)=1$ and
+
+$$
+\frac{1}{100} < n^2\bigl(q_m(n+1)-q_m(n)\bigr) < 20 \qquad (n\ge 2).
+$$
+
+The proof estimates a determinant of consecutive coefficients from order 2200 onwards. An [exact integer calculation](monotonicity/check_increments.cpp) checks 35,184 pairs of inequalities through order 2200. [Lean](monotonicity/Increment.lean) checks the determinant estimate and the passage from moment bounds and error estimates to the final inequalities. The derivation of the analytic inputs and the finite calculation remain outside this formalization. Both sharp constants have separate complete Lean proofs.
+
+Run `python3 monotonicity/package.py` at the repository root to build `tmp/kim-park-arxiv.zip` with the LaTeX source and ancillary code. The [article metadata](monotonicity/arxiv.txt) is separate.
 
 ## Supplement on the optimal upper constant
 

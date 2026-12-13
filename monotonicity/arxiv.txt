@@ -1,0 +1,29 @@
+Title
+Strict Monotonicity and Sharp Bounds for the Kim-Park Ratios
+
+Authors
+Emile Bunel Horriere
+
+Primary category
+math.CO (Combinatorics)
+
+MSC (2020)
+05A20, 05A15, 05C30
+
+Comments
+11 pages. Ancillary files include exact arithmetic checks and Lean 4 proofs of the determinant and error estimates.
+
+Abstract
+Let $q_m(n)$ be the ratio of the number of locally coloured rooted trees
+on $n$ vertices to the number of rooted forests on $n-1$ vertices with
+the same colour rule. For every palette of at least three colours, we prove
+that $q_m(n)$ increases strictly from $n=2$ onwards. The successive
+differences lie between $1/(100n^2)$ and $20/n^2$, uniformly in the
+palette. For $n\ge 12$ the minimum is $123998/61403$, attained only
+for three colours at order 12. The supremum over all orders and palettes
+is the unrestricted limiting ratio, which lies strictly between
+$2.3218642644$ and $2.3218642648$. We estimate a determinant of
+consecutive coefficients using a beta distribution and a quadratic
+inequality. An exact integer calculation covers the comparisons through
+order 2200. Separate Lean 4 proofs verify both sharp constants and two
+steps of the argument for strict increase.
