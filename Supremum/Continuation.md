@@ -1,6 +1,6 @@
 # From real generating functions to the contour estimate
 
-The theorem [`continuation_of_real_data`](../Conjectures/KPFromReal.lean) constructs the function used by the coefficient transfer. Fix a palette size $m$, a positive radius $r$, and a real number $\eta$. Assume `RealData m r η` as detailed below. For any $0\le C\le2.33$, Lean constructs a function $G$ on the closed log-annulus
+The theorem [`continuation_of_real_data`](../Conjectures/KPFromReal.lean) constructs the function used by the coefficient transfer. Fix a palette size $m$, a positive radius $r$, and a real number $\eta$. Its input `RealData m r η` now follows from the endpoint estimates below. For any $0\le C\le2.33$, Lean constructs a function $G$ on the closed log-annulus
 
 $$
 0\le \operatorname{Re}w\le \log(1.018),\qquad
@@ -9,15 +9,24 @@ $$
 
 It proves continuity on the rectangle, holomorphy in its interior, the counting-series trace on the inner edge and the bound $|G|\le3$ on the outer edge. It identifies the difference across the cut as $2iJ(\delta)$ for $\delta=e^{\operatorname{Re}w}-1$ and proves the estimates in `Lip`. This is the domain needed for [contour deformation](../Conjectures/KPContour.lean).
 
-## What remains to prove on the real axis
+## The remaining formal input
 
-The following are hypotheses of the current Lean theorem.
+The combined theorem [`sharp_of_finite_tests`](Conclusion.lean) assumes that for every finite palette $m\ge3$ some rectangle satisfies [`FiniteTests`](../Conjectures/KPFiniteTests.lean). These tests involve signs of the defect and its derivative, together with comparisons of coefficient sums at specified endpoints. [The written argument](Corners.md) uses ten rational boxes, the last of which covers all $m\ge12$. Its [arithmetic check](../verify_corners.py) and the bounds relating the computed quantities to the infinite series are separate from Lean.
 
-1. [`RealCircle`](../Conjectures/KPRealCircle.lean) requires $0<r\le0.25$, $F(r)=e^\eta$ as a convergent sum and the forest and tree identities at $0<z<r$. The identities are written using the complex functions evaluated at real arguments. The tree sum on the circle follows from forest convergence.
-2. [`RealData`](../Conjectures/KPFromReal.lean) requires $0.59\le\eta\le0.622$ and [`RealRows`](../Conjectures/KPRealRows.lean). For each $0\le x\le\log(1.018)$ and $a\le\eta$, put $s=re^x$. The required nonnegative weights $p_{nj}$ represent the terms in $z^{n+1}e^{jy}$ at $(s,a)$. Their generating identity is tested at smaller real arguments $(se^u,a+v)$ for $u,v<0$. The target of this identity is the [actual implicit map](../Conjectures/KPPhi.lean) built from the quotient counts.
-3. The weights must satisfy [`Radial`](../Conjectures/KPRadial.lean). In particular $M=\sum p_{nj}$ and $d_i=\sum j^i p_{nj}$ for $1\le i\le4$. The bounds include the critical minimum, growth away from the critical radius, first-power contributions and moment ratios. All of these statements are uniform in the indicated real ranges. The numerical estimates of the [supplement](../paper/supremum.tex) use the stronger $r\le0.243$ to ensure $1.018r<0.248$.
+Lean proves [monotonicity of the weights](../Conjectures/KPRowOrder.lean) and interpolates the signed estimate between $1/4$ and $1$. Thus `FiniteTests.box` gives the moment comparisons on the entire rectangle. [A supporting line](../Conjectures/KPStationary.lean) controls the right side. [Compactness](../Conjectures/KPBoxMinimum.lean) then yields a stationary zero. [`BoxTests.corner_tests`](../Conjectures/KPBoxTests.lean) recovers the characteristic equations and estimates at $r$ and $1.018r$.
 
-The [final theorem](Conclusion.lean) also needs the equations for the unrestricted point and its numerical bracket. No existence theorem for these inputs is claimed here.
+## From the two radii to the original series
+
+* [Positive expansions](../Conjectures/KPPositiveSeries.lean) are closed under finite sums and products. [Cycle bounds](../Conjectures/KPPositiveCycles.lean) give positive expansions for all repeated terms. The [block recurrence](../Conjectures/KPExpansion.lean) bounds the degree in $e^a$ by $m$. Summing over the fibres of the degree map constructs the required coefficients $p_{nj}$ and all four moments. Their [uniqueness](../Conjectures/KPUniqueWeights.lean) uses a one-variable substitution.
+* [Interpolation](../Conjectures/KPShiftRadius.lean) bounds mass and first moment by chords in $\delta=e^x-1$ on $[0,0.018]$. Decreasing $a$ from $\eta$ multiplies each coefficient by $e^{-j(\eta-a)}$. [Moment bounds](../Conjectures/KPVerticalBounds.lean) use the single change of sign in $j^3-11j$ and $j^4-16j^2$. [An affine lower bound](../Conjectures/KPShiftLeading.lean) controls the signed first power. This proves [all the real row estimates](../Conjectures/KPFromCorners.lean). For the mixed moment the oblique inequality uses $0.2D_1$, since $0.9-11\cdot0.123/2-0.2>0$.
+* For [vertex cutoffs](../Conjectures/KPSlice.lean) the dilation in a cycle of length $k$ gives a triangular summation domain. Enlarging it to a rectangle gives an upper bound. When both series converge, exhausting that domain gives equality. The [weighted Newton inequalities](../Conjectures/KPNewtonValue.lean) follow by differentiating in a separate marking variable. [The exponential formula](../Conjectures/KPMultisetValue.lean) and [the finite block identity](../Conjectures/KPBlockValue.lean) follow from the coefficient recurrences.
+* [Induction on the vertex cutoff](../Conjectures/KPAtRadius.lean) bounds every partial sum of $F_m(r)$ by $e^\eta$, since deleting the root decreases the cutoff by one. The two exact multiset identities apply at the resulting point of convergence. Uniqueness of the real fixed point below $\eta$ gives $F_m(r)=e^\eta$. Thus [the circle identities](../Conjectures/KPMomentData.lean) and `RealData` follow from the moment tests.
+
+## The unrestricted constant
+
+The unrestricted point and the decimal enclosure are unconditional in Lean. [The Euler recurrences](../Conjectures/KPUnlimited.lean) yield both exponential identities. At a solution of the scalar characteristic equations the cutoff argument proves convergence and the two exponential tangent inequalities force $T(\rho)=e^{-\xi}$. The strict extra factor at a larger argument gives a contradiction, establishing [the radius of convergence](../Conjectures/KPTrueRadius.lean).
+
+To locate the parameters, the [integer checks](../Conjectures/KPEndpointDigits.lean) use the original packed coefficients. For each of the two radii and two cycle series, the kernel evaluates 56 orders and 25 repetitions ($k=2,\ldots,26$). [Geometric tails](../Conjectures/KPCycleBounds.lean) and [downward rounding](../Conjectures/KPRounding.lean) give total error at most $10^{-14}$ per sum. The [continuous scalar map](../Conjectures/KPCriticalMap.lean) crosses 1 by the [endpoint tests](../Conjectures/KPCertifiedPoint.lean). The original coefficient obstruction now gives [the lower bound on every uniform constant](../Conjectures/KPCriticalLower.lean).
 
 ## How the continuation is constructed
 
@@ -31,4 +40,4 @@ The same data imply the [characteristic equations](../Conjectures/KPCharacterist
 
 ## Reproduction
 
-Run `sh verify.sh` for the library and its axiom audit. Run `python3 Supremum/check.py` for the large finite certificates and the combined theorem `KimPark.Sharp.sharp_of_real_data`. The axiom audit checks the transitive dependencies of the proofs. It does not discharge the hypotheses listed above.
+Run `sh verify.sh` for the library and its axiom audit. Run `python3 Supremum/check.py` for the large finite certificates and the combined theorem `KimPark.Sharp.sharp_of_finite_tests`. The axiom audit checks the transitive dependencies of the proofs. It does not discharge the hypotheses listed above.

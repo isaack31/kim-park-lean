@@ -16,7 +16,13 @@ run_cmd do
     ``KimPark.Sharp.Sector.unique, ``KimPark.Sharp.StripMap.lift,
     ``KimPark.Sharp.bounds_of_real, ``KimPark.Sharp.RealCircle.circle,
     ``KimPark.Sharp.RealData.correction, ``KimPark.Sharp.RealData.radius_gt,
-    ``KimPark.Sharp.continuation_of_real_data] do
+    ``KimPark.Sharp.continuation_of_real_data, ``KimPark.Sharp.Bounds.critical_sum,
+    ``KimPark.Sharp.MomentData.realData, ``KimPark.Sharp.certified_point,
+    ``KimPark.Sharp.certified_unrestricted, ``KimPark.Sharp.supremum_bounds,
+    ``KimPark.Sharp.lower_at_radius, ``KimPark.Sharp.CornerData.moments,
+    ``KimPark.Sharp.positive_rows, ``KimPark.Sharp.unique_weights,
+    ``KimPark.Sharp.CornerTests.data, ``KimPark.Sharp.BoxTests.corner_tests,
+    ``KimPark.Sharp.FiniteTests.box] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for ax in used do
@@ -29,3 +35,11 @@ run_cmd do
 #print axioms KimPark.ratio_upper
 #print axioms KimPark.ratio_gap
 #print axioms KimPark.Sharp.continuation_of_real_data
+#print axioms KimPark.Sharp.MomentData.realData
+#print axioms KimPark.Sharp.supremum_bounds
+#print axioms KimPark.Sharp.lower_at_radius
+#print axioms KimPark.Sharp.CornerData.moments
+#print axioms KimPark.Sharp.positive_rows
+#print axioms KimPark.Sharp.unique_weights
+#print axioms KimPark.Sharp.BoxTests.corner_tests
+#print axioms KimPark.Sharp.FiniteTests.box

@@ -25,7 +25,7 @@ structure Radial (t : Weights) (a η δ : ℝ) : Prop where
   leading : -0.65 ≤ a → ∃ l, HasSum (fun i => t.p i * bottomWeight i) l ∧ 0 < l
   pair : η-0.021 ≤ a → ∃ l, HasSum (fun i => t.p i * firstTwo i) l ∧ 0.2 ≤ l
   near : η-0.09 ≤ a → 0 < t.d₁ ∧ 0 < t.d₂ ∧ t.d₃ ≤ 11*t.d₁ ∧ t.d₄ ≤ 16*t.d₂ ∧
-    ∃ V, HasSum (fun i => t.p i*i.2*i.1) V ∧ V ≤ 0.103*t.d₁
+    ∃ V, HasSum (fun i => t.p i*i.2*i.1) V ∧ V ≤ 0.2*t.d₁
   edge : a = η → 1+δ ≤ t.d₁ ∧ t.d₂ ≤ 3 ∧ t.d₃ ≤ 3.53*t.d₂ ∧
     (∃ W, HasSum (fun i => t.p i*i.1) W ∧ W ≤ 0.16) ∧
     (∃ l, HasSum (fun i => if i.1 = 0 then t.p i*(i.2:ℝ)^2 else 0) l ∧ 0.957*t.d₂ ≤ l)

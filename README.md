@@ -12,21 +12,19 @@ The supplement argues that the limiting constant identified by Kim and Park is t
 
 ### Lean status on main
 
-The [finite proof](Supremum/Finite.lean) covers every palette with at least three colours and every tree order from 1 to 1451. Each ratio is strictly below 2.321. At 1450 colours and order 1451 the ratio exceeds 2.3199. Combined with the original upper bound, [`global_bracket`](Supremum/Conclusion.lean) gives the unconditional enclosure
+The [unconditional Lean theorem](Conjectures/KPCriticalLower.lean) now gives
 
 $$
-2.3199 < \sup_{m\ge3,\ n\ge1} \rho_m(n) \le 2.834.
+2.3218642644 < \sup_{m\ge3,\ n\ge1} \rho_m(n) \le 2.834.
 $$
 
-The exact supremum is **conditional in Lean**. [`sharp_of_real_data`](Supremum/Conclusion.lean) proves the least upper bound, strict inequality for every pair and the decimal enclosure from three inputs involving only real arguments.
+Lean proves that the [unrestricted forest series](Conjectures/KPTrueRadius.lean) has a positive convergence threshold $\rho$, with value $e^\xi$ there. It certifies $2.3218642644 < 1/(\rho e^\xi) < 2.3218642648$ and proves that every uniform upper bound is at least this constant. The [finite proof](Supremum/Finite.lean) covers every palette with at least three colours and every tree order from 1 to 1451. Each of these ratios is strictly below 2.321.
 
-* `Bracket` locates the two unrestricted critical parameters. Lean checks the conversion to the interval for the constant.
-* `UnrestrictedPoint` requires the unrestricted tree sum and critical equation at those parameters.
-* For every finite palette with at least three colours, [`RealData`](Conjectures/KPFromReal.lean) requires critical parameters, a convergent forest sum, the two real generating function identities and bounds on positive coefficient sums.
+The **exact supremum remains conditional in Lean**. [`sharp_of_finite_tests`](Supremum/Conclusion.lean) proves that the candidate is the least upper bound and that every ratio is strictly smaller, given [inequalities at explicit endpoints](Conjectures/KPFiniteTests.lean) for each finite palette. Lean constructs the positive weights, proves the existence of the critical point from four signs and extends the moment estimates throughout the rectangle. It also checks convergence, analytic continuation, estimates on the cut and coefficient transfer. [The proof guide](Supremum/Continuation.md) explains these steps.
 
-Lean now [constructs the analytic continuation](Conjectures/KPFromReal.lean) and both boundary traces from these data. It also derives the [finite-palette correction](Conjectures/KPCharacteristic.lean) and [strict ordering of the radii](Conjectures/KPRadii.lean). The [proof guide](Supremum/Continuation.md) explains the argument and the outstanding real estimates. The supplementary paper remains a research draft without independent human peer review.
+The [written proof of the remaining inequalities](Supremum/Corners.md) uses [exact rational arithmetic](verify_corners.py) for palettes 3 through 11 and a common bound for all palettes of size at least 12. The comparison of the infinite series with these rational bounds, including the uniform argument for large palettes, is outside Lean. The supplementary proof has not received independent human peer review.
 
-Run `python3 Supremum/check.py` from the repository root for the extended Lean check. Allow several minutes. Python generates witnesses under `tmp/sup`. Lean checks the packed recurrences by kernel reduction, connects them to the original counts and audits the final declarations for unexpected axioms. The standard build skips these large certificates. Run `python3 verify_supremum.py` separately for the paper’s arithmetic checks.
+Run `sh verify.sh` for the library and axiom audit, `python3 verify_corners.py` for the two-radius comparisons and `python3 Supremum/check.py` for the full finite certificates and combined Lean theorem. The latter generates witnesses under `tmp/sup` and takes several minutes. `python3 verify_supremum.py` checks the original supplement's arithmetic separately.
 
 ## Main result of v1.0.1
 

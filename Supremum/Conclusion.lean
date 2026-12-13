@@ -1,25 +1,14 @@
 import Finite
 import Conjectures.KPRadii
-import Conjectures.KPInterval
+import Conjectures.KPTrueRadius
+import Conjectures.KPFiniteTests
 import Lean.Util.CollectAxioms
 
-/-! The original analytic reduction is followed by a reduction using only
-real arguments. The real inputs remain hypotheses. -/
+/-! The lower estimate is unconditional. The reduction of the upper
+estimate ends with inequalities at the corners of explicit boxes. -/
 noncomputable section
 namespace KimPark.Sharp
 open MeasureTheory Real Set Filter Topology
-
-def ratios : Set ℝ := {x | ∃ m n, 3 ≤ m ∧ 1 ≤ n ∧ x = (ratio m n : ℝ)}
-
-theorem posF (m n : ℕ) (hm : 3 ≤ m) : (0:ℝ) < F m n := by
-  have p := (KimPark.conjecture_4_2 m hm).2 (n+1) (by omega)
-  rw [forestCard, Nat.add_sub_cancel] at p
-  exact_mod_cast (show 0 < (canonical m).F n by omega)
-
-theorem realRatio (m j : ℕ) : (ratio m (j+1) : ℝ) = (B m m j : ℝ) / F m j := by
-  rw [ratio_eq]
-  push_cast
-  rfl
 
 theorem finiteWindow :
     (∀ m n, 3 ≤ m → 1 ≤ n → n ≤ 1451 → (ratio m n : ℝ) < 2.321) ∧
@@ -36,13 +25,7 @@ theorem finiteWindow :
 
 /-- An unconditional enclosure of the supremum over *all* orders. -/
 theorem global_bracket : 2.3199 < sSup ratios ∧ sSup ratios ≤ 2.834 := by
-  obtain ⟨x,hx,lt⟩ := finiteWindow.2
-  have ub : (2.834:ℝ) ∈ upperBounds ratios := by
-    rintro _ ⟨m,n,hm,hn,rfl⟩
-    have e := (Rat.cast_lt (K := ℝ)).mpr (KimPark.ratio_upper m n hm hn)
-    push_cast at e
-    linarith
-  exact ⟨lt.trans_le (le_csSup ⟨_,ub⟩ hx), csSup_le ⟨_,hx⟩ ub⟩
+  exact ⟨by linarith [supremum_bounds.1],supremum_bounds.2⟩
 
 /-- Explicit remaining analytic inputs for the upper estimate. -/
 structure Slit (ρ ξ : ℝ) (m : ℕ) where
@@ -54,10 +37,6 @@ structure Slit (ρ ξ : ℝ) (m : ℕ) where
   critical : η - exp (-η) ≥ cycleSum (B m m) r + r^(m+1)
   boundary : ∀ δ ∈ Ioc (0:ℝ) 0.018, Lip (1/(ρ*exp ξ)*r*exp η) δ (J δ)
   extension : Continuation (scaled m r (1/(ρ*exp ξ))) J
-
-structure UnrestrictedPoint (ρ ξ : ℝ) where
-  trees : HasSum (fun j : ℕ => (groups j : ℝ)*ρ^(j+1)) (exp (-ξ))
-  critical : cycleSum groups ρ = ξ - exp (-ξ)
 
 theorem strict_of_slits {ρ ξ : ℝ} (box : Bracket ρ ξ) (u : UnrestrictedPoint ρ ξ)
     (models : ∀ m : ℕ, 3 ≤ m → Slit ρ ξ m) :
@@ -90,32 +69,6 @@ theorem strict_of_slits {ρ ξ : ℝ} (box : Bracket ρ ξ) (u : UnrestrictedPoi
   rw [realRatio, div_lt_iff₀ (posF _ _ hm)]
   exact sub_pos.mp h
 
-/-- At every positive point of convergence the group sum is a lower
-bound on every uniform upper bound for the actual finite-palette ratios. -/
-theorem series_lower {ρ c : ℝ} (pr : 0 < ρ) (sm : Summable (mass ρ))
-    (hc : c ∈ upperBounds ratios) : (∑' j, mass ρ j) ≤ c := by
-  have coef (j : ℕ) : (groups j : ℝ) ≤ c * forest j := by
-    let m := max 3 j
-    have hm : 3 ≤ m := le_max_left _ _
-    have h := hc (show (ratio m (j+1) : ℝ) ∈ ratios from ⟨m,j+1,hm,by omega,rfl⟩)
-    rw [realRatio, div_le_iff₀ (posF _ _ hm)] at h
-    obtain ⟨a,b⟩ := diagonal m j (le_max_right _ _)
-    rwa [a,b] at h
-  exact obstruction pr sm coef
-
-theorem least_of_point {ρ ξ : ℝ} (pr : 0 < ρ) (u : UnrestrictedPoint ρ ξ)
-    {c : ℝ} (hc : c ∈ upperBounds ratios) : 1/(ρ*exp ξ) ≤ c := by
-  have sm : HasSum (mass ρ) (1/(ρ*exp ξ)) := by
-    have h := u.trees.mul_right (1/ρ)
-    rw [exp_neg, show (exp ξ)⁻¹*(1/ρ) = 1/(ρ*exp ξ) by field_simp] at h
-    apply h.congr_fun
-    intro j
-    unfold mass
-    rw [pow_succ]
-    field_simp
-  rw [← sm.tsum_eq]
-  exact series_lower pr sm.summable hc
-
 theorem sharp_of_analytic_data {ρ ξ : ℝ} (box : Bracket ρ ξ) (u : UnrestrictedPoint ρ ξ)
     (models : ∀ m : ℕ, 3 ≤ m → Slit ρ ξ m) :
     IsLUB ratios (1/(ρ*exp ξ)) ∧ (∀ x ∈ ratios, x < 1/(ρ*exp ξ)) ∧
@@ -144,6 +97,61 @@ theorem sharp_of_real_data {ρ ξ : ℝ} (box : Bracket ρ ξ) (u : Unrestricted
   choose! r η hd using models
   exact sharp_of_analytic_data box u (fun m h => (hd m h).slit h box u)
 
+/-- Only the finite-palette real coefficient estimates remain.
+The unrestricted point and its enclosure are constructed in the library. -/
+theorem sharp_of_moments
+    (models : ∀ m : ℕ, 3 ≤ m → ∃ r η : ℝ, MomentData m r η) :
+    ∃ ρ ξ : ℝ, Bracket ρ ξ ∧ UnrestrictedPoint ρ ξ ∧
+      IsLUB ratios (1/(ρ*exp ξ)) ∧ (∀ x ∈ ratios, x < 1/(ρ*exp ξ)) ∧
+      2.3218642644 < 1/(ρ*exp ξ) ∧ 1/(ρ*exp ξ) < 2.3218642648 := by
+  obtain ⟨ρ,ξ,b,u,_⟩ := critical_lower
+  refine ⟨ρ,ξ,b,u,sharp_of_real_data b u ?_⟩
+  intro m hm
+  obtain ⟨r,η,d⟩ := models m hm
+  exact ⟨r,η,d.realData⟩
+
+/-- A single expansion per finite palette, with moment tests at two radii.
+The forest radius in the conclusion is the actual convergence threshold. -/
+theorem sharp_of_corners
+    (models : ∀ m : ℕ, 3 ≤ m → ∃ r η : ℝ, CornerData m r η) :
+    ∃ ρ ξ : ℝ, Bracket ρ ξ ∧ UnrestrictedPoint ρ ξ ∧
+      HasSum (row forest ρ) (exp ξ) ∧
+      (∀ x : ℝ, 0 ≤ x → (Summable (row forest x) ↔ x ≤ ρ)) ∧
+      IsLUB ratios (1/(ρ*exp ξ)) ∧ (∀ x ∈ ratios, x < 1/(ρ*exp ξ)) ∧
+      2.3218642644 < 1/(ρ*exp ξ) ∧ 1/(ρ*exp ξ) < 2.3218642648 := by
+  obtain ⟨ρ,ξ,b,u,f,radius,_⟩ := lower_at_radius
+  refine ⟨ρ,ξ,b,u,f,radius,sharp_of_real_data b u ?_⟩
+  intro m hm
+  obtain ⟨r,η,d⟩ := models m hm
+  exact ⟨r,η,d.moments.realData⟩
+
+/-- The counting series supply the positive expansions. The remaining
+input is the existence of parameters satisfying the two-radius tests. -/
+theorem sharp_of_corner_tests
+    (models : ∀ m : ℕ, 3 ≤ m → ∃ r η : ℝ, CornerTests m r η) :
+    ∃ ρ ξ : ℝ, Bracket ρ ξ ∧ UnrestrictedPoint ρ ξ ∧
+      HasSum (row forest ρ) (exp ξ) ∧
+      (∀ x : ℝ, 0 ≤ x → (Summable (row forest x) ↔ x ≤ ρ)) ∧
+      IsLUB ratios (1/(ρ*exp ξ)) ∧ (∀ x ∈ ratios, x < 1/(ρ*exp ξ)) ∧
+      2.3218642644 < 1/(ρ*exp ξ) ∧ 1/(ρ*exp ξ) < 2.3218642648 := by
+  apply sharp_of_corners
+  intro m hm
+  obtain ⟨r,η,d⟩ := models m hm
+  exact ⟨r,η,d.data⟩
+
+/-- A finite list of endpoint inequalities per palette suffices. -/
+theorem sharp_of_finite_tests
+    (models : ∀ m : ℕ, 3 ≤ m → ∃ a b c d : ℝ, FiniteTests m a b c d) :
+    ∃ ρ ξ : ℝ, Bracket ρ ξ ∧ UnrestrictedPoint ρ ξ ∧
+      HasSum (row forest ρ) (exp ξ) ∧
+      (∀ x : ℝ, 0 ≤ x → (Summable (row forest x) ↔ x ≤ ρ)) ∧
+      IsLUB ratios (1/(ρ*exp ξ)) ∧ (∀ x ∈ ratios, x < 1/(ρ*exp ξ)) ∧
+      2.3218642644 < 1/(ρ*exp ξ) ∧ 1/(ρ*exp ξ) < 2.3218642648 := by
+  apply sharp_of_corner_tests
+  intro m hm
+  obtain ⟨a,b,c,d,h⟩ := models m hm
+  exact h.box.corner_tests
+
 end KimPark.Sharp
 
 open Lean in
@@ -155,11 +163,14 @@ run_cmd do
                ``KimPark.Sharp.jump, ``KimPark.Sharp.transfer,
                ``KimPark.Sharp.deform, ``KimPark.Sharp.cycle_loss,
                ``KimPark.Sharp.series_lower, ``KimPark.Sharp.sharp_of_analytic_data,
-               ``KimPark.Sharp.continuation_of_real_data, ``KimPark.Sharp.sharp_of_real_data] do
+               ``KimPark.Sharp.continuation_of_real_data, ``KimPark.Sharp.sharp_of_real_data,
+               ``KimPark.Sharp.supremum_bounds, ``KimPark.Sharp.sharp_of_moments,
+               ``KimPark.Sharp.sharp_of_corners, ``KimPark.Sharp.sharp_of_corner_tests,
+               ``KimPark.Sharp.sharp_of_finite_tests] do
     let used ← collectAxioms name
     for ax in used do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
         throwError "Unexpected axiom {ax} in {name}"
     logInfo m!"{name} : {used}"
 
-#print axioms KimPark.Sharp.sharp_of_real_data
+#print axioms KimPark.Sharp.sharp_of_finite_tests

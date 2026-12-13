@@ -36,7 +36,7 @@ variable {f : ℂ → ℂ} {a θ : ℝ} (t : Spectrum f a θ) {y : ℂ}
 lemma turn (e : y.re = a) (p : 0 ≤ θ) (q : θ < 0.7) (b : 0 ≤ y.im)
     (b2 : y.im^2 ≤ 0.123) (h : 0 < θ + y.im)
     (p1 : 0 < t.d₁) (p2 : 0 < t.d₂) (hi : t.d₃ ≤ 11*t.d₁) (hi' : t.d₄ ≤ 16*t.d₂)
-    {w : ℝ} (hw : HasSum (fun i => t.p i*i.2*i.1) w) (bw : w ≤ 0.103*t.d₁) :
+    {w : ℝ} (hw : HasSum (fun i => t.p i*i.2*i.1) w) (bw : w ≤ 0.2*t.d₁) :
     0 < (deriv f y).im := by
   have S := ((((t.m1.mul_right (0.9*θ)).sub (t.m3.mul_right (θ*y.im^2/2))).add
     (t.m2.mul_right ((1-0.35*θ)*y.im))).sub (t.m4.mul_right (y.im^3/6))).sub (hw.mul_right θ)

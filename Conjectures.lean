@@ -1,6 +1,7 @@
 import Conjectures.KPComplete
 import Conjectures.KPRadii
-import Conjectures.KPInterval
+import Conjectures.KPTrueRadius
+import Conjectures.KPFiniteTests
 
 #check KimPark.conjecture_4_2
 #check KimPark.threshold_counts
@@ -17,3 +18,14 @@ import Conjectures.KPInterval
 #check KimPark.Sharp.transfer
 #check KimPark.Sharp.continuation_of_real_data
 #check KimPark.Sharp.RealData.radius_gt
+#check KimPark.Sharp.Bounds.critical_sum
+#check KimPark.Sharp.MomentData.realData
+#check KimPark.Sharp.certified_unrestricted
+#check KimPark.Sharp.supremum_bounds
+#check KimPark.Sharp.lower_at_radius
+#check KimPark.Sharp.CornerData.moments
+#check KimPark.Sharp.positive_rows
+#check KimPark.Sharp.unique_weights
+#check KimPark.Sharp.CornerTests.data
+#check KimPark.Sharp.BoxTests.corner_tests
+#check KimPark.Sharp.FiniteTests.box
