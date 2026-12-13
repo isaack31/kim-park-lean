@@ -4,7 +4,15 @@
 
 We prove [Conjecture 4.2 of Eunmi Kim and Seonjeong Park](https://arxiv.org/pdf/2612.15972v1#page=16) and determine the optimal lower constant. This repository contains the paper, its source, a Lean 4 formalization and an independent arithmetic check.
 
-## Main result
+## Supplement on the optimal upper constant
+
+[Read the supplementary proof (PDF)](output/pdf/supremum.pdf) · [Source](paper/supremum.tex) · [Exact arithmetic checks](verify_supremum.py)
+
+The supplement argues that the limiting constant identified by Kim and Park is the least uniform upper bound. Every ratio is strictly below it, and the constant lies between 2.3218642644 and 2.3218642648. The argument uses analytic continuation, a contour estimate and exact coefficient comparisons through tree order 1451.
+
+Run `python3 verify_supremum.py` from this directory. This checks the numerical bounds and finite cases. The analytic argument is a research draft, outside the Lean formalization in v1.0.1. It has not been independently peer reviewed.
+
+## Main result of v1.0.1
 
 At each vertex of an unlabelled rooted forest, a single permutation can recolour all edges from that vertex to its children. Each vertex can use a different permutation. For a palette of $m$ colours, let $t_n^{(m)}$ and $f_n^{(m)}$ count trees and forests on $n$ vertices up to rooted isomorphism and these local recolourings. Include the empty forest.
 

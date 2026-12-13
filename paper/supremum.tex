@@ -1,0 +1,191 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,hyperref}
+\hypersetup{pdfauthor={Emile Bunel Horriere},pdftitle={The optimal upper constant for locally coloured rooted forests},colorlinks=true,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ph}{\Phi}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\dd}{\mathrm d}
+\title{The optimal upper constant for locally coloured rooted forests}
+\author{Emile Bunel Horriere}
+\date{13 December 2026}
+\begin{document}
+\begin{center}{\Large\bfseries The optimal upper constant for locally coloured rooted forests}\par\medskip Emile Bunel Horriere $\cdot$ 13 December 2026\end{center}
+\begin{abstract}
+Kim and Park computed a limiting ratio near 2.3219. We show that this limit is a strict upper bound at every order, uniformly in the palette. The proof compares boundary values across a short real slit. A finite integer calculation covers the orders below the contour estimate.
+\end{abstract}
+\section{Statement and generating functions}
+At each vertex of an unlabelled rooted forest, one may permute the colours of all edges to its children, independently at different vertices. Count classes modulo these operations and rooted isomorphism. Write $t_n^{(m)}, f_n^{(m)}$ for the numbers of trees and forests with $n$ vertices and $m$ available colours. Include the empty forest. The symbol $\infty$ means that the number of groups of children at each vertex is unrestricted.
+\begin{theorem}
+For every $m\ge3$ (including $\infty$) and $n\ge1$,
+\[
+ \frac{t_n^{(m)}}{f_{n-1}^{(m)}} < C=\frac1{r_\infty F_\infty(r_\infty)},
+ \qquad 2.3218642644<C<2.3218642648,
+\]
+where $F_m$ counts forests and $r_m$ is its radius. This is the least upper bound even for finite palettes alone.
+\end{theorem}
+Kim and Park [1, pp.~15--16] give the limiting constant and ask for the bound 3 in Conjecture 4.2. The point here is control of every coefficient. We use the ordinary generating functions of [1, Section 4]. Suppressing the palette index, set
+\[
+ T=\sum_{n\ge1}t_nz^n,\quad F=\sum_{n\ge0}f_nz^n,\quad
+ U=\sum_{k\ge2}T(z^k)/k,\quad S=\sum_{k\ge2}(F(z^k)-1)/k.
+\]
+For a variable $X$ define
+\[
+ B_j(X,z)=[u^j]\exp\left(uX+\sum_{k\ge2}u^kF(z^k)/k\right),
+ \quad B_\infty(X,z)=\exp(X-1+S).
+\]
+At $X=F(z)$ these count multisets of at most $j$ nonempty forests by padding with empty ones. Thus $T=zB_m(F,z)$ by deleting the root and grouping children by colour. Forests are multisets of trees, so $y=\log F=T+U$ satisfies
+\[
+ y=\ph(z,y):=U(z)+zB_m(\ee^y,z).
+\]
+In particular $r_m$ is also the radius of $T$ and $y$ (the multiset sum converges inside the tree radius below 1, and $F\ge T$ coefficientwise).
+\newpage
+\section{Critical points}
+The counts increase weakly with $m$ and are at most $8^n$. Indeed, order the siblings, make each group consecutive, mark the cuts between groups, and use an extra root to represent a forest. There are at most $4^n$ plane shapes and $2^n$ choices of cuts. Thus the auxiliary sums are analytic for $|z|<1/\sqrt8$. We detail numerical bounds here and give their rational verification in Section~6.
+
+At $q=.243$, $\ph_3(q,y)-y$ dominates
+\[
+ g(y)=.0375+q(\ee^{3y}+3\cdot1.0672\ee^y+2\cdot1.0147)/6-y
+\]
+for real $y$. Its unique minimum lies between $.611$ and $.612$ and is positive by the tangent at $.612$. Hence $r_m\le r_3\le .243$. At $r=r_m$, $\eta=y(r)$ is finite since $y\ge z\ee^y$ on the positive branch. Pringsheim's theorem and the implicit function theorem give
+\[
+ \eta=\ph(r,\eta),\qquad 1=\ph_y(r,\eta)=r\ee^\eta B_{m-1}(\ee^\eta,r).
+\]
+Here and below $\infty-1=\infty$. Strict convexity gives $\ph(r,a)\ge a$ for every real $a$, with equality only at $\eta$.
+
+For the unrestricted model put $r_*=r_\infty$, $\eta_*=\eta_\infty$. The bounds in Section~6 imply
+\[
+ .23868564645<r_*<.23868564646,\qquad
+ .59023745427<\eta_*<.59023745430 .
+\]
+For finite $m$, $B_m-B_{m-1}$ at the critical point counts exactly $m$ nonempty groups, hence contributes at least $r^m$ from singletons. The two tree series agree through order $m+1$ because no vertex can have more than $m$ children there. Consequently
+\[
+ U_\infty(r_*)-U_m(r_*)\le
+ T_\infty(r_*)\frac{r_*^{m+2}}{2(1-r_*^{m+2})}<r^{m+1}.
+\]
+Indeed, in each repetition of order $k$ factor out $r_*^{(k-1)(m+2)}$ from the missing tail. Since $r\ge r_*$,
+\[
+ \eta-\ee^{-\eta}\ge U_m(r)+r^{m+1}>U_\infty(r_*)=\eta_*-\ee^{-\eta_*}.
+\]
+Thus $\eta>\eta_*$ and $C_m=1/(r\ee^\eta)\le C$. Also $\eta<.622$, since at $.622$ the derivative is at least
+$.238\ee^{.622}(\ee^{1.244}+1+.238^2)/2>1$.
+These estimates apply uniformly, including $\eta=\eta_*$ in the unrestricted case.
+
+\section{Bounds used for continuation}
+Put $R=1.018r<.248$. A dot denotes $s\partial_s$ with the other argument fixed. For $0\le s\le .248$,
+\[
+ U<.040,\quad \dot U<.093,\quad S<.042,\quad \dot S<.103 .
+\]
+These bounds follow from the unrestricted counts. Write $D_i=\partial_y^i\ph(s,a)$, $X=\ee^a$. When $1\le X\le\ee^\eta<1.863$, the $B_j$ increase with $j$ by the factorization with $(1-u)^{-1}$. In particular
+$\dot B_j\le .103 B_j$ by differentiating the cycle sum. For $r\le s\le R$ and $\delta=s/r-1$ this gives
+\[
+ 1+\delta\le D_1(s,\eta)\le(1+\delta)^{1.103}\le1+1.11\delta,
+ \quad .55\delta\le\ph(s,\eta)-\eta\le .77\delta .
+\]
+Indeed $\tau=\eta-U(r)$ lies between $.55$ and $.594$ since $U(r)\ge r^2/2$. Integrate the derivative using
+$\dot\ph\le .093+1.103\cdot1.021\cdot.594<.77$.
+Also
+\[
+ D_2\le(1+X)D_1,\qquad D_3/D_2\le3.53,\qquad D_4/D_2\le16.
+\]
+To see this, write $L_j=sX^jB_{m-j}$, using zero for negative indices. The quotients are taken for $s>0$. Then
+$D_2=L_1+L_2$, $D_3=D_2+2L_2+L_3$ and
+$D_4=D_2+6L_2+6L_3+L_4$. Use $L_{j+1}\le XL_j$.
+
+Write $P(a)=B_m(\ee^a,0)$ and $W=\ph-zP$. For $-.65\le a\le\eta$ put $M=\max(1,P(a))$. The identity
+$B_j(X,0)=\sum_{i=0}^j(X-1)^i/i!$ shows $B_j(X,0)\le M$ for $j\le m$, and $P(a)>.61$ (truncate after the cubic for $X<1$). The remaining cycle factor has nonnegative coefficients. Therefore
+\[
+ \dot W(s,a)\le\dot U(s)+sM(\ee^{S(s)}(1+\dot S(s))-1)
+ \le .093s/.248+.151sM .
+\]
+For $a=\eta$, $sP(a)\le1.018\tau<.61$ and $M=P(a)$. Each $L_j$ at $a=\eta$ is at most $\ee^S$ times its part coming from the first power of $z$, by the same cycle factorization.
+\section{A uniform slit disk}
+For $\im z>0$, $|z|<R$ we count zeros of $y-\ph(z,y)$ in
+\[
+ -.65<\re y<\eta,\qquad 0<\im y<1 .
+\]
+Write $z=s\ee^{i\theta}$, $y=a+ib$. All powers in the expansion of $\ph$ in $z$ and $\ee^y$ have nonnegative coefficients. Thus $|\ph(z,y)|\le\ph(R,\eta)<.636$, excluding the left and top edges. At the bottom,
+$\im\ph(z,a)\ge(sP(a)-\dot W(s,a))\sin\theta>0$ by $|\sin k\theta|\le k\sin\theta$ and the preceding estimates.
+
+Suppose a zero lies on $a=\eta$. Necessarily $s\ge r$ and
+$b^2\le(\eta+.77\delta)^2-\eta^2<.018$. The real deficit
+$\ph(s,\eta)-\re\ph(z,y)\le .77\delta$ is a sum of nonnegative terms. Its term from $z\ee^{0y}$ is at least $s(1-\cos\theta)/3$ by the alternating sum for $B_m(0,0)$, so $\theta<.7$.
+For angles from zero to $\theta$ the angular derivative of $\im\ph$ is positive. Indeed it is at least
+\[
+ sP(\eta)\cos(.7)-b sP'(\eta)-\dot W(s,\eta)
+ \ge .238(1+.8+.8^2/2)\cos(.7)-.135(1.02)-.093-.151(.61)>0 .
+\]
+Here we used $P(\eta)\ge1+.8+.8^2/2$ since $\ee^\eta>1.8$, and $|\cos(v+w)-\cos v|\le|w|$.
+
+For $v\ge0$ and $0\le\theta\le.7$,
+$1-\cos(v+\theta)\ge v^2/2-v^4/24$.
+Up to $\pi-.7$ use monotonicity and Taylor's bound. From $\pi-.7$ to $\sqrt{12}$ the left side exceeds $1.5$ and the polynomial is at most $1.5$; beyond this it is nonpositive. Keeping only the first power of $z$ in the deficit and applying this inequality to each $v=jb$ gives
+\[
+ .77\delta\ge \tfrac12 b^2D_2(\ee^{-.042}-16b^2/12)
+ \ge .93 b^2 D_2/2
+\]
+with derivatives at $(s,\eta)$. But $\sin v\ge v-v^3/6$ gives
+\[
+ \im\ph(z,y)\ge\im\ph(s,y)\ge b(1+\delta-b^2D_3/6)>b,
+\]
+since $.77\cdot3.53<3\cdot.93$ and $b>0$ implies $\delta>0$. This excludes the last edge.
+
+For small positive imaginary $z$ the only zero in the rectangle is the branch $y=z+O(z^2)$, by uniform convergence of $\ph$ to zero and local uniqueness. The function is entire in $y$, so the argument principle now gives exactly one simple zero throughout the upper half disk. Reflect it across the real axis. On $(-R,0)$ the real map sends $[-.65,0]$ into itself since $sP>\dot W\ge W$ and $|\ph|<.636$. Bounding the derivative at $X=1$ gives modulus at most $R\ee^{.042}<1$. This real branch therefore continues the germ across the negative interval. On $(0,r)$ use the original series. We have obtained an analytic function on the disk slit along $[r,R)$.
+
+At every point of the slit the upper limit exists: the cluster set is connected as an intersection of nested compact connected sets, and consists of zeros in the closed rectangle of a nonzero entire function of $y$, hence is finite. At $s>r$ the limit $a+ib$ has $b>0$, since $\ph(s,a)>\ph(r,a)\ge a$.
+\section{Positive jump and coefficient bounds}
+On the upper lip write $h=\eta-a$. The imaginary equation gives $1\le D_1(s,a)\le \ee^{-h}D_1(s,\eta)$, so $0\le h\le1.11\delta$. Hence $X>1.76$ and
+\[
+ D_2(s,a)=D_1(s,a)\left(1+X B_{m-2}/B_{m-1}\right)>2.2,
+\]
+using $B_{m-2}\ge X$ and $B_{m-1}\le\exp(X-1+S)<2.5$.
+Integrating $D_2$ in $a$ gives $h\le1.11\delta/2.2<.51\delta$. Since $1\le D_1(s,a)\le D_1(s,\eta)$, integration also yields
+\[
+ .53\delta\le .55\delta-1.11\delta h\le
+ \ph(s,a)-a\le .77\delta .
+\]
+From $|y|\le\eta+.77\delta$ and $a\ge\eta-.51\delta$ we have $b^2<.03$. The real equation, using the quadratic and quartic cosine bounds, gives
+\[
+ .96 b^2 D_2/2\le\ph(s,a)-a\le b^2 D_2/2 ,
+\]
+where $2.2<D_2<3$. Thus $.5\sqrt\delta<b$ and $b^2<.8\delta$.
+For $G=CzF-T$ this proves
+\[
+ \im G(s+i0)=b(Cs\ee^a\sin(b)/b-1)
+ \ge b\left((1+\delta)(1-.51\delta)(1-.8\delta/6)-1\right)
+ >.15\delta^{3/2}.
+\]
+Also $|G|<3$ on the slit disk by $C<2.33$, $|y|<.636$ and $|U|<.04$. Cauchy's formula deformed around the slit gives
+\[
+ r^n[z^n]G\ge \frac1\pi\int_0^{.018}
+ \frac{.15\delta^{3/2}}{(1+\delta)^{n+1}}\,\dd\delta-3(1.018)^{-n}.
+\]
+Indeed the conjugate lips contribute twice the imaginary part, the small circle at $r$ vanishes by boundedness, and the outer radius can tend to $R$ from below. For $n\ge1450$ integrate just from $1/n$ to $2/n$ and use $(1+2/n)^{n+1}<8$. The integral including its prefactor exceeds $.005 n^{-5/2}$, whereas the error is less than $.002 n^{-5/2}$ at 1450 and its ratio to this power decreases thereafter.
+
+Finally, $F_\infty'(s)\to\infty$ as $s\uparrow r_*$ by differentiating the implicit equation. Since $T'=F'/F-U'$, the ratio $T_\infty'/(sF_\infty)'$ tends to $C$. A smaller uniform bound on coefficients would bound this derivative ratio as well. Each unrestricted coefficient is realized with a finite palette of size at least its order. This proves sharpness once the remaining finite checks are made.
+\newpage
+\section{Reproducible finite checks}
+Run \texttt{python3 verify\_supremum.py} alongside \texttt{verify\_trees.py}. For $3\le m\le11$ and $m=\infty$ the script verifies $1000t_n<2321 f_{n-1}$ through $n=1451$, and checks the stronger comparison $1000t_n^{(\infty)}<2321 f_{n-1}^{(11)}$ there. Monotonicity of the individual counts covers the remaining palettes. The recurrences follow by logarithmic differentiation of the forest product and the group series in $u$.
+
+For the cycle bounds we retain $n\le60$, $2\le k\le40$ in $\sum_{n,k}c_n q^{kn}/k$, where $c_n=t_n$ or $f_n$. Even for the dotted sum the omitted terms cost at most
+\[
+ \frac{x^{61}(61-60x)}{(1-x)^2(1-q)}+
+ \frac{8q^{41}}{(1-8q^{41})^2(1-q)},\qquad x=8q^2.
+\]
+This follows by summing $n8^n q^{kn}$ geometrically in $k$ first. At $.248$ the error including downward rounding is below $10^{-14}$. The script uses rational Taylor bounds for the exponential. For $g$ it checks the three positive truncations, $g'(.611)<0<g'(.612)<.002$ and $g(.612)>.0007$.
+
+For the unrestricted critical point define $E(q)$ by
+$E(q)-\ee^{-E(q)}=U_\infty(q)$. The left side is strictly increasing from $-\infty$ to $+\infty$, so $E$ is well defined and increasing. The function
+\[
+ q\exp\left(E(q)+\exp(E(q))-1+S_\infty(q)\right)
+\]
+is strictly increasing for positive $q$ in our interval of convergence and equals one at $r_*$ by the critical equations. At the two rational endpoints in Section~2 the script brackets $E$ by substitution, then verifies that this expression lies below one at the left endpoint and above one at the right. All exponential arguments used in this computation lie in $[0,2]$; the remainder after degree 22 is at most twice the first omitted term. In particular the computation uses upper bounds throughout the upper estimate and lower bounds throughout the lower estimate.
+
+\paragraph{Scope.} This supplementary argument and its arithmetic checks were developed with OpenAI Codex. Two additional Codex agents checked parts of the argument and the numerical estimates. The earlier Lean proof [2] certifies the bound $1417/500$. The present analytic improvement is not formalized in Lean and has not undergone independent human peer review.
+\begin{enumerate}
+\item E. Kim and S. Park, \emph{Inequalities and asymptotics for locally colored rooted forests and forest-type Fano generalized Bott manifolds}, \href{https://arxiv.org/abs/2612.15972v1}{arXiv:2612.15972v1}, 2026.
+\item E. Bunel Horriere, \emph{The Kim--Park inequalities for locally coloured rooted forests}, \href{https://doi.org/10.5281/zenodo.25151000}{Zenodo 1.0.1}, 2026.
+\end{enumerate}
+\end{document}
