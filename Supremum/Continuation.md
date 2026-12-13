@@ -9,9 +9,9 @@ $$
 
 It proves continuity on the rectangle, holomorphy in its interior, the counting-series trace on the inner edge and the bound $|G|\le3$ on the outer edge. It identifies the difference across the cut as $2iJ(\delta)$ for $\delta=e^{\operatorname{Re}w}-1$ and proves the estimates in `Lip`. This is the domain needed for [contour deformation](../Conjectures/KPContour.lean).
 
-## The remaining formal input
+## How the endpoint hypotheses are discharged
 
-The combined theorem [`sharp_of_finite_tests`](Conclusion.lean) assumes that for every finite palette $m\ge3$ some rectangle satisfies [`FiniteTests`](../Conjectures/KPFiniteTests.lean). These tests involve signs of the defect and its derivative, together with comparisons of coefficient sums at specified endpoints. [The written argument](Corners.md) uses ten rational boxes, the last of which covers all $m\ge12$. Its [arithmetic check](../verify_corners.py) and the bounds relating the computed quantities to the infinite series are separate from Lean.
+The reduction [`sharp_of_finite_tests`](Conclusion.lean) uses one rectangle satisfying [`FiniteTests`](../Conjectures/KPFiniteTests.lean) for each finite palette $m\ge3$. The theorem [`all_endpoints`](Sharp.lean) constructs these rectangles. [The certificate proof](Enclosures.md) uses eight separate cases for $3\le m\le10$ and one common case for $m\ge11$. It bounds the infinite series and reduces every test to inequalities checked in Lean. The [alternative computation](Corners.md) uses a different truncation and a common box starting at $m=12$.
 
 Lean proves [monotonicity of the weights](../Conjectures/KPRowOrder.lean) and interpolates the signed estimate between $1/4$ and $1$. Thus `FiniteTests.box` gives the moment comparisons on the entire rectangle. [A supporting line](../Conjectures/KPStationary.lean) controls the right side. [Compactness](../Conjectures/KPBoxMinimum.lean) then yields a stationary zero. [`BoxTests.corner_tests`](../Conjectures/KPBoxTests.lean) recovers the characteristic equations and estimates at $r$ and $1.018r$.
 
@@ -40,4 +40,4 @@ The same data imply the [characteristic equations](../Conjectures/KPCharacterist
 
 ## Reproduction
 
-Run `sh verify.sh` for the library and its axiom audit. Run `python3 Supremum/check.py` for the large finite certificates and the combined theorem `KimPark.Sharp.sharp_of_finite_tests`. The axiom audit checks the transitive dependencies of the proofs. It does not discharge the hypotheses listed above.
+Run `sh verify.sh` for the library and its axiom audit. Run `python3 Supremum/check.py` for the large finite certificates, the endpoint tables, the unconditional theorem `KimPark.Sharp.sharp` and the explicit optimality statement `KimPark.Sharp.optimal_constant`. The final audit checks transitive dependencies and rejects any axiom outside `propext`, `Classical.choice` and `Quot.sound`.

@@ -22,7 +22,8 @@ run_cmd do
     ``KimPark.Sharp.lower_at_radius, ``KimPark.Sharp.CornerData.moments,
     ``KimPark.Sharp.positive_rows, ``KimPark.Sharp.unique_weights,
     ``KimPark.Sharp.CornerTests.data, ``KimPark.Sharp.BoxTests.corner_tests,
-    ``KimPark.Sharp.FiniteTests.box] do
+    ``KimPark.Sharp.FiniteTests.box, ``KimPark.Sharp.Cert.block_tail,
+    ``KimPark.Sharp.Cert.PointTests.tests, ``KimPark.Sharp.Cert.evaluate] do
     let used ← collectAxioms name
     let allowed := [``propext, ``Classical.choice, ``Quot.sound]
     for ax in used do
@@ -43,3 +44,6 @@ run_cmd do
 #print axioms KimPark.Sharp.unique_weights
 #print axioms KimPark.Sharp.BoxTests.corner_tests
 #print axioms KimPark.Sharp.FiniteTests.box
+#print axioms KimPark.Sharp.Cert.block_tail
+#print axioms KimPark.Sharp.Cert.PointTests.tests
+#print axioms KimPark.Sharp.Cert.evaluate

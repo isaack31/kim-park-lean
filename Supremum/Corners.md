@@ -1,8 +1,8 @@
-# Endpoint inequalities for finite palettes
+# Alternative endpoint calculation for finite palettes
 
-This note gives the remaining mathematical argument for [the hypothesis of `sharp_of_finite_tests`](Conclusion.lean). It uses the two nested multiset constructions in [Kim and Park, Sections 3 and 4](https://arxiv.org/abs/2612.15972v1). Their limiting ratio motivates the candidate. A uniform strict upper bound requires a separate argument for every pair of indices.
+This note gives an alternative argument for [the hypothesis of `sharp_of_finite_tests`](Conclusion.lean). It uses the two nested multiset constructions in [Kim and Park, Sections 3 and 4](https://arxiv.org/abs/2612.15972v1). Their limiting ratio motivates the candidate. A uniform strict upper bound requires a separate argument for every pair of indices.
 
-**Verification boundary.** Lean constructs the [positive rows](../Conjectures/KPExpansion.lean), proves [uniqueness](../Conjectures/KPUniqueWeights.lean) and reduces the upper bound to [`FiniteTests`](../Conjectures/KPFiniteTests.lean) for each palette. Run `python3 verify_corners.py` from the repository root to check the rational inequalities below. The comparison of these rational numbers with the infinite series and the common estimate for $m\ge12$ are written arguments. Lean checks the passage from the endpoint inequalities to the exact critical equations and the estimates throughout the rectangle.
+**Relation to the Lean proof.** Run `python3 verify_corners.py` from the repository root to reproduce this ten-box calculation using radial derivatives. The [formal proof](Enclosures.md) establishes the same endpoint conditions by secant inequalities and nine boxes. It does not rely on the results of this script. Both arguments use [positive rows](../Conjectures/KPExpansion.lean) and [uniqueness](../Conjectures/KPUniqueWeights.lean).
 
 ## 1. Positive rows
 

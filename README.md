@@ -8,23 +8,28 @@ We prove [Conjecture 4.2 of Eunmi Kim and Seonjeong Park](https://arxiv.org/pdf/
 
 [Read the supplementary proof (PDF)](output/pdf/supremum.pdf) · [Source](paper/supremum.tex) · [Exact arithmetic checks](verify_supremum.py)
 
-The supplement argues that the limiting constant identified by Kim and Park is the least uniform upper bound. Every ratio is strictly below it, and the constant lies between 2.3218642644 and 2.3218642648. The argument uses analytic continuation, a contour estimate and exact coefficient comparisons through tree order 1451.
-
-### Lean status on main
-
-The [unconditional Lean theorem](Conjectures/KPCriticalLower.lean) now gives
+The limiting constant in [Kim and Park, pp. 15–16](https://arxiv.org/pdf/2612.15972v1#page=16) is the **least uniform upper bound**. No pair attains it. Write $F_\infty$ for the unrestricted forest series and $r_\infty$ for its radius of convergence. With $\rho_m(n)=t_n^{(m)}/f_{n-1}^{(m)}$,
 
 $$
-2.3218642644 < \sup_{m\ge3,\ n\ge1} \rho_m(n) \le 2.834.
+2.3218642644 <
+\sup_{m\ge3,\ n\ge1}\rho_m(n)
+=\frac{1}{r_\infty F_\infty(r_\infty)}
+< 2.3218642648.
 $$
 
-Lean proves that the [unrestricted forest series](Conjectures/KPTrueRadius.lean) has a positive convergence threshold $\rho$, with value $e^\xi$ there. It certifies $2.3218642644 < 1/(\rho e^\xi) < 2.3218642648$ and proves that every uniform upper bound is at least this constant. The [finite proof](Supremum/Finite.lean) covers every palette with at least three colours and every tree order from 1 to 1451. Each of these ratios is strictly below 2.321.
+### Lean proof on main
 
-The **exact supremum remains conditional in Lean**. [`sharp_of_finite_tests`](Supremum/Conclusion.lean) proves that the candidate is the least upper bound and that every ratio is strictly smaller, given [inequalities at explicit endpoints](Conjectures/KPFiniteTests.lean) for each finite palette. Lean constructs the positive weights, proves the existence of the critical point from four signs and extends the moment estimates throughout the rectangle. It also checks convergence, analytic continuation, estimates on the cut and coefficient transfer. [The proof guide](Supremum/Continuation.md) explains these steps.
+[The final theorems](Supremum/Sharp.lean) have no outstanding hypotheses. The formalization uses the [original quotient cardinalities](Conjectures/KPComplete.lean#L144).
 
-The [written proof of the remaining inequalities](Supremum/Corners.md) uses [exact rational arithmetic](verify_corners.py) for palettes 3 through 11 and a common bound for all palettes of size at least 12. The comparison of the infinite series with these rational bounds, including the uniform argument for large palettes, is outside Lean. The supplementary proof has not received independent human peer review.
+| Theorem in `KimPark.Sharp` | Conclusion |
+|---|---|
+| `sharp` | The unrestricted radius and the sum there give the exact supremum and its decimal enclosure. |
+| `optimal_constant` | Every finite-palette ratio is strictly below the supremum. Every smaller proposed bound fails for some finite pair. |
+| `unrestricted_strict` | The same strict inequality holds at each order with arbitrarily many colour groups allowed. |
 
-Run `sh verify.sh` for the library and axiom audit, `python3 verify_corners.py` for the two-radius comparisons and `python3 Supremum/check.py` for the full finite certificates and combined Lean theorem. The latter generates witnesses under `tmp/sup` and takes several minutes. `python3 verify_supremum.py` checks the original supplement's arithmetic separately.
+The [finite part](Supremum/Finite.lean) bounds every ratio through order 1451 by 2.321. For the other orders Lean checks the [contour argument](Supremum/Continuation.md) and its [endpoint inequalities](Supremum/Enclosures.md). Eight rectangles cover three through ten colours separately. A uniform estimate for differences of successive blocks covers every palette of size at least eleven.
+
+**Run `python3 Supremum/check.py` on main for the complete theorem.** It builds the library, generates witnesses under `tmp/sup`, checks them in Lean and audits the transitive axioms of the final results. The smaller `sh verify.sh` target checks the library and the original finite window. The [alternative arithmetic argument](Supremum/Corners.md) can be checked with `python3 verify_corners.py`. The paper's separate numerical checks use `python3 verify_supremum.py`.
 
 ## Main result of v1.0.1
 
@@ -36,7 +41,7 @@ $$
 \min_{m\ge 3,\ n\ge 12}\rho_m(n)=\frac{123998}{61403}.
 $$
 
-**Only three colours and twelve vertices attain the minimum.** Every other pair in this range satisfies $\rho_m(n)>101/50$. We also prove $\rho_m(n)<1417/500$ for every $m\ge 3$ and $n\ge 1$. We do not claim that the upper bound is sharp.
+**Only three colours and twelve vertices attain the minimum.** Every other pair in this range satisfies $\rho_m(n)>101/50$. We also prove $\rho_m(n)<1417/500$ for every $m\ge 3$ and $n\ge 1$. The supplement above improves this earlier upper bound.
 
 The cutoff at twelve is necessary. For three colours the comparison changes sign in a single step.
 
@@ -64,11 +69,14 @@ The proof adapts the construction of [Kim and Park, Theorem 3.1](https://arxiv.o
 Use [elan](https://github.com/leanprover/elan), Git and Python 3.10 or later. Lean and Mathlib are pinned to 4.24.0. The first run downloads dependencies. The Mathlib cache step avoids rebuilding the library from source.
 
 ```sh
-git clone --branch v1.0.1 --depth 1 https://github.com/isaack31/kim-park-lean.git
+git clone --branch main --depth 1 https://github.com/isaack31/kim-park-lean.git
 cd kim-park-lean
 lake exe cache get
 ./verify.sh
+python3 Supremum/check.py
 ```
+
+For the original paper alone, use the [v1.0.1 tag](https://github.com/isaack31/kim-park-lean/tree/v1.0.1) and omit the final command.
 
 The [verification script](verify.sh) builds the project and runs [the axiom audit](Audit.lean). It fails if the audited declarations depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`. The script also runs a [standard-library Python check](verify_trees.py), which can be run separately with `python3 verify_trees.py`. It uses two recurrences to compare 720 coefficients, checks the 450 input values supplied to Lean and reports the numerical minima of the three margins in Table 1.
 

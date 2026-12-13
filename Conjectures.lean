@@ -1,7 +1,8 @@
 import Conjectures.KPComplete
 import Conjectures.KPRadii
 import Conjectures.KPTrueRadius
-import Conjectures.KPFiniteTests
+import Conjectures.KPPointTests
+import Conjectures.KPEvaluation
 
 #check KimPark.conjecture_4_2
 #check KimPark.threshold_counts
@@ -29,3 +30,6 @@ import Conjectures.KPFiniteTests
 #check KimPark.Sharp.CornerTests.data
 #check KimPark.Sharp.BoxTests.corner_tests
 #check KimPark.Sharp.FiniteTests.box
+#check KimPark.Sharp.Cert.block_tail
+#check KimPark.Sharp.Cert.PointTests.tests
+#check KimPark.Sharp.Cert.evaluate

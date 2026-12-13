@@ -183,7 +183,9 @@ $E(q)-\ee^{-E(q)}=U_\infty(q)$. The left side is strictly increasing from $-\inf
 \]
 is strictly increasing for positive $q$ in our interval of convergence and equals one at $r_*$ by the critical equations. At the two rational endpoints in Section~2 the script brackets $E$ by substitution, then verifies that this expression lies below one at the left endpoint and above one at the right. All exponential arguments used in this computation lie in $[0,2]$; the remainder after degree 22 is at most twice the first omitted term. In particular the computation uses upper bounds throughout the upper estimate and lower bounds throughout the lower estimate.
 
-\paragraph{Scope.} This supplementary argument and its arithmetic checks were developed with OpenAI Codex. Two additional Codex agents checked parts of the argument and the numerical estimates. The earlier Lean proof [2] certifies the bound $1417/500$. The present analytic improvement is not formalized in Lean and has not undergone independent human peer review.
+\paragraph{Formal verification.} The \href{https://github.com/isaack31/kim-park-lean/blob/main/Supremum/Sharp.lean}{Lean 4 proof of Theorem~1} uses the original quotient counts. Run \texttt{python3 Supremum/check.py} in the repository. The kernel checks the integer witnesses and all infinite tail estimates. For the endpoint bounds, the formal proof uses radial secants and a geometric estimate for differences of successive blocks. Eight boxes treat $3\le m\le10$ and one covers every $m\ge11$.
+
+\paragraph{Scope.} This argument and its formalization were developed with OpenAI Codex. Additional Codex agents checked parts of the proof. There has been no independent human peer review.
 \begin{enumerate}
 \item E. Kim and S. Park, \emph{Inequalities and asymptotics for locally colored rooted forests and forest-type Fano generalized Bott manifolds}, \href{https://arxiv.org/abs/2612.15972v1}{arXiv:2612.15972v1}, 2026.
 \item E. Bunel Horriere, \emph{The Kim--Park inequalities for locally coloured rooted forests}, \href{https://doi.org/10.5281/zenodo.25151000}{Zenodo 1.0.1}, 2026.
