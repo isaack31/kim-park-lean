@@ -1,6 +1,6 @@
 # The Kim–Park inequalities for locally coloured rooted forests
 
-[Read the paper (PDF)](output/pdf/kim-park.pdf) · [Lean theorems](Conjectures/KPComplete.lean#L103) · [Version 1.0.0](https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.0)
+[Read the paper (PDF)](output/pdf/kim-park.pdf) · [Lean theorems](Conjectures/KPComplete.lean#L103) · [Version 1.0.1](https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.1)
 
 We prove [Conjecture 4.2 of Eunmi Kim and Seonjeong Park](https://arxiv.org/pdf/2612.15972v1#page=16) and determine the optimal lower constant. This repository contains the paper, its source, a Lean 4 formalization and an independent arithmetic check.
 
@@ -42,7 +42,7 @@ The proof adapts the construction of [Kim and Park, Theorem 3.1](https://arxiv.o
 Use [elan](https://github.com/leanprover/elan), Git and Python 3.10 or later. Lean and Mathlib are pinned to 4.24.0. The first run downloads dependencies. The Mathlib cache step avoids rebuilding the library from source.
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/isaack31/kim-park-lean.git
+git clone --branch v1.0.1 --depth 1 https://github.com/isaack31/kim-park-lean.git
 cd kim-park-lean
 lake exe cache get
 ./verify.sh
@@ -62,6 +62,6 @@ The optional [figure generator](paper/figure.py) uses ReportLab. The figure is a
 
 **Original problem.** Eunmi Kim and Seonjeong Park, [*Inequalities and asymptotics for locally colored rooted forests and forest-type Fano generalized Bott manifolds*](https://arxiv.org/abs/2612.15972v1), arXiv:2612.15972v1, submitted 10 December 2026, Conjecture 4.2, p. 16.
 
-**This work.** isaack31, *The Kim–Park inequalities for locally coloured rooted forests*, [v1.0.0](https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.0), 12 December 2026.
+**This work.** Emile Bunel Horriere, *The Kim–Park inequalities for locally coloured rooted forests*, [v1.0.1](https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.1), 13 December 2026.
 
 **Provenance and review.** The repository owner directed OpenAI Codex agents in developing the proof, Lean code and manuscript. A separate agent reviewed the argument and reproduced the finite calculation. This preprint has not undergone independent human peer review. No claim of priority is made.

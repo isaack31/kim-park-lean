@@ -9,7 +9,7 @@
 \newcommand{\shorttitle}{The Kim--Park inequalities for rooted forests}
 \newcommand{\repo}{https://github.com/isaack31/kim-park-lean}
 \hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,
-  pdfauthor={isaack31},pdftitle={\shorttitle},pdfsubject={Kim and Park, Conjecture 4.2 (arXiv 2612.15972v1)}}
+  pdfauthor={Emile Bunel Horriere},pdftitle={\shorttitle},pdfsubject={Kim and Park, Conjecture 4.2 (arXiv 2612.15972v1)}}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\itshape\shorttitle}
@@ -26,17 +26,17 @@
 \newcommand{\ratio}{\rho_m(n)}
 \newcommand{\qmin}{\frac{123\,998}{61\,403}}
 \newcommand{\high}{\frac{1417}{500}}
-\newcommand{\file}[2]{\href{\repo/blob/v1.0.0/#1}{\texttt{#2}}}
+\newcommand{\file}[2]{\href{\repo/blob/v1.0.1/#1}{\texttt{#2}}}
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
   {\LARGE\bfseries
   The Kim--Park inequalities for locally\\[3pt] coloured rooted forests\par}
   \vspace{12pt}
-  {\large \href{\repo}{isaack31}}\par
+  {\large \href{\repo}{Emile Bunel Horriere}}\par
   \vspace{2pt}
-  {\small 12 December 2026\quad$\cdot$\quad
-   Preprint v1.0.0}
+  {\small 13 December 2026\quad$\cdot$\quad
+   Preprint v1.0.1}
 \end{center}
 \begin{abstract}
 We prove Conjecture 4.2 of Kim and Park. Among all palettes of at least three colours and all orders $n\ge12$, the ratio of the number of rooted trees of order $n$ to the number of rooted forests of order $n-1$ has minimum $123\,998/61\,403$. Only the three-colour case at $n=12$ attains this value. The proof uses a distinguished colour group at the root, coefficientwise estimates and an exact finite calculation. We formalize the results for classes modulo rooted isomorphism and local recolouring in Lean~4.
@@ -291,7 +291,7 @@ The three rows are strictly positive. Together with Section~6, they give $\ratio
 
 \newpage
 \section{Formal verification and reproducibility}
-The Lean~4 development is available with source code and exact data in the \href{\repo/releases/tag/v1.0.0}{versioned repository}. The statements in \file{Conjectures/KPComplete.lean}{KPComplete.lean} concern the cardinalities of the actual quotients. The only hypotheses of the main inequalities are the stated restrictions on $m$ and $n$.
+The Lean~4 development is available with source code and exact data in the \href{\repo/releases/tag/v1.0.1}{versioned repository}. The statements in \file{Conjectures/KPComplete.lean}{KPComplete.lean} concern the cardinalities of the actual quotients. The only hypotheses of the main inequalities are the stated restrictions on $m$ and $n$.
 
 \paragraph{From representatives to classes.}
 A node carries one list of children per colour. The relations \texttt{TreeIso} and \texttt{ForestIso} allow reordering of components and a fresh permutation at each node. Normalization recursively replaces the colour-indexed family of forests and each list of trees by multisets. It preserves vertex count, is surjective, and identifies two representatives exactly when they are equivalent. The maps \texttt{treeEquiv} and \texttt{forestEquiv} then transfer the counts to the quotients.

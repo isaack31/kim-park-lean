@@ -3,12 +3,13 @@ message: "Please cite this version when referring to the proof and its Lean form
 type: software
 title: "The Kim–Park inequalities for locally coloured rooted forests"
 authors:
-  - name: "isaack31"
+  - family-names: "Bunel Horriere"
+    given-names: "Emile"
     website: "https://github.com/isaack31"
-version: "1.0.0"
-date-released: 2026-12-12
+version: "1.0.1"
+date-released: 2026-12-13
 repository-code: "https://github.com/isaack31/kim-park-lean"
-url: "https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.0"
+url: "https://github.com/isaack31/kim-park-lean/releases/tag/v1.0.1"
 keywords:
   - enumerative combinatorics
   - rooted forests
