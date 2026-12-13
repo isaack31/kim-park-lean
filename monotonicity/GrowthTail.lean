@@ -45,10 +45,7 @@ private theorem analytic_step {m n : ℕ} (hm : 3 ≤ m) (hn : 2300 ≤ n)
 
 theorem real_parameters (m : ℕ) (hm : 3 ≤ m) : ∃ r η, RealData m r η := by
   obtain ⟨_,_,_,_,tests⟩ := all_endpoints m hm
-  -- Both forms of the endpoint certificate give the same moment data.
-  first
-  | exact tests.corners.imp fun _ h => h.imp fun _ c => c.moments.realData
-  | exact tests.box.corner_tests.imp fun _ h => h.imp fun _ c => c.data.moments.realData
+  exact tests.corners.imp fun _ h => h.imp fun _ c => c.moments.realData
 
 theorem analytic_growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2300 ≤ n) :
     1/100 < (n:ℝ)^2 * ((ratio m (n+1):ℝ) - (ratio m n:ℝ)) ∧
