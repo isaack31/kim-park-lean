@@ -49,8 +49,8 @@ is the unrestricted limiting ratio, which lies strictly between
 $2.3218642644$ and $2.3218642648$. We estimate a determinant of
 consecutive coefficients using a beta distribution and a quadratic
 inequality. An exact integer calculation covers the comparisons through
-order 2200. Separate Lean 4 proofs verify both sharp constants and two
-steps of the argument for strict increase.
+order 2200. We formalize the increment inequalities, the convergence
+bounds and both sharp constants in Lean 4.
 \end{abstract}
 
 \section{The ratios at all orders}
@@ -553,15 +553,15 @@ All exponential evaluations here use the degree 22 Taylor polynomial
 on $[0,2]$ and at most twice the first omitted term for the remainder.
 
 \paragraph{Reproduction.}
-In the accompanying code, run \texttt{python3 check\_constants.py}
-for the directed estimates and the table in Corollary~\ref{sharp}.
-Compile \texttt{check\_increments.cpp} with a C++17 compiler and GMP,
-linking \texttt{-lgmpxx -lgmp}. Run the resulting executable without
-arguments. Both tests are independent of floating-point arithmetic.
+From \texttt{anc/monotonicity}, run
+\texttt{python3 check\_constants.py} for the directed estimates and the
+table in Corollary~\ref{sharp}. Compile \texttt{check\_increments.cpp}
+with a C++17 compiler and GMP, linking \texttt{-lgmpxx -lgmp}. Run the
+executable without arguments. Both checks use exact arithmetic.
 \newpage
-\section{Extent of formal verification}\label{lean}
-The \href{\repo}{public repository} contains the proofs and instructions
-for Lean and Mathlib 4.24.0. The formal results cover the following parts of the argument.
+\section{Formal verification}\label{lean}
+The \href{\repo}{public repository} and the \texttt{anc} directory of the
+source archive contain the proofs for Lean and Mathlib 4.24.0.
 
 \paragraph{Counting classes and the original conjecture.}
 The \href{\repo/blob/v1.0.1/Conjectures/KPComplete.lean}{earlier formalization}
@@ -579,18 +579,24 @@ identifies $C_\infty$ with the least upper bound over all finite
 palettes and proves the numerical enclosure. The theorem
 \texttt{optimal\_constant} proves strictness at every finite pair and
 supplies a counterexample to every smaller upper bound.
-This proof uses a different estimate on the cut, with integer checks
-through order 1451. Run \texttt{python3 Supremum/check.py} in the
-repository to build the certificates and audit the axioms.
 
 \paragraph{Consecutive orders.}
-In \texttt{Increment.lean}, \texttt{moment\_determinant} proves
-Lemma~\ref{cov} from the pointwise and moment bounds.
-The theorem \texttt{increment\_of\_moments} checks the effect of the
-four errors and the final division in Section~\ref{transfer}.
-The derivation of these inputs from the counting series and the
-integer calculation in Section~\ref{finite} remain outside the
-formal proof of monotonicity.
+In \texttt{monotonicity/GrowthComplete.lean}, the two declarations
+\texttt{finite\_theorem} and \texttt{unrestricted\_theorem} in the namespace
+\texttt{KimPark.Increment} prove Theorem~\ref{main}. They identify the
+radius and sum of each forest series and bound the gap to the limit.
+The unrestricted coefficients are the stabilized diagonal of the finite counts.
+
+Lean integrates the truncated moments directly and uses the analytic
+estimate for $n\ge2300$. For $2\le n\le2300$ the kernel checks the
+recurrences for the proposed integers and all $36{,}784$ pairs of
+inequalities. The last comparison uses $q_m(2301)$.
+
+\paragraph{Reproduction.}
+From \texttt{anc} or the repository root, run \texttt{lake exe cache get}
+and then \texttt{python3 monotonicity/check.py}. This builds the proofs
+and checks that the final theorems use only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \paragraph{Disclosure.}
 The author directed OpenAI Codex agents in developing the mathematical

@@ -10,7 +10,7 @@
 
 using Z = mpz_class;
 using Row = std::vector<Z>;
-constexpr unsigned limit = 2200;
+constexpr unsigned paper_limit = 2200;
 constexpr unsigned cap = 18;
 
 void addmul(Z& a, const Z& b, const Z& c) {
@@ -25,14 +25,15 @@ void divide(Z& z, unsigned d) {
 // sigma[j] holds the divisor sum after processing atom sizes 1,...,n.
 void multiset(Row& out, Row& sigma, unsigned n, const Z& count) {
     const Z term = n * count;
-    for (unsigned j=n; j<=limit; j+=n) sigma[j] += term;
+    for (unsigned j=n; j<sigma.size(); j+=n) sigma[j] += term;
     for (unsigned i=1; i<=n; ++i) addmul(out[n],sigma[i],out[n-i]);
     divide(out[n],n);
 }
 
 struct Counts {
-    Row f = Row(limit+1), b = Row(limit+1); // b[n] = t[n+1]
-    explicit Counts(unsigned m) { // zero means unrestricted
+    Row f, b; // b[n] = t[n+1]
+    // Palette zero denotes the unrestricted recurrence.
+    explicit Counts(unsigned m, unsigned limit = paper_limit) : f(limit+1), b(limit+1) {
         Row sigma(limit+1), tau(limit+1);
         std::vector<Row> g(m+1,Row(limit+1));
         f[0]=b[0]=g[0][0]=1;
@@ -62,17 +63,30 @@ struct Counts {
 void check(const Counts& lo, const Counts& hi, unsigned m) {
     if (lo.b[0]!=1 || lo.b[1]!=1 || lo.f[0]!=1 || lo.f[1]!=1)
         throw std::logic_error("initial terms");
-    for (unsigned n=2; n<=limit; ++n) {
+    for (unsigned n=2; n<lo.f.size(); ++n) {
         const Z low=lo.b[n]*lo.f[n-1]-hi.b[n-1]*hi.f[n];
         const Z high=hi.b[n]*hi.f[n-1]-lo.b[n-1]*lo.f[n];
         // low and high must use a consistent denominator for each mixed difference.
         if (100*n*n*low<=hi.f[n]*lo.f[n-1] || n*n*high>=20*lo.f[n]*hi.f[n-1])
             throw std::logic_error("increment at m="+std::to_string(m)+", n="+std::to_string(n));
     }
-    std::cout << m << " verified through " << limit << std::endl;
+    std::cout << m << " verified through " << lo.f.size()-1 << std::endl;
 }
 
-int main() {
+// Only untrusted decimal data are exported. Lean verifies the recurrences,
+// the division and carry bounds, and the two comparisons independently.
+int main(int argc, char **argv) {
+    if (argc == 3 && std::string(argv[1]) == "--rows") {
+        const std::string arg = argv[2];
+        unsigned m = 0;
+        while (m <= cap && std::to_string(m) != arg) ++m;
+        if (m > cap || m == 1 || m == 2) throw std::invalid_argument("palette");
+        const Counts data(m, 2300);
+        for (size_t i = 0; i < data.f.size(); ++i)
+            std::cout << data.f[i] << ' ' << data.b[i] << '\n';
+        return 0;
+    }
+    if (argc != 1) throw std::invalid_argument("expected no arguments or --rows m");
     const Counts unbounded(0);
     const Counts threshold(cap);
     check(threshold,unbounded,cap);

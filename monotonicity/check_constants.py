@@ -3,11 +3,8 @@ from fractions import Fraction as Q
 from pathlib import Path
 import sys
 
-# In the arXiv archive both helper modules are adjacent to this file.
-# In the source repository they are at the root.
-here = Path(__file__).resolve().parent
-if not (here / 'verify_trees.py').is_file():
-    sys.path.insert(0, str(here.parent))
+# The source archive preserves the repository layout under anc/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import verify_trees as counts
 from verify_supremum import analytic, exp_bounds
 

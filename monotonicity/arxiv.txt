@@ -11,7 +11,7 @@ MSC (2020)
 05A20, 05A15, 05C30
 
 Comments
-11 pages. Ancillary files include exact arithmetic checks and Lean 4 proofs of the determinant and error estimates.
+11 pages. Ancillary files include the complete Lean 4 proofs of Theorem 1 and both sharp bounds, with exact arithmetic checks.
 
 Abstract
 Let $q_m(n)$ be the ratio of the number of locally coloured rooted trees
@@ -25,5 +25,5 @@ is the unrestricted limiting ratio, which lies strictly between
 $2.3218642644$ and $2.3218642648$. We estimate a determinant of
 consecutive coefficients using a beta distribution and a quadratic
 inequality. An exact integer calculation covers the comparisons through
-order 2200. Separate Lean 4 proofs verify both sharp constants and two
-steps of the argument for strict increase.
+order 2200. We formalize the increment inequalities, the convergence
+bounds and both sharp constants in Lean 4.

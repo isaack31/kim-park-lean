@@ -12,9 +12,11 @@ $$
 \frac{1}{100} < n^2\bigl(q_m(n+1)-q_m(n)\bigr) < 20 \qquad (n\ge 2).
 $$
 
-The proof estimates a determinant of consecutive coefficients from order 2200 onwards. An [exact integer calculation](monotonicity/check_increments.cpp) checks 35,184 pairs of inequalities through order 2200. [Lean](monotonicity/Increment.lean) checks the determinant estimate and the passage from moment bounds and error estimates to the final inequalities. The derivation of the analytic inputs and the finite calculation remain outside this formalization. Both sharp constants have separate complete Lean proofs.
+The [complete Lean proof of Theorem 1](monotonicity/GrowthComplete.lean) starts from the original quotient counts. It also identifies the limit $C_m=1/(r_m F_m(r_m))$, proves $1/(100n)<C_m-q_m(n)<20/(n-1)$ for $n\ge 2$ and shows $C_m<C_\infty$ for every finite $m\ge 3$.
 
-Run `python3 monotonicity/package.py` at the repository root to build `tmp/kim-park-arxiv.zip` with the LaTeX source and ancillary code. The [article metadata](monotonicity/arxiv.txt) is separate.
+**Run `python3 monotonicity/check.py` to verify Theorem 1.** This includes the sharp upper bound, the [finite comparisons](monotonicity/GrowthFinite.lean) and the [analytic estimates](monotonicity/GrowthTail.lean). Lean checks 36,784 pairs of inequalities through order 2300 and proves the tail from 2300 onwards. The paper's separate [integer calculation](monotonicity/check_increments.cpp) uses 35,184 pairs through order 2200. Both proofs cover every order. See the [reproduction instructions](monotonicity/README.md) for the dependencies and the axiom audit.
+
+Run `python3 monotonicity/package.py` at the repository root to build `tmp/kim-park-arxiv.zip` with the LaTeX source, the Lean proofs and the arithmetic checks. The [article metadata](monotonicity/arxiv.txt) is separate.
 
 ## Supplement on the optimal upper constant
 
