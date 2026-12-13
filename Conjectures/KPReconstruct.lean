@@ -57,22 +57,27 @@ def lip (b : Bounds m r η) (C : ℝ) (g : Branch (Phi m r) η)
   have h1 := t.axisSlope (y := y) rfl ax j.le
   rw [f] at h1
   have hk : 1 ≤ t.d₁ := le_of_mul_le_mul_right (by rwa [one_mul]) j
-  obtain ⟨dh,dlo,dhi,lo,hi⟩ := d.steep hk
+  -- Keep b and h definitionally equal to the branch coordinates.
+  -- Both jump estimates can then use this same reconstruction.
+  have steep := d.steep hk
+  have dh := steep.1
+  have dlo := steep.2.1
   have cap : y.im^2 ≤ 0.03 := by
     have m1 := t.size (y := y) rfl
     rw [f] at m1
     have m2 : ‖y‖ ≤ η+0.014 := by linarith [d.size]
     have m3 : η-0.01 ≤ y.re := by linarith
     linarith only [b.high,im_sq_bound (by linarith [b.low]) m3 m2]
-  obtain ⟨l,u⟩ := t.axisDeficit (y := y) rfl ax j.le
-  rw [f] at l u
+  have deficit := t.axisDeficit (y := y) rfl ax j.le
+  rw [f] at deficit
   have e4 := (d.near (by linarith)).2.2.2.1
   have z : 0.96*t.d₂/2 ≤ t.d₂/2-t.d₄*y.im^2/24 := by
     linarith only [dlo,mul_le_mul_of_nonneg_right e4 (sq_nonneg y.im),
       mul_le_mul_of_nonneg_right cap (show 0 ≤ t.d₂ by linarith)]
-  refine ⟨y.im,η-y.re,t.d₂,t.M-y.re,j,dh,dlo,dhi,lo,hi,?_,?_,traceJump_eq m r C η g.Y p.le⟩
-  · linarith [mul_le_mul_of_nonneg_left z (sq_nonneg y.im)]
-  · linarith
+  refine ⟨y.im,η-y.re,t.d₂,t.M-y.re,j,dh,dlo,steep.2.2.1,steep.2.2.2.1,
+    steep.2.2.2.2,?_,?_,traceJump_eq m r C η g.Y p.le⟩
+  · linarith only [deficit.1,mul_le_mul_of_nonneg_left z (sq_nonneg y.im)]
+  · linarith only [deficit.2]
 
 /-- Neither a continued function nor any of its boundary values is supplied. -/
 theorem has_continuation (c : Circle m r η) {C : ℝ} (p : 0 ≤ C) (q : C ≤ 2.33) :

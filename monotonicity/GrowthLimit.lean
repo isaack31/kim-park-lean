@@ -14,21 +14,11 @@ theorem gap_of_lub {q : ℕ → ℝ} {C : ℝ}
     (lub : IsLUB (q '' Ici 2) C) :
     Tendsto q atTop (𝓝 C) ∧ ∀ n : ℕ, 2 ≤ n →
       1/(100*(n:ℝ)) < C-q n ∧ C-q n < 20/((n:ℝ)-1) := by
-  have up : StrictMonoOn q (Ici 2) := by
-    apply strictMonoOn_of_lt_succ ordConnected_Ici
-    intro n _ hn _
-    exact sub_pos.mp (pos_of_mul_pos_right (lt_trans (by norm_num) (inc n hn).1)
-      (sq_nonneg _))
+  have up := strict_of_growth inc
   have lim : Tendsto q atTop (𝓝 C) := by
-    apply tendsto_order.2
-    constructor
-    · intro a ha
-      obtain ⟨_, ⟨j,hj,rfl⟩, h, _⟩ := lub.exists_between ha
-      filter_upwards [eventually_ge_atTop j] with k hk
-      exact h.trans_le (up.monotoneOn hj (le_trans hj hk) hk)
-    · intro a ha
-      filter_upwards [eventually_ge_atTop 2] with k hk
-      exact (lub.1 (mem_image_of_mem q hk)).trans_lt ha
+    rw [← Set.range_restrict] at lub
+    exact (tendsto_comp_val_Ici_atTop (a := 2)).mp
+      (tendsto_atTop_isLUB (Set.monotoneOn_iff_monotone.mp up.monotoneOn) lub)
   let lo (n : ℕ) := q n + (1/100)/(n:ℝ)
   let hi (n : ℕ) := q n + 20/((n:ℝ)-1)
   have lower : StrictMonoOn lo (Ici 2) := by
@@ -60,27 +50,27 @@ theorem gap_of_lub {q : ℕ → ℝ} {C : ℝ}
     linarith
   have limLo : Tendsto lo atTop (𝓝 C) := by
     simpa only [add_zero] using lim.add (tendsto_const_div_atTop_nhds_zero_nat (1/100))
+  have limHi : Tendsto hi atTop (𝓝 C) := by
+    have d : Tendsto (fun n : ℕ => 20 / ((n:ℝ)-1)) atTop (𝓝 0) := by
+      simp only [sub_eq_add_neg]
+      exact tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+    simpa only [add_zero] using lim.add d
   refine ⟨lim, ?_⟩
   intro n hn
   have hs : n+1 ∈ Ici 2 := le_trans hn (Nat.le_succ n)
   constructor
   · have step := lower hn hs (Nat.lt_succ_self n)
     have tail : lo (n+1) ≤ C := by
-      apply ge_of_tendsto limLo
-      filter_upwards [eventually_ge_atTop (n+1)] with k hk
-      exact lower.monotoneOn hs (le_trans hs hk) hk
+      exact (Set.monotoneOn_iff_monotone.mp lower.monotoneOn).ge_of_tendsto
+        ((tendsto_comp_val_Ici_atTop (a := 2)).mpr limLo) ⟨n+1,hs⟩
     have t := step.trans_le tail
     dsimp [lo] at t
     rw [← div_div]
     linarith
   · have step := upper hn hs (Nat.lt_succ_self n)
     have tail : C ≤ hi (n+1) := by
-      apply le_of_tendsto lim
-      filter_upwards [eventually_ge_atTop (n+1)] with k hk
-      have h : (2:ℝ) ≤ k := by exact_mod_cast (show 2 ≤ k by omega)
-      have p : 0 < (k:ℝ)-1 := by linarith
-      exact le_trans (show q k ≤ hi k from le_add_of_nonneg_right (by positivity))
-        (upper.antitoneOn hs (le_trans hs hk) hk)
+      exact (Set.antitoneOn_iff_antitone.mp upper.antitoneOn).le_of_tendsto
+        ((tendsto_comp_val_Ici_atTop (a := 2)).mpr limHi) ⟨n+1,hs⟩
     have t := tail.trans_lt step
     dsimp [hi] at t
     linarith

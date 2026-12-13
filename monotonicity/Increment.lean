@@ -19,10 +19,9 @@ theorem minorant {x p d : ℝ} (h : ℝ)
     (hp : 0.59 ≤ p) (hp' : p ≤ 0.86) (hd : 0.34*x ≤ d) (hd' : d ≤ 1.02*x) :
     0.2006*(x-h)^2 - 0.0731*x^2 ≤
       p*x*d - h*(p*d) - (0.68*h)*(p*x - h*p) := by
+  -- Completing the square leaves the product of the two margins for d.
   have hc : 0.34*(x-h)^2 - 0.085*x^2 ≤ (x-h)*(d - 0.68*h) := by
-    rcases le_total h x with he|he
-    · nlinarith only [sq_nonneg (x/2-h), mul_nonneg (sub_nonneg.mpr he) (sub_nonneg.mpr hd)]
-    · nlinarith only [sq_nonneg (3*x/2-h), mul_nonneg (sub_nonneg.mpr he) (sub_nonneg.mpr hd')]
+    linarith only [sq_nonneg (d - 0.68*h), mul_nonneg (sub_nonneg.mpr hd) (sub_nonneg.mpr hd')]
   have hpos : 0 ≤ p := by linarith
   nlinarith only [mul_le_mul_of_nonneg_left hc hpos,
     mul_le_mul_of_nonneg_right hp (sq_nonneg (x-h)),
@@ -93,8 +92,8 @@ theorem moment_determinant (x p d : Ω → ℝ) {k : ℝ} (hk : 0 < k)
 
 /-- The determinant remains separated from zero after the two contour errors. -/
 private theorem product_error {k x y a b : ℝ} (hk : k ≤ 1) (hx : |x| ≤ 1)
-    (hy : |y| ≤ 1) (ha : |a-x| ≤ k/5000) (hb : |b-y| ≤ k/5000) :
-    |a*b-x*y| ≤ 0.0005*k := by
+    (hy : |y| ≤ 1) (ha : |a-x| ≤ k/1000) (hb : |b-y| ≤ k/1000) :
+    |a*b-x*y| ≤ 0.0025*k := by
   have ha' : |a| ≤ 1.5 := by linarith [abs_sub_abs_le_abs_sub a x]
   have e : a*b-x*y = (a-x)*y+a*(b-y) := by ring
   rw [e]
@@ -111,15 +110,15 @@ theorem increment_of_moments {A Q B Z a c v w C k : ℝ}
     (hk : 0 < k) (hk' : k ≤ 1) (hc : 2 ≤ C) (hc' : C ≤ 2.33)
     (hdet : 0.014*k < A*Z-Q*B ∧ A*Z-Q*B < 2.83*k)
     (m₀ : |A| ≤ 1) (m₁ : |A-Q| ≤ 1) (m₂ : |B| ≤ 1) (m₃ : |B-Z| ≤ 1)
-    (e₀ : |a-A| ≤ k/5000) (e₁ : |c-(A-Q)| ≤ k/5000)
-    (e₂ : |v-B| ≤ k/5000) (e₃ : |w-(B-Z)| ≤ k/5000)
+    (e₀ : |a-A| ≤ k/1000) (e₁ : |c-(A-Q)| ≤ k/1000)
+    (e₂ : |v-B| ≤ k/1000) (e₃ : |w-(B-Z)| ≤ k/1000)
     (s₀ : 0.58 ≤ a+v ∧ a+v ≤ 1) (s₁ : 0.58 ≤ c+w ∧ c+w ≤ 1) :
     k/100 < C*c/(c+w) - C*a/(a+v) ∧ C*c/(c+w) - C*a/(a+v) < 20*k := by
   obtain ⟨hl,hu⟩ := hdet
   obtain ⟨hl',hu'⟩ := abs_le.mp (product_error hk' m₁ m₂ e₁ e₂)
   obtain ⟨hl'',hu''⟩ := abs_le.mp (product_error hk' m₀ m₃ e₀ e₃)
-  have low : 0.013*k < c*v-a*w := by linarith
-  have up : c*v-a*w < 2.831*k := by linarith
+  have low : 0.009*k < c*v-a*w := by linarith
+  have up : c*v-a*w < 2.835*k := by linarith
   have pa : 0 < a+v := by linarith [s₀.1]
   have pc : 0 < c+w := by linarith [s₁.1]
   have pos := mul_pos pc pa

@@ -10,21 +10,23 @@ namespace KimPark.Increment
 open Real MeasureTheory Set KimPark.Sharp
 set_option maxHeartbeats 1400000
 
-private def flipTrace {n : ℕ} {a : ℝ} {J : ℝ → ℝ} (t : StripTrace n J a) :
-    StripTrace n (fun x => -J x) (-a) where
-  f w := -t.f w
-  continuous := t.continuous.neg
-  analytic := t.analytic.neg
-  inner := by rw [intervalIntegral.integral_neg,t.inner,mul_neg,Complex.ofReal_neg]
-  outer := by intro θ h; rw [norm_neg]; exact t.outer θ h
-  jump := by
+def reflectSign {a : ℕ → ℝ} {J : ℝ → ℝ} (s : Continuation a J) :
+    Continuation (fun n => -a n) (fun x => -J x) where
+  G w := -s.G w
+  continuous := s.continuous.neg
+  analytic := s.analytic.neg
+  series := by
+    intro θ h
+    simpa only [Complex.ofReal_neg,neg_mul] using (s.series θ h).neg
+  bounded := by intro θ h; rw [norm_neg]; exact s.bounded θ h
+  lips := by
     intro x h
-    rw [neg_sub_neg,← neg_sub, t.jump x h,neg_div,Complex.ofReal_neg,neg_mul]
+    rw [neg_sub_neg,← neg_sub,s.lips x h,Complex.ofReal_neg,neg_mul]
 
 theorem two_sided {a : ℕ → ℝ} {J : ℝ → ℝ} (s : Continuation a J) (n : ℕ) :
     |a n - area (density J n)/π| ≤ 3/1.018^n := by
   have t := deform (s.weighted n) s.regular
-  have v := deform (flipTrace (s.weighted n)) s.regular.neg
+  have v := deform ((reflectSign s).weighted n) (reflectSign s).regular
   have eq : density (fun x => -J x) n = fun x => -density J n x := by
     funext x; simp only [density,neg_div]
   rw [eq,intervalIntegral.integral_neg,neg_div] at v
@@ -38,8 +40,9 @@ structure JumpBounds (δ b J : ℝ) : Prop where
   low : 0.34*u δ*b ≤ J
   high : J ≤ 1.02*u δ*b
 
-private theorem from_lip {δ J : ℝ} (l : Lip 1 δ J)
+private theorem from_lip {A δ J : ℝ} (l : Lip A δ J) (ha : A = 1)
     (hd : 0 < δ) (hu : δ ≤ 0.018) (h0 : 0 ≤ l.h) : JumpBounds δ l.b J := by
+  subst A
   obtain ⟨H,_,sq⟩ := lip_bounds hd hu l.positive l.derivative l.dlo l.dhi l.lo l.up l.coslo l.coshi
   have p := l.positive
   have hh : l.h ≤ 0.01 := by linarith
@@ -76,75 +79,16 @@ private theorem from_lip {δ J : ℝ} (l : Lip 1 δ J)
 theorem bounds_on_branch {m : ℕ} {r η C δ : ℝ} (b : Bounds m r η)
     (g : Branch (Phi m r) η) (h : δ ∈ Ioc (0:ℝ) 0.018) (hc : C*r*exp η = 1) :
     JumpBounds δ (-traceJump m r 0 g.Y δ) (traceJump m r C g.Y δ) := by
-  let x := log (1+δ)
-  let w := (x : ℂ)
-  let y := g.Y w
+  let l := b.lip C g h
   have p := h.1
   have q := h.2
-  have hx : x ∈ Icc 0 width :=
+  have hx : log (1+δ) ∈ Icc 0 width :=
     ⟨log_nonneg (by linarith),log_le_log (by linarith) (by linarith)⟩
-  have hw : w ∈ KimPark.Sharp.upper := positive_band hx
-  have ax : w.im = 0 := rfl
-  have eq : excess w.re = δ := by
-    change exp (log (1+δ))-1 = δ
-    rw [exp_log (by linarith : 0 < 1+δ)]
-    ring
-  have f : Phi m r w y = y := g.fixed w (upper_band hw)
-  have hy : y ∈ window η := g.inside w hw
-  have a := hy.2.1
-  have j : 0 < y.im := by
-    rcases hy.2.2.eq_or_lt with e|e
-    · have h0 := (b.real_fixed hw ax a e.symm f).2
-      linarith
-    · exact e
-  let row := b.rows w hw y.re a
-  let t := Classical.choose row
-  have d : Radial t.toWeights y.re η δ := eq ▸ Classical.choose_spec row
-  have h1 := t.axisSlope (y := y) rfl ax j.le
-  rw [f] at h1
-  have hk : 1 ≤ t.d₁ := by nlinarith
-  obtain ⟨dh,dlo,dhi,lo,hi⟩ := d.steep hk
-  have cap : y.im^2 ≤ 0.03 := by
-    have m1 := t.size (y := y) rfl
-    rw [f] at m1
-    have m2 : ‖y‖ ≤ η+0.014 := by linarith [d.size]
-    have m3 : η-0.01 ≤ y.re := by linarith
-    nlinarith [b.low,b.high,Complex.sq_norm_sub_sq_re y,norm_nonneg y]
-  obtain ⟨l,u⟩ := t.axisDeficit (y := y) rfl ax j.le
-  rw [f] at l u
-  have e4 := (d.near (by linarith)).2.2.2.1
-  have z : 0.96*t.d₂/2 ≤ t.d₂/2-t.d₄*y.im^2/24 := by
-    nlinarith [mul_le_mul_of_nonneg_right e4 (sq_nonneg y.im),
-      mul_le_mul_of_nonneg_right cap (show 0 ≤ t.d₂ by linarith)]
-  have val : traceJump m r C g.Y δ = 1*(1+δ)*exp (-(η-y.re))*sin y.im-y.im := by
-    rw [traceJump_eq m r C η g.Y p.le]
-    rw [hc]
-  let l' : Lip 1 δ (traceJump m r C g.Y δ) :=
-    ⟨y.im,η-y.re,t.d₂,t.M-y.re,j,dh,dlo,dhi,lo,hi,
-      by linarith [mul_le_mul_of_nonneg_left z (sq_nonneg y.im)],by linarith,val⟩
-  have e : -traceJump m r 0 g.Y δ = y.im := by
+  have he : -traceJump m r 0 g.Y δ = l.b := by
     rw [traceJump_eq m r 0 η g.Y p.le]
-    simp [y,w,x]
-  rw [e]
-  exact from_lip l' p q (sub_nonneg.mpr a)
-
-theorem limit_range {m : ℕ} {r η : ℝ} (d : RealData m r η) (hm : 3 ≤ m) :
-    2 ≤ 1/(r*exp η) ∧ 1/(r*exp η) ≤ 2.33 := by
-  obtain ⟨ρ,ξ,box,pt,_⟩ := critical_lower
-  have pr : 0 < ρ := by linarith [box.left]
-  have hr := d.series.positive
-  have rle := d.radius_gt (by omega) (by linarith [box.right]) pt.trees pt.critical
-  have loss := cycle_loss pr (by linarith [box.right]) rle.le
-    (exp_le_one_iff.mpr (by linarith [box.lo])) pt.trees
-    (cycles (finite_le_diag m) hr.le d.series.small)
-    (cycles (b := groups) (fun _ => le_rfl) pr.le (by linarith [box.right]))
-  have a := critical_factor pr rle.le (critical_order (d.correction (by omega)) pt.critical.symm loss).le
-  constructor
-  · rw [le_div_iff₀ (by positivity)]
-    have he := (exp_le_exp.mpr (show η ≤ 0.65 by linarith [d.high])).trans exp_small
-    linarith [mul_le_mul d.series.small he (exp_pos η).le (by norm_num)]
-  · refine le_trans ?_ (show 1/(ρ*exp ξ) ≤ 2.33 by linarith [box.interval.2])
-    rw [div_le_iff₀ (by positivity)]
-    linarith
+    simp only [zero_mul,zero_sub,neg_neg]
+    rfl
+  rw [he]
+  exact from_lip l hc p q (sub_nonneg.mpr (g.inside _ (positive_band hx)).2.1)
 
 end KimPark.Increment

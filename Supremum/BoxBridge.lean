@@ -26,7 +26,7 @@ lemma matchesRow.atIndex {f b x y : ℕ} (ok : matchesRow f b x y = true)
 lemma finite_input {m f x y : ℕ} {b : ℕ → ℕ} (h : wide.FiniteRows m f b)
     (p : 1 ≤ m) (q : m ≤ 11) (ok : matchesRow f (b m) x y = true)
     (j : ℕ) (hj : j < 56) : read x j = F m (j+1) ∧ read y j = B m m j := by
-  have a := (canonical m).recurs.unique (certified h p q)
+  have a := (canonical m).recurs.unique (certified h p (q.trans (by decide)))
   have e := matchesRow.atIndex ok j hj
   exact ⟨e.1.trans (a (j+1) (by change _ ≤ 1450; omega)).1.symm,
     e.2.trans ((a j (by change _ ≤ 1450; omega)).2 m le_rfl).symm⟩

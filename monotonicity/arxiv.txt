@@ -23,7 +23,7 @@ palette. For $n\ge 12$ the minimum is $123998/61403$, attained only
 for three colours at order 12. The supremum over all orders and palettes
 is the unrestricted limiting ratio, which lies strictly between
 $2.3218642644$ and $2.3218642648$. We estimate a determinant of
-consecutive coefficients using a beta distribution and a quadratic
-inequality. An exact integer calculation covers the comparisons through
+consecutive coefficients using two moments of a truncated beta
+distribution. An exact integer calculation covers the comparisons through
 order 2200. We formalize the increment inequalities, the convergence
 bounds and both sharp constants in Lean 4.

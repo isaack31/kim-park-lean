@@ -73,8 +73,8 @@ void check(const Counts& lo, const Counts& hi, unsigned m) {
     std::cout << m << " verified through " << lo.f.size()-1 << std::endl;
 }
 
-// Only untrusted decimal data are exported. Lean verifies the recurrences,
-// the division and carry bounds, and the two comparisons independently.
+// Keep the optional coefficient export for independent comparisons.
+// Lean generates its own candidates and does not read this output.
 int main(int argc, char **argv) {
     if (argc == 3 && std::string(argv[1]) == "--rows") {
         const std::string arg = argv[2];

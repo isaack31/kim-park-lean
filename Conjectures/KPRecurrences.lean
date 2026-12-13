@@ -92,7 +92,7 @@ theorem Unbounded.unique {L : ℕ} {F G B C : Seq}
     · exact fun i hi => (ih i hi (by omega)).2
 
 theorem certified {cfg : Window} {m f : ℕ} {b : ℕ → ℕ} (h : cfg.FiniteRows m f b)
-    (lo : 1 ≤ m) (hi : m ≤ 11) :
+    (lo : 1 ≤ m) (hi : m ≤ cfg.N) :
     Recurrences m (cfg.coeff f) (fun j => cfg.coeff (b j)) cfg.N := by
   refine ⟨small_zero h.1, ?_, fun _ hn => h.forest lo hn,
     fun _ _ hj hm hn => h.group hi hj hm hn⟩

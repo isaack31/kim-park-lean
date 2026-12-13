@@ -18,14 +18,14 @@ import GW16
 import GW17
 import GW18
 
-/-! Exact comparisons for 2 ≤ n ≤ 2300. Fifteen single palettes and a
+/-! Exact comparisons for 2 ≤ n ≤ 2200. Fifteen single palettes and a
 single mixed comparison cover all finite m ≥ 3. -/
 
 
 namespace KimPark.Increment
 open KPGrowthWide
 
-theorem finite_growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) (hu : n ≤ 2300) :
+theorem finite_growth (m n : ℕ) (hm : 3 ≤ m) (hn : 2 ≤ n) (hu : n ≤ 2200) :
     (1:ℝ)/100 < (n:ℝ)^2 * ((KimPark.ratio m (n+1):ℝ) - (KimPark.ratio m n:ℝ)) ∧
     (n:ℝ)^2 * ((KimPark.ratio m (n+1):ℝ) - (KimPark.ratio m n:ℝ)) < 20 := by
   by_cases h : 18 ≤ m

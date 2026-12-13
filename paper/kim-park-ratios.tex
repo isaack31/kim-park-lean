@@ -26,7 +26,6 @@
 \newcommand{\re}{\operatorname{Re}}
 \newcommand{\dd}{\mathrm{d}}
 \newcommand{\E}{\mathbb E}
-\newcommand{\Var}{\operatorname{Var}}
 \newcommand{\qmin}{\frac{123\,998}{61\,403}}
 \begin{document}
 \thispagestyle{plain}
@@ -47,8 +46,8 @@ palette. For $n\ge 12$ the minimum is $123998/61403$, attained only
 for three colours at order 12. The supremum over all orders and palettes
 is the unrestricted limiting ratio, which lies strictly between
 $2.3218642644$ and $2.3218642648$. We estimate a determinant of
-consecutive coefficients using a beta distribution and a quadratic
-inequality. An exact integer calculation covers the comparisons through
+consecutive coefficients using two moments of a truncated beta
+distribution. An exact integer calculation covers the comparisons through
 order 2200. We formalize the increment inequalities, the convergence
 bounds and both sharp constants in Lean 4.
 \end{abstract}
@@ -349,75 +348,71 @@ applies by the boundary limits in Section~\ref{slit}. The remaining circle
 contributes at most $3(r/R')^j$. Let $R'$ increase to $R$.
 \newpage
 \section{A determinant from two moments}\label{moments}
-The following estimate avoids differentiating either jump along the cut.
-It applies even to highly oscillatory weights.
+The following estimate uses only pointwise bounds on the two jumps.
+No derivative along the cut is needed.
 
 \begin{lemma}\label{cov}
-Let $u$ be a nonnegative random variable and $k>0$ with
-$\Var(u)\ge1.49k$ and $\E[u^2]\le3.75k$. Suppose
-$.59\le p\le.86$ and $.34u\le D\le1.02u$. Write
+Let $u\ge0$ be a random variable. For some $t>0$, suppose
+$\E[u]\le1.5t$ and $3.74t^2\le\E[u^2]\le3.75t^2$.
+Let $.59\le p\le.86$ and $.34u\le D\le1.02u$. Write
 \[
  A=\E[p],\qquad Q=\E[pu],\qquad B=\E[pD],\qquad Z=\E[puD].
 \]
-Then
-\[
- .014k<AZ-QB<2.83k.
-\]
+Then $.014t^2<AZ-QB<2.83t^2$.
 \end{lemma}
 \begin{proof}
-With respect to the probability law obtained by reweighting by $p/A$,
-the covariance of $u$ and $D$ is $(AZ-QB)/A^2$.
-The upper bound follows from $AZ\le.86^2\cdot1.02\cdot3.75k$.
-For the lower bound centre at $c=Q/A$ and put $w=u-c$.
-By \eqref{Dbounds} in the form $|D-.68u|\le.34u$,
+The upper bound follows from $AZ\le.86^2\cdot1.02\cdot3.75t^2$.
+For the lower bound centre at $c=Q/A\ge0$. The identity
 \begin{align*}
- w(D-.68c)&\ge .68w^2-.34|w|u\\
-           &\ge .34w^2-.085u^2 .
+ 1.36\big[(u-c)(D-.68c)&-.34(u-c)^2+.085u^2\big]\\
+ &=(D-.68c)^2+(D-.34u)(1.02u-D)
 \end{align*}
-The last step is the nonnegativity of $(|w|-u/2)^2$. Multiply by $p$
-and take expectations. The centring cancels the term with $c$, since
-$\E[pw]=0$. Hence
+has a nonnegative right side. Multiply the resulting inequality by $p$
+and take expectations. Since $\E[p(u-c)]=0$, we have
+$\E[p(u-c)(D-.68c)]=Z-cB$. Bounding $p$ below on the positive term
+and above on the negative term gives
 \begin{align*}
  Z-cB&\ge .2006\,\E[(u-c)^2]-.0731\,\E[u^2]\\
-     &\ge(.2006\cdot1.49-.0731\cdot3.75)k>.024k .
+ &= .1275\,\E[u^2]+.2006\big(c^2-2c\,\E[u]\big)\\
+ &\ge .1275\cdot3.74t^2+.2006\big[(c-1.5t)^2-2.25t^2\big]
+ \ge .0255t^2 .
 \end{align*}
-Here we used $\E[(u-c)^2]\ge\Var(u)$ for every constant $c$.
-Multiplication by $A\ge.59$ proves the claim.
+Multiply by $A\ge.59$ to conclude.
 \end{proof}
 
-\paragraph{The distribution in the coefficient problem.}
-Fix $n\ge2200$. On $0<u<1$ take the beta probability law
+\paragraph{The two moments on the cut.}
+Fix $n\ge2200$, put $d=.018$, and give $0<\delta<d$ density $w/W$, where
 \[
- \frac{u^{1/2}(1-u)^{n-3/2}}{\pi I_n}\,\dd u,\qquad
- I_n=\frac1{2n-1}\binom{2n}{n}4^{-n}\ge\frac1{4n^{3/2}} .
+ w(\delta)=\frac{\sqrt\delta}{(1+\delta)^{n+1}},\qquad
+ W=\int_0^d w(\delta)\,\dd\delta,\qquad u=\frac{\delta}{1+\delta}.
 \]
-The normalization follows from the beta integral. For the inequality,
-induct on $n$ using $(2n+1)/(2n+2)\ge\sqrt{n/(n+1)}$ to get
-$\binom{2n}{n}4^{-n}\ge1/(2\sqrt n)$. The first two moments give
-\begin{align*}
- \E[u]&=\frac{3}{2(n+1)},\qquad
- \E[u^2]=\frac{15}{4(n+1)(n+2)}\le\frac{3.75}{n^2},\\
- \Var(u)&=\frac{3(n-1/2)}{2(n+1)^2(n+2)}\ge\frac{1.49}{n^2}.
-\end{align*}
-Use \eqref{weight} and \eqref{Dbounds} for $0<u<.018/1.018$.
-On the rest of the interval set $p=.59$ and $D=.68u$.
-Lemma~\ref{cov} now applies with $k=n^{-2}$.
+This gives a truncated beta law for $u$. On $[1/n,2/n]$ we have
+$\sqrt\delta\ge40/n$ and $(1+\delta)^{n+1}\le\ee^{2+2/n}<10$,
+so $W\ge4/n^2$. Also $1.018^n>4000n^4$ by direct comparison at
+2200 and $(1+1/2200)^4<1.018$. For the endpoint term $e=d\,w(d)/W$
+these bounds give $0\le ne\le n/(W\,1.018^n)<1/(16000n)<.0001$.
+
+Integrating the derivatives of $\delta w$ and $\delta w u$ gives
+\[
+ (n+1)\E[u]=1.5-e,\qquad
+ (n+2)\E[u^2]=2.5\E[u]-e\,u(d).
+\]
+It follows that $1.499\le n\E[u]\le1.5$ and
+$3.74\le n^2\E[u^2]\le3.75$. By \eqref{weight} and \eqref{Dbounds},
+Lemma~\ref{cov} applies on the cut with $t=1/n$.
 \newpage
 \section{Successive coefficients}\label{transfer}
-Use the same normalizing factor $I_n$ for both orders. Define
+Normalize both orders by the same mass $W$ from Section~\ref{moments}.
+For $j=n,n+1$ put
 \[
- a_j=\frac{r^j t_j}{I_n},\qquad
- v_j=\frac{r^j(C_m f_{j-1}-t_j)}{I_n}
- \qquad(j=n,n+1).
+ a_j=\frac{\pi r^j t_j}{W},\qquad
+ v_j=\frac{\pi r^j(C_m f_{j-1}-t_j)}{W}.
 \]
-In \eqref{contour} the change of variable $\delta=u/(1-u)$ gives
-\[
- \sqrt\delta(1+\delta)^{-n-1}\dd\delta
-   =u^{1/2}(1-u)^{n-3/2}\dd u .
-\]
-At the next order an extra factor $1-u$ appears. Consequently each
-entry in the first row differs from the entry below it by at most
-$\varepsilon=1/(5000n^2)$ in the following table.
+The jumps in Section~\ref{jumps} are $p\sqrt\delta$ and $pD\sqrt\delta$.
+Increasing the order by one multiplies each integrand in
+\eqref{contour} by $(1+\delta)^{-1}=1-u$. Hence each entry in the
+first row differs from the entry below it by at most
+$\varepsilon=1/(1000n^2)$.
 \[
  \begin{array}{l|cccc}
     &a_n & a_{n+1} & v_n & v_{n+1}\\
@@ -425,22 +420,18 @@ $\varepsilon=1/(5000n^2)$ in the following table.
    \text{moment}& A&A-Q&B&B-Z
  \end{array}
 \]
-Indeed, all four integrands multiplying the beta density are bounded
-in absolute value by one. Before division by $I_n$, extending the
-integral beyond $.018/1.018$ costs at most
-$(1.018)^{-n+1/2}/(\pi(n-1/2))<(1.018)^{-n}$. Including the circle,
-each normalized error is at most
+Indeed, the normalized error in \eqref{contour} is bounded by
 \[
- 4(1.018)^{-n}/I_n\le16n^{3/2}(1.018)^{-n}<\varepsilon.
+ \frac{3\pi}{W(1.018)^j}
+ \le \frac{3\pi n^2}{4(1.018)^n}
+ < \frac{3}{4000n^2}<\varepsilon.
 \]
-For the last inequality use $10^5\cdot2200^3\cdot47<1.018^{2200}$
-and the decrease of $n^{7/2}(1.018)^{-n}$ from 2200 onwards.
-
 The determinant of the moment entries is
-$(A-Q)B-A(B-Z)=AZ-QB$. Its change under these four errors is at most
-$4\varepsilon+2\varepsilon^2<.001/n^2$. Lemma~\ref{cov} yields
+$(A-Q)B-A(B-Z)=AZ-QB$. Each moment entry lies in $[0,1]$, so the
+four errors change the determinant by at most
+$4\varepsilon+2\varepsilon^2<.005/n^2$. Lemma~\ref{cov} gives
 \begin{equation}\label{det}
- .013/n^2<a_{n+1}v_n-a_nv_{n+1}<2.831/n^2.
+ .009/n^2<a_{n+1}v_n-a_nv_{n+1}<2.835/n^2.
 \end{equation}
 For $j=n,n+1$ we also have
 \[
@@ -452,12 +443,19 @@ Since $q_m(j)=C_m a_j/(a_j+v_j)$, subtraction gives
  q_m(n+1)-q_m(n)=C_m\,
  \frac{a_{n+1}v_n-a_nv_{n+1}}{(a_n+v_n)(a_{n+1}+v_{n+1})}.
 \]
-Now $2<C_m<2.33$ and $2.33\cdot2.831/.58^2<20$ prove
-\eqref{inc} for $n\ge2200$. Moreover $v_n\to0$ since
-$0\le B\le.86\cdot1.02\E[u]$. The lower bound on $a_n+v_n$ proves
-$q_m(n)\to C_m$. Once \eqref{inc} holds for all $n\ge2$, summing it
-and comparing $\sum_{j\ge n} j^{-2}$ with integrals gives the two
-claimed bounds on $C_m-q_m(n)$.
+Now $2<C_m<2.33$, $2\cdot.009>.01$ and $2.33\cdot2.835/.58^2<20$
+prove \eqref{inc} for $n\ge2200$.
+
+\paragraph{Limit and error.}
+Since $0\le B\le.86\cdot1.02\E[u]$, we have $v_n\to0$. The lower
+bound on $a_n+v_n$ then gives $q_m(n)\to C_m$. Once \eqref{inc}
+holds for all $n\ge2$, the two sequences
+\[
+ q_m(n)+\frac1{100n},\qquad q_m(n)+\frac{20}{n-1}
+\]
+are respectively strictly increasing and strictly decreasing, since
+$1/(n(n+1))<1/n^2<1/(n(n-1))$ for $n\ge2$.
+Both converge to $C_m$, which proves the two bounds in Theorem~\ref{main}.
 \newpage
 \section{Exact finite comparisons}\label{finite}
 Set $b_j=t_{j+1}$, so $q_m(n)=b_{n-1}/f_{n-1}$. A multiset with
@@ -581,16 +579,17 @@ palettes and proves the numerical enclosure. The theorem
 supplies a counterexample to every smaller upper bound.
 
 \paragraph{Consecutive orders.}
-In \texttt{monotonicity/GrowthComplete.lean}, the two declarations
-\texttt{finite\_theorem} and \texttt{unrestricted\_theorem} in the namespace
-\texttt{KimPark.Increment} prove Theorem~\ref{main}. They identify the
-radius and sum of each forest series and bound the gap to the limit.
+The file \texttt{monotonicity/GrowthComplete.lean} proves
+Theorem~\ref{main} in the namespace \texttt{KimPark.Increment}.
+Both \texttt{finite\_theorem} and \texttt{unrestricted\_theorem}
+identify the radius and sum of each forest series and bound the gap to the limit.
 The unrestricted coefficients are the stabilized diagonal of the finite counts.
 
-Lean integrates the truncated moments directly and uses the analytic
-estimate for $n\ge2300$. For $2\le n\le2300$ the kernel checks the
-recurrences for the proposed integers and all $36{,}784$ pairs of
-inequalities. The last comparison uses $q_m(2301)$.
+The formal and written arguments use the same cutoff. Lean checks
+all $35{,}184$ pairs of inequalities for $2\le n\le2200$ and the
+analytic estimates for $n\ge2200$. An elaborator supplies candidate
+coefficients. The kernel checks their recurrences with the same decoder
+as for the two sharp bounds. The C++ calculation is independent.
 
 \paragraph{Reproduction.}
 From \texttt{anc} or the repository root, run \texttt{lake exe cache get}

@@ -22,7 +22,7 @@ lemma u_range {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 0.018) : 0 ≤ u x ∧ u x ≤ 0
   unfold u
   exact ⟨by positivity, (div_le_iff₀ (by linarith)).mpr (by linarith [hx.2])⟩
 
-lemma mass_pos {n : ℕ} (hn : 2300 ≤ n) : 0 < area (weight n) := by
+lemma mass_pos {n : ℕ} (hn : 2200 ≤ n) : 0 < area (weight n) := by
   have p : 0 < n := by omega
   exact lt_of_lt_of_le (by positivity) (mass_lower hn)
 
@@ -70,7 +70,7 @@ end
 theorem weighted_minorant {w x f g : ℝ} (c : ℝ)
     (hw : 0 < w) (fl : 0.59*w ≤ f) (fh : f ≤ 0.86*w)
     (gl : 0.34*x*f ≤ g) (gh : g ≤ 1.02*x*f) :
-    0.2006*(w*x^2 - 2*c*(w*x) - (-(c^2))*w) - 0.0731*(w*x^2) ≤
+    0.1275*(w*x^2) - (0.4012*c*(w*x) - 0.2006*c^2*w) ≤
       g*x - c*g - (0.68*c)*(f*x - c*f) := by
   have hf : 0 < f := by linarith
   have h := minorant (x := x) (p := f/w) (d := g/f) c
@@ -80,22 +80,5 @@ theorem weighted_minorant {w x f g : ℝ} (c : ℝ)
   convert s using 1
   · ring
   · field_simp
-
-/-- The area under a squared displacement is minimized at the mean. -/
-lemma centered_lower {w : ℝ → ℝ} (hw : 0 < area w) (hc : Reg w)
-    {k : ℝ} (var : 1.49*k*area w ≤ area (fun x => w x * (u x)^2) -
-      (area (fun x => w x*u x))^2/area w) (c : ℝ) :
-    1.49*k ≤ av (area w) (fun x => w x*(u x)^2 - 2*c*(w x*u x) - (-(c^2))*w x) := by
-  have q := hc.mul u_cont
-  have t := hc.mul (u_cont.pow 2)
-  rw [av_sub _ (t.sub (continuousOn_const.mul q)) (continuousOn_const.mul hc),
-    av_sub _ t (continuousOn_const.mul q),av_scale,av_scale,av_self hw]
-  unfold av
-  have v := div_le_div_of_nonneg_right var hw.le
-  rw [mul_div_cancel_right₀ _ hw.ne',sub_div] at v
-  have sqr := sq_nonneg (area (fun x => w x*u x) / area w - c)
-  rw [show (area (fun x => w x*u x))^2 / area w / area w =
-    (area (fun x => w x*u x) / area w)^2 by ring] at v
-  linarith
 
 end KimPark.Increment

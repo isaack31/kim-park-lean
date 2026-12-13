@@ -21,7 +21,7 @@ theorem below_spec {f b : ℕ} (hf : wide.small f = true) (hb : wide.small b = t
   exact of_decide_eq_true (checks_spec test n (by omega) hn)
 
 theorem low {m f : ℕ} {b : ℕ → ℕ} (h : wide.FiniteRows m f b)
-    (lo : 1 ≤ m) (hi : m ≤ 11) (test : below f (b m) = true) (n : ℕ) (hn : n ≤ wide.N) :
+    (lo : 1 ≤ m) (hi : m ≤ wide.N) (test : below f (b m) = true) (n : ℕ) (hn : n ≤ wide.N) :
     1000 * B m m n < 2321 * F m n := by
   obtain ⟨a,c⟩ := (canonical m).recurs.unique (certified h lo hi) n hn
   unfold F B
@@ -36,7 +36,7 @@ theorem high {f b u : ℕ} {g : ℕ → ℕ} (hinf : wide.UnrestrictedRows f b)
   rw [(diagonal _ n (Nat.le_max_right m n)).2,(decodeInf hinf n hn).2] at large
   have smallF := (mono hm n).1
   unfold F at smallF
-  rw [((canonical 11).recurs.unique (certified h (by decide) le_rfl) n hn).1] at smallF
+  rw [((canonical 11).recurs.unique (certified h (by decide) (by decide)) n hn).1] at smallF
   exact lt_of_le_of_lt (Nat.mul_le_mul_left 1000 large)
     (lt_of_lt_of_le (below_spec h.1 hinf.2.2.1 test n hn) (Nat.mul_le_mul_left 2321 smallF))
 

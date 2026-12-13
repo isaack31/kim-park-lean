@@ -67,9 +67,9 @@ private theorem truncated_moments (n : ℕ) :
   exact ⟨beta_piece he (by simp) hw (hw.mul hu) (fun _ hx => edge_deriv n hx),
     beta_piece (he.mul hu) (by simp) (hw.mul hu) (hw.mul (hu.pow 2)) (fun _ hx => edge_deriv₂ n hx)⟩
 
-private theorem beta_error {n : ℕ} (hn : 2300 ≤ n) :
+private theorem beta_error {n : ℕ} (hn : 2200 ≤ n) :
     (n:ℝ) * (0.018 * weight n 0.018) ≤ 0.0001 * area (weight n) := by
-  have h : (2300:ℝ) ≤ n := by exact_mod_cast hn
+  have h : (2200:ℝ) ≤ n := by exact_mod_cast hn
   have p : 0 < (n:ℝ) := by linarith
   have edge : 0.018 * weight n 0.018 ≤ 1 / (1.018:ℝ)^n := by
     rw [weight, pow_succ, show (1:ℝ)+0.018 = 1.018 by norm_num]
@@ -81,10 +81,10 @@ private theorem beta_error {n : ℕ} (hn : 2300 ≤ n) :
   have a : (n:ℝ)^3 ≤ (n:ℝ)^4 := pow_le_pow_right₀ (by linarith) (by norm_num)
   linarith [outer_growth hn, show 0 < (n:ℝ)^3 by positivity]
 
-private theorem beta_algebra {n W X Y e d : ℝ} (hn : 2300 ≤ n) (hw : 0 < W)
+private theorem beta_algebra {n W X Y e d : ℝ} (hn : 2200 ≤ n) (hw : 0 < W)
     (he : 0 ≤ e) (hd : 0 ≤ d) (hle : d ≤ e) (hsmall : n * e ≤ 0.0001 * W)
     (hx : 1.5 * W - (n+1)*X = e) (hy : 2.5 * X - (n+2)*Y = d) :
-    X ≤ 1.5/n*W ∧ Y ≤ 3.75/n^2*W ∧ 1.49/n^2*W ≤ Y - X^2/W := by
+    X ≤ 1.5/n*W ∧ Y ≤ 3.75/n^2*W ∧ 3.74/n^2*W ≤ Y := by
   have pn : 0 < n := by linarith
   have es : e ≤ 0.0001 * W := by nlinarith
   have ds : n*d ≤ 0.0001 * W :=
@@ -102,24 +102,15 @@ private theorem beta_algebra {n W X Y e d : ℝ} (hn : 2300 ≤ n) (hw : 0 < W)
     linarith [mul_nonneg pn.le hd]
   have yl : 3.74 * W ≤ n^2 * Y := by
     linarith [mul_le_mul_of_nonneg_right hn py]
-  have sq : (n * X)^2 ≤ (1.5 * W)^2 :=
-    pow_le_pow_left₀ (mul_nonneg pn.le px) xu 2
-  constructor
-  · field_simp
-    linarith
-  constructor
-  · field_simp
-    linarith
-  · field_simp
-    linarith [mul_le_mul_of_nonneg_right yl hw.le]
+  refine ⟨?_,?_,?_⟩ <;> field_simp <;> linarith
 
-theorem beta_bounds {n : ℕ} (hn : 2300 ≤ n) :
+theorem beta_bounds {n : ℕ} (hn : 2200 ≤ n) :
     let W := area (weight n)
     let X := area (fun x => weight n x * u x)
     let Y := area (fun x => weight n x * (u x)^2)
     X ≤ (1.5/(n:ℝ))*W ∧ Y ≤ (3.75/(n:ℝ)^2)*W ∧
-      (1.49/(n:ℝ)^2)*W ≤ Y - X^2/W := by
-  have h : (2300:ℝ) ≤ n := by exact_mod_cast hn
+      (3.74/(n:ℝ)^2)*W ≤ Y := by
+  have h : (2200:ℝ) ≤ n := by exact_mod_cast hn
   have p : 0 < (n:ℝ) := by linarith
   have hw : 0 < area (weight n) := lt_of_lt_of_le (by positivity) (mass_lower hn)
   have he : 0 ≤ 0.018 * weight n 0.018 := by unfold weight; positivity

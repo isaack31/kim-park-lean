@@ -81,17 +81,22 @@ def constants():
           'weight enclosure')
     check(1-a*(Q('.51')+Q('.8')/6) > Q('.34'), 'jump enclosure')
     check(Q('2.33')*Q('.248')*upper('.636')+Q('.636')+Q('.04') < 3, 'circle')
-    # The normalized variance increases, and the relative error decreases.
+    # At larger orders the endpoint correction and relative errors decrease.
     n = 2200
-    check(Q(3, 2)*(1-Q(1, 2*n))/((1+Q(1,n))**2*(1+Q(2,n))) >= Q('1.49'), 'variance')
-    check(10**5*n**3*47 < a**n and n < 47**2 and (1+Q(1,n))**7 < a*a, 'cutoff')
-    check(Q('.2006')*Q('1.49')-Q('.0731')*Q('3.75') > Q('.024'), 'covariance')
-    check(Q('.59')*Q('.024') > Q('.014') and Q('.86')**2*Q('1.02')*Q('3.75') < Q('2.83'),
+    check(n >= 40**2 and upper(1)**2 * (1+Q(2,n)) < 10, 'mass')
+    check(4000*n**4 < a**n and (1+Q(1,n))**4 < a, 'cutoff')
+    edge = Q('.0001')
+    check(Q(1,16000*n) < edge, 'endpoint')
+    check((Q('1.5')-edge)/(1+Q(1,n)) >= Q('1.499'), 'first moment')
+    check((Q('2.5')*Q('1.499')-edge)/(1+Q(2,n)) >= Q('3.74'), 'second moment')
+    check(Q('.1275')*Q('3.74')-Q('.2006')*Q('2.25') == Q('.0255'), 'covariance')
+    check(Q('.59')*Q('.0255') > Q('.014') and Q('.86')**2*Q('1.02')*Q('3.75') < Q('2.83'),
           'determinant')
-    mu, eps = Q(3,2*(n+1)), Q(1,5000*n*n)
+    mu, eps = Q(3,2*n), Q(1,1000*n*n)
+    check(4*eps+2*eps**2 < Q('.005')/n**2, 'perturbation')
     check(Q('.59')*(1-mu)-2*eps > Q('.58') and Q('.86')*(1+Q('1.02')*mu)+2*eps < 1,
           'denominators')
-    check(Q('2.33')*Q('2.831') < 20*Q('.58')**2 and 2*Q('.013') > Q('.01'), 'increment')
+    check(Q('2.33')*Q('2.835') < 20*Q('.58')**2 and 2*Q('.009') > Q('.01'), 'increment')
     print('Slit estimates, two moments, cutoff and determinant bounds verified.')
 
 

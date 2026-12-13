@@ -1,18 +1,19 @@
 import Lean
 
-/-! Packed Kim–Park certificates. Both windows use the same polynomial
+/-! Packed Kim–Park certificates. All three windows use the same polynomial
 operations. KPDecode proves the no-carry bounds and decodes the identities
-in either window. Candidate digits have no role in the soundness argument. -/
+in each window. Candidate digits have no role in the soundness argument. -/
 namespace KPFinite
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 8000
 
-inductive Window | narrow | wide
+/-- The three proof ranges use the same coefficient identities. -/
+inductive Window | narrow | wide | growth
 
-def Window.N : Window → Nat | .narrow => 89 | .wide => 1450
-def Window.bits : Window → Nat | .narrow => 400 | .wide => 6100
-def Window.limit : Window → Nat | .narrow => 184 | .wide => 3025
+def Window.N : Window → Nat | .narrow => 89 | .wide => 1450 | .growth => 2200
+def Window.bits : Window → Nat | .narrow => 400 | .wide => 6100 | .growth => 9152
+def Window.limit : Window → Nat | .narrow => 184 | .wide => 3025 | .growth => 4544
 
 /-- Untrusted numeral generator. Palette zero denotes the unrestricted
 recurrence. Only the resulting numerals enter the kernel checks. -/
@@ -50,7 +51,8 @@ elab "kpRow!" cfg:ident m:num col:num : term => do
   let w ← match cfg.getId with
     | `narrow => pure Window.narrow
     | `wide => pure Window.wide
-    | _ => throwError "expected narrow or wide"
+    | `growth => pure Window.growth
+    | _ => throwError "expected narrow, wide or growth"
   let (f, b) := candidate m.getNat w.N
   let row := if col.getNat == 0 then f else b
   return mkRawNatLit (row.foldr (fun x z => (z <<< w.bits) + x) 0)

@@ -5,7 +5,8 @@ identifies this evaluation with the full sum over the original indices.
 This keeps the kernel from storing thousands of suffixes of a large numeral. -/
 
 namespace KPGrowthWide
-open Finset Decode
+open Finset KPFinite.Decode
+open KPFinite.Window (growth)
 open KPFinite (checks checks_spec evalSum)
 
 private theorem moddigit (X u h i : ℕ) (pos : 0 < X) (hi : i < h) :
@@ -17,13 +18,13 @@ private theorem moddigit (X u h i : ℕ) (pos : 0 < X) (hi : i < h) :
 
 theorem low_coeff (u h i : ℕ) (hi : i < h) :
     coeff (u % (1 <<< (bits*h))) i = coeff u i := by
-  rw [Nat.shiftLeft_eq, one_mul, pow_mul]
-  change coeff (u % X^h) i = _
-  rw [coeff_eq, coeff_eq]
-  exact moddigit X u h i pos hi
+  unfold coeff bits
+  rw [Nat.shiftLeft_eq, one_mul, pow_mul, coeff_eq, coeff_eq]
+  exact moddigit (X growth) u h i pos hi
 
 theorem high_coeff (u h i : ℕ) :
     coeff (u >>> (bits*h)) i = coeff u (h+i) := by
+  unfold coeff bits
   rw [Nat.shiftRight_eq_div_pow, pow_mul, coeff_eq, coeff_eq, Nat.div_div_eq_div_mul,
     pow_add, X]
 
@@ -79,22 +80,22 @@ theorem es_sum (f : ℕ → ℕ) (n : ℕ) :
 def fastExpand (u k : ℕ) :=
   fold (fun _ x => x 0) (bits*k) 12 (fun _ => u) 0 (N/k+1)
 
-theorem fastExpand_eq (u k : ℕ) : fastExpand u k = expand u k := by
+theorem fastExpand_eq (u k : ℕ) : fastExpand u k = growth.expand u k := by
   rw [fastExpand, fold_eq _ _ 12 _ _ _ (Nat.succ_pos _)
-    ((Nat.succ_le_succ (Nat.div_le_self N k)).trans (by decide)), sum_range_succ', expand,
+    ((Nat.succ_le_succ (Nat.div_le_self N k)).trans (by decide)), sum_range_succ', KPFinite.Window.expand,
     es_sum, add_comm]
   simp [mul_comm k, mul_assoc]
 
 def fastDeriv (u : ℕ) :=
   fold (fun i x => i * x 0) bits 12 (fun _ => u) 0 (N+1)
 
-theorem fastDeriv_eq (u : ℕ) : fastDeriv u = deriv u := by
-  rw [fastDeriv, fold_eq _ _ 12 _ _ _ (Nat.succ_pos _) (by decide), sum_range_succ', deriv, es_sum]
+theorem fastDeriv_eq (u : ℕ) : fastDeriv u = growth.deriv u := by
+  rw [fastDeriv, fold_eq _ _ 12 _ _ _ (Nat.succ_pos _) (by decide), sum_range_succ', KPFinite.Window.deriv, es_sum]
   simp
 
 def testSmall (u : ℕ) :=
-  cut u == u && coeff u 0 == 1 &&
-  (fold (fun _ x => if x 0 < 1 <<< 4800 then 0 else 1) 0 12
+  growth.cut u == u && coeff u 0 == 1 &&
+  (fold (fun _ x => if x 0 < 1 <<< growth.limit then 0 else 1) 0 12
     (fun _ => u) 0 (N+1) == 0)
 
 private theorem all_checks {f : ℕ → Bool} (k : ℕ) (h : ∀ i, 1 ≤ i → i ≤ k → f i = true) :
@@ -103,11 +104,11 @@ private theorem all_checks {f : ℕ → Bool} (k : ℕ) (h : ∀ i, 1 ≤ i → 
   | zero => rfl
   | succ k ih => rw [checks, ih (fun i l u => h _ l (by omega)), h _ (by omega) le_rfl]; rfl
 
-theorem testSmall_spec (u : ℕ) (test : testSmall u = true) : small u = true := by
+theorem testSmall_spec (u : ℕ) (test : testSmall u = true) : growth.small u = true := by
   simp only [testSmall, Bool.and_eq_true, beq_iff_eq] at test
   obtain ⟨eq,h⟩ := test
   rw [fold_eq _ _ _ _ _ _ (by decide : 1 ≤ N+1) (by decide), Finset.sum_eq_zero_iff] at h
-  simp only [small, Bool.and_eq_true, beq_iff_eq]
+  simp only [KPFinite.Window.small, Bool.and_eq_true, beq_iff_eq]
   refine ⟨eq, all_checks _ fun i _ hi => decide_eq_true ?_⟩
   have p := h i (mem_range_succ_iff.mpr hi)
   simp only [zero_mul, Nat.shiftLeft_zero] at p
@@ -116,10 +117,10 @@ theorem testSmall_spec (u : ℕ) (test : testSmall u = true) : small u = true :=
   · contradiction
 
 def testNewton (u : Nat) (b : Nat → Nat) (j : Nat) : Nat :=
-  cut (evalSum (fun k => fastExpand u k * b (j-k)) j)
+  growth.cut (evalSum (fun k => fastExpand u k * b (j-k)) j)
 
 theorem testNewton_eq (u : Nat) (b : Nat → Nat) (j : Nat) :
-    testNewton u b j = newton u b j := by simp only [testNewton, fastExpand_eq, newton]
+    testNewton u b j = growth.newton u b j := by simp only [testNewton, fastExpand_eq, KPFinite.Window.newton]
 
 def testBuild (u : Nat) : Nat → Nat → Nat
  | 0 => fun j => if j == 0 then 1 else 0
@@ -130,9 +131,9 @@ def testGroups (m f : ℕ) (b : ℕ → ℕ) :=
   b 0 == 1 && checks (fun j => testSmall (b j) && j * b j == testNewton f b j) m
 
 theorem testGroups_spec {m f : ℕ} {b : ℕ → ℕ} (test : testGroups m f b = true) :
-    groupsOK m f b = true := by
+    growth.groupsOK m f b = true := by
   rw [testGroups, Bool.and_eq_true] at test
-  rw [groupsOK, Bool.and_eq_true]
+  rw [KPFinite.Window.groupsOK, Bool.and_eq_true]
   refine ⟨test.1, all_checks _ fun i hi hu => ?_⟩
   have e := checks_spec test.2 i hi hu
   rw [Bool.and_eq_true, testNewton_eq] at e

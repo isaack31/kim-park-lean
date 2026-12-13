@@ -356,13 +356,13 @@ lemma rep_newton (f : ℕ) (b : ℕ → ℕ) (j : ℕ) :
   exact rep_expand f _ hk
 
 lemma newton_coeff {f : ℕ} {b : ℕ → ℕ} {j : ℕ} (hf : cfg.small f = true)
-    (hb : ∀ i ≤ j, cfg.small (b i) = true) (hj : j ≤ 11)
+    (hb : ∀ i ≤ j, cfg.small (b i) = true) (hj : j ≤ cfg.N)
     (eq : j * b j = cfg.newton f b j) {n : ℕ} (hn : n ≤ cfg.N) :
     j * cfg.coeff (b j) n = groupTerm (cfg.coeff f) (fun r => cfg.coeff (b r)) j n := by
-  rw [← scale_digit (hb j le_rfl) (hj.trans (show 11 ≤ cfg.N by cases cfg <;> decide)) hn, eq]
+  rw [← scale_digit (hb j le_rfl) hj hn, eq]
   apply (rep_newton f b j).digit _ hn
   intro s hs
-  apply lt_of_le_of_lt _ (show 11 * (L cfg * L cfg + cfg.N * (L cfg * L cfg)) < X cfg by cases cfg <;> decide +kernel)
+  apply lt_of_le_of_lt _ (show cfg.N * (L cfg * L cfg + cfg.N * (L cfg * L cfg)) < X cfg by cases cfg <;> decide +kernel)
   apply sum_bound hj
   intro k _ _
   have bound := small_bound (hb (j-k) (Nat.sub_le _ _))
@@ -389,7 +389,7 @@ theorem Window.FiniteRows.forest (h : cfg.FiniteRows m f b) (_hm : 1 ≤ m) {n :
     n * cfg.coeff f n = msetTerm (fun i => cfg.coeff (b m) (i-1)) (cfg.coeff f) n :=
   forest_coeff h.1 (h.small_group le_rfl) h.2.1 hn
 
-theorem Window.FiniteRows.group (h : cfg.FiniteRows m f b) (hm : m ≤ 11) {j n : ℕ}
+theorem Window.FiniteRows.group (h : cfg.FiniteRows m f b) (hm : m ≤ cfg.N) {j n : ℕ}
     (hj : 1 ≤ j) (hjm : j ≤ m) (hn : n ≤ cfg.N) :
     j * cfg.coeff (b j) n = groupTerm (cfg.coeff f) (fun r => cfg.coeff (b r)) j n :=
   newton_coeff h.1 (fun _ hi => h.small_group (hi.trans hjm)) (hjm.trans hm)
