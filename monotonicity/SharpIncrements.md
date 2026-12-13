@@ -179,4 +179,32 @@ $$
 
 This rules out any further equality. For each fixed $n\ge2$, taking $m=n+3$ realizes both unrestricted ratios by stabilization and excludes the palette of size four. This proves the [strict unrestricted bounds](Growth.lean#L65).
 
-See the [reproduction instructions](README.md) for the Lean checks and the independent finite calculation.
+## Distance to the limit
+
+**Corollary.** For $m\ge3$ or $m=\infty$, let $C_m=1/(r_m F_m(r_m))$ be the limit in [Theorem 1](../paper/kim-park-ratios.tex). For every $n\ge2$,
+
+$$
+\frac{25}{42n}<C_m-q_m(n)<\frac{480}{133(n-\tfrac12)}.
+$$
+
+**Proof.** Write $a=25/42$ and $b=480/133$. The increment bounds and two strict comparisons give
+
+$$
+\begin{aligned}
+\frac{a}{n}-\frac{a}{n+1}
+&=\frac{a}{n(n+1)}<\frac{a}{n^2}\le q_m(n+1)-q_m(n),\\
+q_m(n+1)-q_m(n)
+&\le\frac{b}{n^2}<\frac{b}{n^2-\tfrac14}
+=\frac{b}{n-\tfrac12}-\frac{b}{n+\tfrac12}.
+\end{aligned}
+$$
+
+Thus $L_n=q_m(n)+a/n$ increases strictly and $U_n=q_m(n)+b/(n-\tfrac12)$ decreases strictly. Both tend to $C_m$, so
+
+$$
+L_n<L_{n+1}\le C_m\le U_{n+1}<U_n.
+$$
+
+This proves the strict bounds even at $(4,5)$ and $(4,6)$. The argument does not establish optimal constants for the error.
+
+Lean proves the [comparison for convergent sequences satisfying the increment bounds](GrowthLimit.lean#L13) and applies it to [finite palettes](GrowthComplete.lean#L52) and [the unrestricted model](GrowthComplete.lean#L67). See the [reproduction instructions](README.md) for the Lean checks and the independent finite calculation.

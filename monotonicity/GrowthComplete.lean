@@ -47,15 +47,40 @@ theorem unrestricted_theorem :
   exact ⟨unrestricted_initial.1,unrestricted_initial.2,unrestricted_strict_growth,
     unrestricted_growth,r,exp η,by linarith [b.left],exp_pos _,radius,s,eq,lo,hi,lim⟩
 
--- Fail the build on any unexpected transitive axiom, including in the
--- general probability lemmas of the paper and both equality cases.
+/-- Error at every order for a finite palette, using the radius and sum
+of the forest series from Theorem 1. -/
+theorem finite_gap (m : ℕ) (hm : 3 ≤ m) :
+    ∃ r y : ℝ, 0 < r ∧ 0 < y ∧
+      (∀ x : ℝ, 0 ≤ x → (Summable (row (F m) x) ↔ x ≤ r)) ∧
+      HasSum (row (F m) r) y ∧
+      Tendsto (fun n => (ratio m n:ℝ)) atTop (𝓝 (1/(r*y))) ∧
+      ∀ n : ℕ, 2 ≤ n → 25/(42*(n:ℝ)) < 1/(r*y)-(ratio m n:ℝ) ∧
+        1/(r*y)-(ratio m n:ℝ) < 480/(133*((n:ℝ)-1/2)) := by
+  obtain ⟨_,_,_,_,r,y,hr,hy,rad,val,_,lim,_⟩ := finite_theorem m hm
+  refine ⟨r,y,hr,hy,rad,val,lim,?_⟩
+  simpa only [div_div] using gap_of_tendsto (a := 25/42) (b := 480/133) lim
+    (by norm_num) (by norm_num) (fun n hn => by
+      obtain ⟨l,u,_⟩ := sharp_growth m n hm hn
+      exact ⟨l,u⟩)
+
+/-- In the unrestricted model the limit is the supremum of all finite ratios. -/
+theorem unrestricted_gap :
+    ∀ n : ℕ, 2 ≤ n → 25/(42*(n:ℝ)) < sSup ratios - unrestrictedRatio n ∧
+      sSup ratios - unrestrictedRatio n < 480/(133*((n:ℝ)-1/2)) := by
+  simpa only [div_div] using gap_of_tendsto (a := 25/42) (b := 480/133) unrestricted_limit.1
+    (by norm_num) (by norm_num) (fun n hn => by
+      obtain ⟨l,u⟩ := unrestricted_sharp_growth n hn
+      exact ⟨l.le,u.le⟩)
+
+-- Fail the build on any unexpected transitive axiom.
 open Lean in
 run_cmd do
   for name in [``minorant, ``moment_determinant, ``increment_of_moments,
                ``finite_growth, ``analytic_growth, ``analytic_strict,
                ``initial, ``growth, ``strict_growth, ``sharp_growth, ``finite_theorem,
                ``unrestricted_initial, ``unrestricted_growth, ``unrestricted_strict_growth,
-               ``unrestricted_sharp_growth, ``unrestricted_theorem] do
+               ``unrestricted_sharp_growth, ``unrestricted_theorem,
+               ``gap_of_tendsto, ``finite_gap, ``unrestricted_gap] do
     let used ← collectAxioms name
     for ax in used do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

@@ -14,9 +14,20 @@ $$
 
 **The minimum occurs only at $(m,n)=(4,5)$ and the maximum only at $(4,6)$.** Both inequalities are strict in the unrestricted model. The [Lean theorem](monotonicity/Growth.lean#L16) and [proof of the optimal bounds](monotonicity/SharpIncrements.md) strengthen the increment estimates $1/100$ and $20$ in the PDF.
 
-The [complete Lean proof of Theorem 1](monotonicity/GrowthComplete.lean) starts from the original quotient counts. It also identifies the limit $C_m=1/(r_m F_m(r_m))$, proves $1/(100n)<C_m-q_m(n)<20/(n-1)$ for $n\ge 2$ and shows $C_m<C_\infty$ for every finite $m\ge 3$.
+## Distance to the limit
 
-**Run `python3 monotonicity/check.py` to verify Theorem 1 and the optimal increments.** Lean checks [35,184 pairs of inequalities](monotonicity/GrowthFinite.lean) through order 2200 and proves the [strict bounds](monotonicity/GrowthTransfer.lean) from 2200 onwards. The [C++ calculation](monotonicity/check_increments.cpp) provides an independent check of the same finite range. See the [reproduction instructions](monotonicity/README.md) for the dependencies and the axiom audit.
+The [Lean proof of Theorem 1](monotonicity/GrowthComplete.lean) identifies $C_m=1/(r_m F_m(r_m))$ as the limit of $q_m(n)$ and shows $C_m<C_\infty$ for every finite $m\ge 3$. The [increment bounds give a tighter estimate](monotonicity/SharpIncrements.md#distance-to-the-limit) for every such palette and the unrestricted model.
+
+$$
+\frac{25}{42n}<C_m-q_m(n)<\frac{480}{133(n-\tfrac12)}
+\qquad(n\ge2).
+$$
+
+Both inequalities are strict, even when an increment attains its bound. The optimality result above concerns the increments alone.
+
+## Verification
+
+**Run `python3 monotonicity/check.py` to verify Theorem 1, the optimal increments and the error bounds.** Lean checks [35,184 pairs of inequalities](monotonicity/GrowthFinite.lean) through order 2200 and proves the [strict bounds](monotonicity/GrowthTransfer.lean) from 2200 onwards. The [C++ calculation](monotonicity/check_increments.cpp) provides an independent check of the same finite range. See the [reproduction instructions](monotonicity/README.md) for the dependencies and the axiom audit.
 
 Run `python3 monotonicity/package.py` at the repository root to build `tmp/kim-park-arxiv.zip` with the LaTeX source, the Lean proofs and the arithmetic checks. The [article metadata](monotonicity/arxiv.txt) is separate.
 

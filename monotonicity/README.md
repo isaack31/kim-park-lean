@@ -4,7 +4,7 @@ Run the commands below from the root of the repository
 (https://github.com/isaack31/kim-park-lean) or from the `anc` directory
 of the paper's source archive.
 
-## Theorem 1 and the optimal increment bounds in Lean
+## Theorem 1, optimal increments and convergence bounds in Lean
 
 Use Git, Python 3.10 or later and elan. The project pins Lean and Mathlib
 to 4.24.0. Only the independent arithmetic check below needs C++ and GMP.
@@ -37,6 +37,14 @@ multiplied by the square of the order. The only equality cases are
 stabilized diagonal. The paper's original increment bounds follow
 immediately. See the [proof of the stronger theorem](https://github.com/isaack31/kim-park-lean/blob/main/monotonicity/SharpIncrements.md).
 
+Two further theorems in `GrowthComplete.lean` bound the distance to the limit.
+For every order $n\ge 2$, `KimPark.Increment.finite_gap` and
+`KimPark.Increment.unrestricted_gap` give
+$25/(42n)<C_m-q_m(n)<480/(133(n-1/2))$. The finite theorem identifies
+the radius and sum defining $C_m$. The unrestricted theorem uses
+$C_\infty=\sup_{m\ge3,\,j\ge1}q_m(j)$. Both use the same comparison of
+reciprocals, `gap_of_tendsto` in `GrowthLimit.lean`.
+
 * `Growth.lean` states the bounds and strict monotonicity in terms of
   the original quotient counts.
 * `GrowthFinite.lean` covers 2 through 2200 inclusive. Fifteen individual
@@ -67,7 +75,7 @@ immediately. See the [proof of the stronger theorem](https://github.com/isaack31
   of convergence. `GrowthLimit.lean` bounds the remaining gap by
   telescoping and identifies the supremum of the unrestricted ratios.
 
-The final audit in `GrowthComplete.lean` checks all 16 theorems and fails
+The final audit in `GrowthComplete.lean` checks all 19 theorems and fails
 if any of them depends on an axiom outside `propext`, `Classical.choice`
 and `Quot.sound`. The kernel checks the proofs independently of the Python
 generators and the C++ program.
