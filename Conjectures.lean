@@ -1,6 +1,5 @@
 import Conjectures.KPComplete
-import Conjectures.KPFourier
-import Conjectures.KPAuxSeries
+import Conjectures.KPRadii
 import Conjectures.KPInterval
 
 #check KimPark.conjecture_4_2
@@ -16,3 +15,5 @@ import Conjectures.KPInterval
 #check KimPark.Sharp.cycle_loss
 #check KimPark.Sharp.deform
 #check KimPark.Sharp.transfer
+#check KimPark.Sharp.continuation_of_real_data
+#check KimPark.Sharp.RealData.radius_gt

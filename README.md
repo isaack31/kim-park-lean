@@ -18,13 +18,13 @@ $$
 2.3199 < \sup_{m\ge3,\ n\ge1} \rho_m(n) \le 2.834.
 $$
 
-The exact supremum is **conditional in Lean**. [`sharp_of_analytic_data`](Supremum/Conclusion.lean) proves the least upper bound, strict inequality for every pair and the decimal enclosure from three explicit inputs.
+The exact supremum is **conditional in Lean**. [`sharp_of_real_data`](Supremum/Conclusion.lean) proves the least upper bound, strict inequality for every pair and the decimal enclosure from three inputs involving only real arguments.
 
-* `Bracket` locates the two critical parameters. Lean checks the conversion to the interval for the constant.
+* `Bracket` locates the two unrestricted critical parameters. Lean checks the conversion to the interval for the constant.
 * `UnrestrictedPoint` requires the unrestricted tree sum and critical equation at those parameters.
-* `Slit` requires critical data for each finite palette, a holomorphic continuation with specified traces and outer bound, and local estimates along the cut.
+* For every finite palette with at least three colours, [`RealData`](Conjectures/KPFromReal.lean) requires critical parameters, a convergent forest sum, the two real generating function identities and bounds on positive coefficient sums.
 
-Constructing these inputs for the actual generating functions remains to be formalized. Lean proves [convergence of the repetition series](Conjectures/KPAuxSeries.lean), the [coefficient obstruction](Conjectures/KPLeast.lean), [Fourier extraction](Conjectures/KPFourier.lean), [contour deformation](Conjectures/KPContour.lean) and [transfer to coefficient positivity](Conjectures/KPTransfer.lean). The supplementary paper remains a research draft without independent peer review.
+Lean now [constructs the analytic continuation](Conjectures/KPFromReal.lean) and both boundary traces from these data. It also derives the [finite-palette correction](Conjectures/KPCharacteristic.lean) and [strict ordering of the radii](Conjectures/KPRadii.lean). The [proof guide](Supremum/Continuation.md) explains the argument and the outstanding real estimates. The supplementary paper remains a research draft without independent human peer review.
 
 Run `python3 Supremum/check.py` from the repository root for the extended Lean check. Allow several minutes. Python generates witnesses under `tmp/sup`. Lean checks the packed recurrences by kernel reduction, connects them to the original counts and audits the final declarations for unexpected axioms. The standard build skips these large certificates. Run `python3 verify_supremum.py` separately for the paper’s arithmetic checks.
 

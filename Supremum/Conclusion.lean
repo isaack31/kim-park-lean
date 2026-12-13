@@ -1,11 +1,10 @@
 import Finite
-import Conjectures.KPFourier
+import Conjectures.KPRadii
 import Conjectures.KPInterval
-import Conjectures.KPAuxSeries
 import Lean.Util.CollectAxioms
 
-/-! The two analytic interfaces below are hypotheses. No proof of their
-existence is assumed in the environment. -/
+/-! The original analytic reduction is followed by a reduction using only
+real arguments. The real inputs remain hypotheses. -/
 noncomputable section
 namespace KimPark.Sharp
 open MeasureTheory Real Set Filter Topology
@@ -44,26 +43,6 @@ theorem global_bracket : 2.3199 < sSup ratios ∧ sSup ratios ≤ 2.834 := by
     push_cast at e
     linarith
   exact ⟨lt.trans_le (le_csSup ⟨_,ub⟩ hx), csSup_le ⟨_,hx⟩ ub⟩
-
-/-- Raw derivative and cosine estimates on the upper side of the real slit.
-A is C times the critical radius times the critical forest value. -/
-structure Lip (A δ J : ℝ) where
-  b : ℝ
-  h : ℝ
-  D₂ : ℝ
-  L : ℝ
-  positive : 0 < b
-  derivative : 2.2*h ≤ 1.11*δ
-  dlo : 2.2 ≤ D₂
-  dhi : D₂ ≤ 3
-  lo : 0.55*δ - 1.11*δ*h ≤ L
-  up : L ≤ 0.77*δ
-  coslo : 0.96*b^2*D₂/2 ≤ L
-  coshi : L ≤ b^2*D₂/2
-  value : J = A*(1+δ)*exp (-h)*sin b - b
-
-def scaled (m : ℕ) (r C : ℝ) (n : ℕ) :=
-  if n = 0 then 0 else r^n * (C * F m (n-1) - B m m (n-1))
 
 /-- Explicit remaining analytic inputs for the upper estimate. -/
 structure Slit (ρ ξ : ℝ) (m : ℕ) where
@@ -145,6 +124,26 @@ theorem sharp_of_analytic_data {ρ ξ : ℝ} (box : Bracket ρ ξ) (u : Unrestri
   have upper := strict_of_slits box u models
   exact ⟨⟨fun _ h => (upper _ h).le, fun _ h => least_of_point pr u h⟩, upper, box.interval⟩
 
+/-- The order of the radii, the singleton correction, and the contour
+data follow from the real estimates. -/
+def RealData.slit {ρ ξ r η : ℝ} {m : ℕ} (d : RealData m r η) (hm : 3 ≤ m)
+    (box : Bracket ρ ξ) (u : UnrestrictedPoint ρ ξ) : Slit ρ ξ m := by
+  let C := 1/(ρ*exp ξ)
+  have ex := continuation_of_real_data (C := C) d
+    (by unfold C; linarith [box.interval.1]) (by unfold C; linarith [box.interval.2])
+  let J := Classical.choose ex
+  have h := Classical.choose_spec ex
+  have ord := d.radius_gt (by omega) (by linarith [box.right]) u.trees u.critical
+  exact ⟨r,η,J,ord.le,d.series.small,d.correction (by omega),
+    fun δ hδ => Classical.choice (h.2 δ hδ),Classical.choice h.1⟩
+
+theorem sharp_of_real_data {ρ ξ : ℝ} (box : Bracket ρ ξ) (u : UnrestrictedPoint ρ ξ)
+    (models : ∀ m : ℕ, 3 ≤ m → ∃ r η : ℝ, RealData m r η) :
+    IsLUB ratios (1/(ρ*exp ξ)) ∧ (∀ x ∈ ratios, x < 1/(ρ*exp ξ)) ∧
+    2.3218642644 < 1/(ρ*exp ξ) ∧ 1/(ρ*exp ξ) < 2.3218642648 := by
+  choose! r η hd using models
+  exact sharp_of_analytic_data box u (fun m h => (hd m h).slit h box u)
+
 end KimPark.Sharp
 
 open Lean in
@@ -155,9 +154,12 @@ run_cmd do
                ``KimPark.Sharp.global_bracket, ``KimPark.Sharp.moments, ``KimPark.Sharp.wall_excess,
                ``KimPark.Sharp.jump, ``KimPark.Sharp.transfer,
                ``KimPark.Sharp.deform, ``KimPark.Sharp.cycle_loss,
-               ``KimPark.Sharp.series_lower, ``KimPark.Sharp.sharp_of_analytic_data] do
+               ``KimPark.Sharp.series_lower, ``KimPark.Sharp.sharp_of_analytic_data,
+               ``KimPark.Sharp.continuation_of_real_data, ``KimPark.Sharp.sharp_of_real_data] do
     let used ← collectAxioms name
     for ax in used do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
         throwError "Unexpected axiom {ax} in {name}"
     logInfo m!"{name} : {used}"
+
+#print axioms KimPark.Sharp.sharp_of_real_data
